@@ -1,0 +1,87 @@
+package httpapi
+
+import (
+	"edupath/internal/app"
+	"edupath/internal/domain"
+	"encoding/json"
+	"net/http"
+)
+
+func (s Server) classroomRoutes(route func(string, Handler)) {
+	route("DELETE /api/sessions/{id}/answers/{question}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in struct {
+			Revision int64 `json:"revision"`
+		}
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return ok(s.App.ClearAnswer(r.Context(), u, r.PathValue("id"), r.PathValue("question"), in.Revision))
+	})
+	route("GET /api/decks", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.QuizDecks(r.Context(), u)
+	})
+	route("POST /api/decks", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		// Extra authoring-only presentation fields are not trusted or persisted.
+		var raw map[string]any
+		if err := body(r, &raw); err != nil {
+			return nil, err
+		}
+		var in app.QuizDeck
+		if err := decodeClassroom(raw, &in); err != nil {
+			return nil, err
+		}
+		return s.App.SaveQuizDeck(r.Context(), u, in)
+	})
+	route("GET /api/deliveries", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.QuizDeliveries(r.Context(), u)
+	})
+	route("POST /api/deliveries", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.QuizDeliveryInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return ok(s.App.DeliverQuiz(r.Context(), u, in))
+	})
+	route("POST /api/deliveries/{id}/close", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return ok(s.App.CloseQuizDelivery(r.Context(), u, r.PathValue("id")))
+	})
+	route("GET /api/quiz-attempts", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.QuizAttempts(r.Context(), u)
+	})
+	route("POST /api/quiz-attempts", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.QuizAttemptInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.SubmitQuiz(r.Context(), u, in)
+	})
+	route("GET /api/test-plans", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.ClassroomTests(r.Context(), u)
+	})
+	route("POST /api/test-plans", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.ClassroomTestInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.CreateClassroomTest(r.Context(), u, in)
+	})
+	route("POST /api/test-plans/{id}/rooms/{room}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in struct {
+			Action     string   `json:"action"`
+			StudentID  string   `json:"studentId"`
+			Value      string   `json:"value"`
+			StudentIDs []string `json:"studentIds"`
+		}
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.ClassroomAction(r.Context(), u, r.PathValue("id"), r.PathValue("room"), in.Action)
+	})
+}
+
+func decodeClassroom(raw map[string]any, v any) error {
+	if err := json.Unmarshal(app.JSON(raw), v); err != nil {
+		return app.Fail(400, "VALIDATION", "Dữ liệu bộ câu hỏi không hợp lệ.")
+	}
+	return nil
+}

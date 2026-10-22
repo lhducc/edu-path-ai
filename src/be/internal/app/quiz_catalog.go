@@ -1,0 +1,292 @@
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"strings"
+
+	"edupath/internal/domain"
+	"github.com/jackc/pgx/v5"
+)
+
+// QuizDeck is authoring content; deliveries retain their own immutable snapshot.
+type QuizDeck struct {
+	ID          string            `json:"id"`
+	Owner       string            `json:"owner"`
+	Subject     string            `json:"subject"`
+	Grade       int               `json:"grade"`
+	Title       string            `json:"title"`
+	IntendedUse string            `json:"intendedUse"`
+	Reviewed    bool              `json:"reviewed"`
+	Revision    int               `json:"revision"`
+	Questions   []domain.Question `json:"questions"`
+}
+
+func (a *App) QuizDecks(ctx context.Context, u domain.User) ([]QuizDeck, error) {
+	out := []QuizDeck{}
+	if u.CanCourse("STUDENT", "") && !u.CanCourse("TEACHER", "") {
+		return out, nil
+	}
+	if !u.CanCourse("TEACHER", "") {
+		return nil, Forbidden
+	}
+	rows, err := a.DB.Query(ctx, `SELECT id,teacher_id,subject,grade,title,intended_use,reviewed,revision,questions FROM quiz_decks WHERE school_id=$1 AND teacher_id=$2 AND subject=$3 AND grade=$4 ORDER BY created_at,id`, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel())
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var d QuizDeck
+		var b []byte
+		if err = rows.Scan(&d.ID, &d.Owner, &d.Subject, &d.Grade, &d.Title, &d.IntendedUse, &d.Reviewed, &d.Revision, &b); err != nil {
+			return nil, err
+		}
+		if err = json.Unmarshal(b, &d.Questions); err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
+}
+
+func (a *App) SaveQuizDeck(ctx context.Context, u domain.User, d QuizDeck) (QuizDeck, error) {
+	if !u.CanCourse("TEACHER", "") || d.Subject != u.SubjectCode() || d.Grade != u.GradeLevel() {
+		return d, Forbidden
+	}
+	d.Title = strings.TrimSpace(d.Title)
+	if d.IntendedUse == "" {
+		d.IntendedUse = "PRACTICE"
+	}
+	if len(d.Title) < 3 || len(d.Title) > 200 || len(d.Questions) < 1 || len(d.Questions) > 50 || (d.IntendedUse != "TEST" && d.IntendedUse != "PRACTICE") {
+		return d, Fail(400, "VALIDATION", "Nhập tên bộ câu hỏi, mục đích và từ 1–50 câu.")
+	}
+	fresh := d.ID == ""
+	if fresh {
+		d.ID = ID()
+	}
+	d.Owner = u.ID
+	err := a.Change(ctx, u, "QUIZ_DECK_SAVED", d.ID, func(tx pgx.Tx) error {
+		if !fresh {
+			var revision int
+			if err := tx.QueryRow(ctx, `SELECT revision FROM quiz_decks WHERE id=$1 AND school_id=$2 AND teacher_id=$3 AND subject=$4 AND grade=$5 FOR UPDATE`, d.ID, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel()).Scan(&revision); err != nil {
+				return Forbidden
+			}
+			if revision != d.Revision {
+				return Fail(409, "STALE_REVISION", "Bộ câu hỏi đã thay đổi. Tải lại trước khi sửa.")
+			}
+			d.Revision = revision + 1
+		} else {
+			d.Revision = 1
+		}
+		ids := map[string]bool{}
+		stems := map[string]bool{}
+		for i := range d.Questions {
+			q := &d.Questions[i]
+			q.Stem = strings.TrimSpace(q.Stem)
+			q.Position = i
+			for j := range q.Choices {
+				q.Choices[j] = strings.TrimSpace(q.Choices[j])
+			}
+			if q.ID == "" {
+				q.ID = ID()
+			}
+			key := strings.ToLower(q.Stem)
+			if ids[q.ID] || stems[key] {
+				return Fail(400, "VALIDATION", "Bộ câu hỏi không được lặp câu.")
+			}
+			ids[q.ID] = true
+			stems[key] = true
+			if err := q.Validate(); err != nil {
+				return Fail(400, "VALIDATION", err.Error())
+			}
+			if len(q.Explanation) > 4000 {
+				return Fail(400, "VALIDATION", "Giải thích tối đa 4000 ký tự.")
+			}
+			if q.Origin != "" && q.Origin != "MANUAL" {
+				return Fail(400, "VALIDATION", "Luồng này chỉ nhận câu hỏi soạn thủ công.")
+			}
+			q.Origin = "MANUAL"
+			q.SourceIDs = []string{}
+			q.BankVersionID = ""
+			var valid bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM knowledge_units k JOIN lessons l ON l.id=k.lesson_id WHERE k.id=$1 AND l.school_id=$2 AND l.subject=$3 AND l.grade=$4)`, q.UnitID, u.SchoolID, u.SubjectCode(), u.GradeLevel()).Scan(&valid); err != nil {
+				return err
+			}
+			if !valid {
+				return Forbidden
+			}
+		}
+		if fresh {
+			_, err := tx.Exec(ctx, `INSERT INTO quiz_decks(id,school_id,teacher_id,subject,grade,title,intended_use,reviewed,questions) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, d.ID, u.SchoolID, u.ID, d.Subject, d.Grade, d.Title, d.IntendedUse, d.Reviewed, JSON(d.Questions))
+			return err
+		}
+		_, err := tx.Exec(ctx, `UPDATE quiz_decks SET title=$2,intended_use=$3,reviewed=$4,questions=$5,revision=$6 WHERE id=$1`, d.ID, d.Title, d.IntendedUse, d.Reviewed, JSON(d.Questions), d.Revision)
+		return err
+	})
+	return d, err
+}
+
+func (a *App) QuizDeliveries(ctx context.Context, u domain.User) ([]map[string]any, error) {
+	teacher := u.CanCourse("TEACHER", "")
+	if !teacher && !u.CanCourse("STUDENT", "") {
+		return nil, Forbidden
+	}
+	rows, err := Rows(ctx, a.DB, `SELECT d.*,t.name teacher_name,c.name class_name FROM quiz_deliveries d JOIN users t ON t.id=d.teacher_id JOIN classes c ON c.id=d.class_id WHERE d.school_id=$1 AND d.subject=$3 AND d.grade=$4 AND (($5 AND d.teacher_id=$2 AND EXISTS(SELECT 1 FROM effective_assignments a WHERE a.user_id=$2 AND a.role='TEACHER' AND a.class_id=d.class_id AND a.subject=d.subject)) OR (NOT $5 AND EXISTS(SELECT 1 FROM effective_assignments a WHERE a.user_id=$2 AND a.role='STUDENT' AND a.class_id=d.class_id AND a.subject=d.subject))) ORDER BY d.created_at,d.id`, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel(), teacher)
+	if err != nil {
+		return nil, err
+	}
+	for _, d := range rows {
+		var qs []domain.Question
+		if err = json.Unmarshal(JSON(d["questions"]), &qs); err != nil {
+			return nil, err
+		}
+		if teacher {
+			d["questions"] = qs
+		} else {
+			safe := []map[string]any{}
+			for _, q := range qs {
+				safe = append(safe, map[string]any{"id": q.ID, "stem": q.Stem, "choices": q.Choices, "unitId": q.UnitID})
+			}
+			d["questions"] = safe
+		}
+		d["classIds"] = []string{stringValue(d, "class_id")}
+		d["type"] = "PRACTICE"
+		d["teacherName"] = d["teacher_name"]
+		d["className"] = d["class_name"]
+	}
+	return rows, nil
+}
+
+type QuizDeliveryInput struct {
+	DeckID   string   `json:"deckId"`
+	ClassIDs []string `json:"classIds"`
+	Type     string   `json:"type"`
+}
+
+func (a *App) DeliverQuiz(ctx context.Context, u domain.User, in QuizDeliveryInput) error {
+	if !u.CanCourse("TEACHER", "") {
+		return Forbidden
+	}
+	if in.Type != "PRACTICE" || len(in.ClassIDs) != 1 {
+		return Fail(400, "VALIDATION", "Chọn một lớp để giao bài ôn.")
+	}
+	return a.Change(ctx, u, "QUIZ_DELIVERED", in.DeckID, func(tx pgx.Tx) error {
+		if !u.CanCourse("TEACHER", in.ClassIDs[0]) {
+			return Forbidden
+		}
+		d, err := One(ctx, tx, `SELECT * FROM quiz_decks WHERE id=$1 AND school_id=$2 AND teacher_id=$3 AND subject=$4 AND grade=$5 FOR SHARE`, in.DeckID, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel())
+		if err != nil {
+			return Forbidden
+		}
+		if d["reviewed"] != true || d["intended_use"] != "PRACTICE" {
+			return Fail(409, "NOT_REVIEWED", "Chọn bộ ôn tập đã duyệt.")
+		}
+		_, err = tx.Exec(ctx, `INSERT INTO quiz_deliveries(id,deck_id,school_id,teacher_id,class_id,subject,grade,title,questions) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, ID(), in.DeckID, u.SchoolID, u.ID, in.ClassIDs[0], u.SubjectCode(), u.GradeLevel(), d["title"], d["questions"])
+		return err
+	})
+}
+func (a *App) CloseQuizDelivery(ctx context.Context, u domain.User, id string) error {
+	return a.Change(ctx, u, "QUIZ_DELIVERY_CLOSED", id, func(tx pgx.Tx) error {
+		d, err := One(ctx, tx, `SELECT class_id FROM quiz_deliveries WHERE id=$1 AND school_id=$2 AND teacher_id=$3 AND subject=$4 AND grade=$5 FOR UPDATE`, id, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel())
+		if err != nil {
+			return Forbidden
+		}
+		if !u.CanCourse("TEACHER", stringValue(d, "class_id")) {
+			return Forbidden
+		}
+		_, err = tx.Exec(ctx, "UPDATE quiz_deliveries SET open=false WHERE id=$1", id)
+		return err
+	})
+}
+
+type QuizAttemptInput struct {
+	DeliveryID string         `json:"deliveryId"`
+	RequestID  string         `json:"requestId"`
+	Answers    map[string]int `json:"answers"`
+}
+
+func (a *App) QuizAttempts(ctx context.Context, u domain.User) ([]map[string]any, error) {
+	teacher := u.CanCourse("TEACHER", "")
+	if !teacher && !u.CanCourse("STUDENT", "") {
+		return nil, Forbidden
+	}
+	return Rows(ctx, a.DB, `SELECT a.id,a.delivery_id "deliveryId",a.student_id "studentId",s.name "studentName",a.score,a.total,a.answers,a.submitted_at "submittedAt" FROM quiz_attempts a JOIN quiz_deliveries d ON d.id=a.delivery_id JOIN users s ON s.id=a.student_id WHERE d.school_id=$1 AND d.subject=$3 AND d.grade=$4 AND (($5 AND d.teacher_id=$2 AND EXISTS(SELECT 1 FROM effective_assignments t WHERE t.user_id=$2 AND t.role='TEACHER' AND t.class_id=d.class_id AND t.subject=d.subject)) OR (NOT $5 AND a.student_id=$2)) ORDER BY a.submitted_at,a.id`, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel(), teacher)
+}
+func (a *App) SubmitQuiz(ctx context.Context, u domain.User, in QuizAttemptInput) (map[string]any, error) {
+	if !u.CanCourse("STUDENT", "") {
+		return nil, Forbidden
+	}
+	if len(in.RequestID) < 8 || len(in.RequestID) > 100 {
+		return nil, Fail(400, "VALIDATION", "Mã lượt làm không hợp lệ.")
+	}
+	var result map[string]any
+	err := a.Change(ctx, u, "QUIZ_SUBMITTED", in.DeliveryID, func(tx pgx.Tx) error {
+		// Serialize retries from this student, including requests targeting different deliveries.
+		if _, err := tx.Exec(ctx, "SELECT id FROM users WHERE id=$1 FOR UPDATE", u.ID); err != nil {
+			return err
+		}
+		d, err := One(ctx, tx, `SELECT * FROM quiz_deliveries WHERE id=$1 AND school_id=$2 AND subject=$3 AND grade=$4 FOR SHARE`, in.DeliveryID, u.SchoolID, u.SubjectCode(), u.GradeLevel())
+		if err != nil {
+			return Forbidden
+		}
+		if !u.CanCourse("STUDENT", stringValue(d, "class_id")) {
+			return Forbidden
+		}
+		var qs []domain.Question
+		if err = json.Unmarshal(JSON(d["questions"]), &qs); err != nil {
+			return err
+		}
+		previous, err := Rows(ctx, tx, "SELECT id,delivery_id,score,total,answers FROM quiz_attempts WHERE student_id=$1 AND request_id=$2", u.ID, in.RequestID)
+		if err != nil {
+			return err
+		}
+		if len(previous) > 0 {
+			var stored map[string]int
+			if err = json.Unmarshal(JSON(previous[0]["answers"]), &stored); err != nil {
+				return err
+			}
+			if previous[0]["delivery_id"] != in.DeliveryID || !sameAnswers(stored, in.Answers) {
+				return Fail(409, "REQUEST_REUSED", "Mã lượt làm đã được sử dụng.")
+			}
+
+			result = previous[0]
+		} else {
+			if d["open"] != true {
+				return InvalidState
+			}
+			if len(in.Answers) != len(qs) {
+				return Fail(400, "VALIDATION", "Trả lời đủ các câu trước khi nộp.")
+			}
+			score := 0
+			for _, q := range qs {
+				choice, ok := in.Answers[q.ID]
+				if !ok || choice < 0 || choice >= len(q.Choices) {
+					return Fail(400, "VALIDATION", "Đáp án không hợp lệ.")
+				}
+				if choice == q.Correct {
+					score++
+				}
+			}
+			id := ID()
+			if _, err = tx.Exec(ctx, `INSERT INTO quiz_attempts(id,delivery_id,student_id,request_id,answers,score,total) VALUES($1,$2,$3,$4,$5,$6,$7)`, id, in.DeliveryID, u.ID, in.RequestID, JSON(in.Answers), score, len(qs)); err != nil {
+				return err
+			}
+			result = map[string]any{"id": id, "score": score, "total": len(qs)}
+		}
+		result["questions"] = qs
+		result["deliveryId"] = in.DeliveryID
+		return nil
+	})
+	return result, err
+}
+func sameAnswers(a, b map[string]int) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for k, v := range a {
+		if x, ok := b[k]; !ok || x != v {
+			return false
+		}
+	}
+	return true
+}

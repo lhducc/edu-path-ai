@@ -1,0 +1,50 @@
+.env
+.env.*
+*.env
+*.env.*
+!.env.example
+!*.env.example
+node_modules/
+dist/
+data/
+*.exe
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+__pycache__/
+*.pyc
+
+# Local agent/editor state is not the shared project specification.
+.codex/
+.agents/
+.idea/
+*.code-workspace
+AGENTS.local.md
+docs/local/
+
+# Raw QA evidence may contain names, grades, credentials or browser context.
+# Keep local until individual files have been reviewed and explicitly approved.
+docs/screenshots/
+
+# Runtime credentials, logs, backups and exports.
+.npmrc
+.netrc
+.pypirc
+*.log
+*.dump
+*.backup
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+backups/
+uploads/
+exports/
+

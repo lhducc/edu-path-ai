@@ -1,0 +1,16 @@
+.confirmation-label {
+  flex-direction: row;
+  align-items: flex-start;
+  line-height: 1.7;
+  margin: 14px 0;
+}
+.confirmation-label input {
+  width: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+.question-editor small {
+  overflow-wrap: anywhere;
+}

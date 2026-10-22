@@ -1,0 +1,248 @@
+# 09 — API Shape and State Machines
+
+Security correction: POST /api/admin/years/{id}/{action} supports Admin-only open (PREPARING → ACTIVE) and close (→ CLOSED), with audit. Closing rejects unresolved exams; CLOSED/past years reject academic/structural writes. Identity, approved knowledge and historical reads remain independent. See 41_SECURITY_REMEDIATION.md.
+
+21/10/2026: the manual one-class subset now has Go route implementations with passing PostgreSQL integration tests (document 38); the complete classroom browser flow remains pending: `GET/POST /api/decks`, `GET/POST /api/deliveries`, `POST /api/deliveries/{id}/close`, `GET/POST /api/quiz-attempts`, `GET/POST /api/test-plans`, `POST /api/test-plans/{id}/rooms/{room}` (OPEN/START/CLOSE/CANCEL/RELEASE), and `DELETE /api/sessions/{id}/answers/{question}` with a revision. Practice submit requires a stable per-attempt `requestId`; a retry returns the original result, while reuse with different answers fails. This does not implement RANDOM/MANUAL variants, multiple classes, synthetic actors or demo reset in real APIs. See document 37 for boundaries and unverified states.
+
+School setup FE update20/10: [32_SCHOOL_SETUP_FE_HANDOFF.md](32_SCHOOL_SETUP_FE_HANDOFF.md) records profile import, explicit eligibility, enrollment confirmation, staffing and one-time account handover. New `/setup/*` commands remain isolated in-memory operations, not finalized Go endpoints or server-enforced state machines. Backend tasks B0–B6 remain pending.
+
+FE-first update 20/10/2026: document [29](29_TEST_WORKSPACE_FE_FIRST.md) records the multi-class administration workflow and variant assignment. Prototype-only `/test-plans` calls are in-memory adapter operations, not Go endpoints or finalized API contracts. Server lifecycle, transaction, timing and audit requirements below remain authoritative for real execution.
+
+This document provides implementation guidance. If the repository already has GraphQL/RPC conventions, preserve them rather than forcing REST.
+
+## 1. General API principles
+
+- authorization server-side;
+- idempotency for sensitive repeated actions;
+- explicit state transitions;
+- pagination for lists;
+- validation errors with field detail;
+- correlation/request id for AI/background processing;
+- never return cross-school data.
+
+The confirmed 2026-10-16 LMS extension and its concrete endpoint/state boundaries are in `19_LIFELONG_LMS_WORKFLOWS.md`: temporary credential → mandatory first password change; bank DRAFT → READY → ARCHIVED with immutable versions; practice open → submitted snapshot; grade draft → teacher-published with audited revision corrections. These workflows do not bypass existing exam-release or learning-path approval boundaries.
+
+## 2. Possible REST-style resource groups
+
+### Auth/User
+- `GET /me`
+- `GET /users`
+- `POST /users`
+- `PATCH /users/:id`
+- `POST /role-assignments`
+
+### School structure
+- `/academic-years`
+- `/grades`
+- `/classes`
+- `/subjects`
+- `/teaching-assignments`
+- `/enrollments`
+
+### Knowledge
+- `POST /knowledge-sources`
+- `POST /knowledge-sources/:id/versions`
+- `POST /knowledge-versions/:id/process`
+- `GET /knowledge-versions/:id/status`
+- `POST /knowledge-versions/:id/publish`
+- `POST /knowledge-versions/:id/archive`
+- `GET /knowledge-sources?...`
+
+### Curriculum
+- `GET /subjects/:id/curriculum`
+- `GET /curriculum-nodes/:id`
+- `GET /curriculum-nodes/:id/progress`
+
+### AI Learning Assistant
+- `POST /ai/learning-assistant/messages`
+or feature-scoped equivalent.
+
+Request should include current curriculum context id, not arbitrary client-claimed authorization scope only.
+
+### Assessment
+- `POST /assessments`
+- `PATCH /assessments/:id`
+- `POST /assessments/:id/generate-questions`
+- `POST /assessments/:id/questions`
+- `PATCH /questions/:id`
+- `POST /assessments/:id/publish`
+
+### Test session
+- `POST /assessments/:id/sessions`
+- `POST /test-sessions/:id/open-waiting-room`
+- `POST /test-sessions/:id/join`
+- `POST /test-sessions/:id/start`
+- `PUT /test-sessions/:id/answers/:questionId`
+- `POST /test-sessions/:id/events`
+- `POST /test-sessions/:id/submit`
+- `POST /test-sessions/:id/close`
+- `GET /test-sessions/:id/teacher-dashboard`
+
+### Results/analytics
+- `GET /test-sessions/:id/analytics`
+- `GET /students/:id/subjects/:subjectId/mastery`
+- `GET /students/:id/results`
+
+### Personalized path
+- `POST /students/:id/subjects/:subjectId/learning-path-proposals`
+- `PATCH /learning-paths/:id`
+- `POST /learning-paths/:id/approve`
+- `POST /learning-paths/:id/reject`
+- `POST /learning-paths/:id/assign`
+- `POST /learning-path-items/:id/complete`
+
+### Parent
+- `GET /parent/children`
+- `GET /parent/children/:studentId/progress`
+- `GET /parent/children/:studentId/summary`
+
+## 3. Do not trust client scope
+
+Example:
+client sends:
+```json
+{"subjectId":"MATH"}
+```
+
+Backend must verify the logged-in teacher is assigned to that subject/class.
+
+Same for:
+- student id;
+- class id;
+- knowledge source;
+- session;
+- parent-child link.
+
+## 4. Knowledge state transitions
+
+Allowed:
+
+- `DRAFT → UPLOADED`
+- `UPLOADED → PROCESSING`
+- `PROCESSING → READY_FOR_REVIEW`
+- `PROCESSING → PROCESSING_FAILED`
+- `PROCESSING_FAILED → PROCESSING`
+- `READY_FOR_REVIEW → PUBLISHED`
+- `PUBLISHED → ARCHIVED`
+
+Forbidden examples:
+- `DRAFT → PUBLISHED`
+- `PROCESSING_FAILED → PUBLISHED`
+
+Publish requirements:
+- authorized Subject Head;
+- processing succeeded;
+- required metadata complete.
+
+## 5. Assessment state transitions
+
+Recommended:
+- `DRAFT → REVIEW_READY`
+- `REVIEW_READY → PUBLISHED`
+- `PUBLISHED → ARCHIVED`
+
+AI generation is an operation on a draft; it should not imply publication.
+
+Published assessments should use version-safe editing:
+- clone/new version for major changes if a session already exists.
+
+## 6. Test Session state transitions
+
+- `CREATED → WAITING_ROOM`
+- `WAITING_ROOM → IN_PROGRESS`
+- `IN_PROGRESS → CLOSED`
+- `CLOSED → GRADING`
+- `GRADING → COMPLETED`
+
+Cancellation:
+- `CREATED → CANCELLED`
+- `WAITING_ROOM → CANCELLED`
+- maybe `IN_PROGRESS → CANCELLED` only with explicit recovery policy.
+
+Start must be an atomic backend transition.
+
+## 7. Participant states
+
+Possible:
+- `NOT_JOINED`
+- `JOINED_WAITING`
+- `IN_PROGRESS`
+- `SUBMITTED`
+- `DISCONNECTED`
+- `RECONNECTED`
+- `EXPIRED`
+
+Keep participant connectivity separate from final academic submission where practical.
+
+## 8. Learning Path state transitions
+
+- `AI_PROPOSED → TEACHER_REVIEW`
+- `TEACHER_REVIEW → ASSIGNED`
+- `TEACHER_REVIEW → REJECTED`
+- `ASSIGNED → IN_PROGRESS`
+- `IN_PROGRESS → REASSESSMENT`
+- `REASSESSMENT → COMPLETED`
+
+Teacher edits may occur in `TEACHER_REVIEW`.
+
+## 9. Idempotency-sensitive operations
+
+Protect against duplicate:
+- assessment question generation job submission;
+- knowledge processing job;
+- session start;
+- final test submission;
+- result release;
+- learning path assignment.
+
+Use an idempotency key or state+transaction guard depending on architecture.
+
+## 10. Realtime needs
+
+Waiting room and live teacher dashboard benefit from:
+- WebSocket;
+- SSE;
+- real-time database subscriptions;
+- polling as fallback.
+
+Events:
+- student joined;
+- student left/disconnected;
+- session started;
+- submission completed;
+- suspicious event arrived.
+
+The business requirement is real-time-ish visibility; exact transport is a technical decision.
+
+## 11. Background jobs
+
+Good candidates:
+- document extraction;
+- embedding;
+- large AI generation;
+- post-test analytics if expensive;
+- parent summary generation.
+
+Job record should track:
+- id;
+- type;
+- status;
+- progress if meaningful;
+- attempts;
+- error;
+- created/started/finished timestamps.
+
+## 12. Error taxonomy
+
+Examples:
+- `FORBIDDEN_SCOPE`
+- `INVALID_STATE_TRANSITION`
+- `KNOWLEDGE_NOT_PUBLISHED`
+- `AI_PROVIDER_UNAVAILABLE`
+- `AI_OUTPUT_INVALID`
+- `SESSION_NOT_STARTED`
+- `SESSION_ALREADY_SUBMITTED`
+- `SESSION_EXPIRED`
+- `PARENT_LINK_REQUIRED`
+
+Use stable machine-readable codes plus human-readable messages.

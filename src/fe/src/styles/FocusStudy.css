@@ -1,0 +1,500 @@
+/* Focused study uses the available viewport; scrolling never grows the chat or question map. */
+.app-shell.focus-shell .sidebar,
+.app-shell.focus-shell .topbar,
+.app-shell.focus-shell .course-context,
+.app-shell.focus-shell .bottom-nav,
+.app-shell.focus-shell .mobile-nav,
+.app-shell.focus-shell .footer {
+  display: none;
+}
+.app-shell.focus-shell .main-shell,
+.app-shell.focus-shell:not(.exam-shell) .main-shell {
+  margin-left: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #f1f9fe;
+}
+.app-shell.focus-shell .content {
+  width: 100%;
+  max-width: none;
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px;
+  margin: 0;
+  overflow: auto;
+  font-size: 16px;
+}
+.focus-shell .quiz-layout {
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 440px);
+  gap: 20px;
+}
+.focus-shell .practice-side {
+  gap: 16px;
+  padding: 20px;
+}
+.focus-shell .practice-workspace .practice-side {
+  overflow: hidden;
+}
+.practice-question-map {
+  flex-shrink: 0;
+  min-width: 0;
+}
+.content .practice-question-map > h2 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+.practice-question-map .attempt-navigation > small {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.focus-shell .question-index {
+  display: grid;
+  gap: 6px;
+  padding: 4px;
+  margin: 12px 0;
+  overflow: visible;
+  max-height: none;
+}
+.focus-shell .question-index button {
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  font-size: 14px;
+}
+.focus-shell .question-index.question-grid-roomy {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 272px;
+  grid-auto-rows: 44px;
+}
+.focus-shell .question-index.question-grid-regular {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-auto-rows: 36px;
+}
+.focus-shell .question-index.question-grid-dense {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 28px;
+}
+.focus-shell .question-index.question-grid-roomy button {
+  min-height: 44px;
+}
+.focus-shell .question-index.question-grid-regular button {
+  min-height: 36px;
+}
+.focus-shell .question-index.question-grid-dense button {
+  min-height: 28px;
+  font-size: 13px;
+}
+.focus-shell .question-index.question-grid-scroll {
+  max-height: 172px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.focus-shell .question-index button.answered {
+  background: #dff5ff;
+  color: #08628b;
+  border-color: #9bd9f0;
+}
+.focus-shell .question-index button.current {
+  outline: 2px solid #079dcc;
+  outline-offset: 1px;
+}
+.practice-chat {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.practice-chat-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.assistant-mascot {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+}
+.content .practice-chat-heading h2 {
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 0;
+}
+.practice-chat-heading small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.chat-demo-badge {
+  font-size: 11px;
+  color: #557389;
+  background: #eff6fa;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.chat-question-context {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #52748a;
+  margin: 10px 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #eff8fe;
+}
+.practice-chat-feed {
+  margin-top: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 4px 8px 0;
+  scrollbar-gutter: stable;
+}
+.chat-welcome {
+  background: #f4fafe;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.chat-welcome .assistant-mascot {
+  width: 36px;
+  height: 36px;
+}
+.chat-welcome p {
+  margin: 6px 0 0;
+}
+.practice-chat-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0;
+}
+.practice-chat-message .assistant-mascot {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+.practice-chat-message > div {
+  min-width: 0;
+  max-width: calc(100% - 36px);
+  background: #f0f8fd;
+  border-radius: 0 12px 12px;
+  padding: 10px 12px;
+}
+.practice-chat-message small {
+  font-size: 11px;
+  color: #52748a;
+}
+.practice-chat-message p {
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 5px 0 0;
+}
+.practice-chat-message.user {
+  justify-content: flex-end;
+}
+.practice-chat-message.user > div {
+  background: #def3fc;
+  border-radius: 12px 0 12px 12px;
+}
+.practice-chat-composer {
+  gap: 0;
+  flex-shrink: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 0;
+  height: 81px;
+  min-height: 81px;
+}
+.chat-suggestion {
+  border: 1px solid #cae4f3;
+  color: #1374a0;
+  background: #f5fbff;
+  border-radius: 16px;
+  font-size: 12px;
+  padding: 6px 10px;
+  margin: 10px 0 0;
+}
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.practice-chat-composer textarea {
+  resize: none;
+  min-height: 64px;
+  height: 64px;
+  max-height: 64px;
+  font-size: 15px;
+  line-height: 1.4;
+  padding: 9px 10px;
+}
+.focus-shell .practice-chat .chat-input-row .button {
+  width: 52px;
+  min-width: 52px;
+  min-height: 64px;
+  height: 64px;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  transform: none;
+  flex-shrink: 0;
+}
+.focus-shell .quiz-question legend {
+  font-size: 20px;
+  line-height: 1.55;
+}
+.focus-shell .quiz-choice {
+  padding: 14px 16px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.practice-question-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+@media (min-width: 901px) {
+  .practice-question-actions {
+    height: 81px;
+    min-height: 81px;
+    flex-wrap: nowrap;
+  }
+}
+.practice-question-actions .question-navigation {
+  margin: 0;
+}
+.practice-question-actions .button {
+  white-space: nowrap;
+}
+.practice-workspace .quiz-question {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.focus-shell .exam-grid {
+  grid-template-columns: minmax(0, 1fr) 350px;
+}
+.focus-shell .exam-side p {
+  font-size: 14px;
+}
+@media (min-width: 901px) {
+  .practice-workspace .quiz-question-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    margin: 16px 0;
+    overscroll-behavior: contain;
+  }
+  .practice-workspace .quiz-question {
+    flex: none;
+    overflow: visible;
+    margin: 0;
+  }
+  .focus-shell .content:has(> .practice-workspace) {
+    overflow: hidden;
+  }
+}
+@media (max-width: 900px) {
+  .question-tools .question-tool-label {
+    display: none;
+  }
+  .focus-shell .question-tools .button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .focus-shell .practice-workspace {
+    padding-bottom: 88px;
+  }
+  .focus-shell .mobile-study-jumps {
+    display: flex;
+    position: fixed;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 16px;
+    right: 16px;
+    z-index: 30;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 6px;
+    gap: 4px;
+    box-shadow: 0 4px 20px #17476518;
+  }
+  .mobile-study-jumps button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+    min-height: 44px;
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 9px;
+    background: #f0f9ff;
+    color: #126b96;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .focus-shell .quiz-questions,
+  .practice-question-map,
+  .practice-chat {
+    scroll-margin-top: 16px;
+  }
+  .focus-shell .question-index.question-grid-dense {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .focus-shell .question-index.question-grid-scroll {
+    max-height: 206px;
+  }
+  .app-shell.focus-shell .content {
+    padding: 16px;
+  }
+  .focus-shell .quiz-layout,
+  .focus-shell .exam-grid {
+    grid-template-columns: 1fr;
+  }
+  .practice-chat {
+    height: 420px;
+    flex: none;
+  }
+  .focus-shell .practice-side {
+    min-height: 0;
+    order: 1;
+  }
+  .focus-shell .practice-question-map {
+    display: none;
+  }
+  .focus-shell .practice-chat {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .focus-shell .quiz-questions {
+    order: 0;
+  }
+  .focus-shell .exam-side {
+    display: block;
+  }
+  .focus-shell .exam-side h3,
+  .focus-shell .exam-side p,
+  .focus-shell .exam-side .exam-warning {
+    display: block;
+  }
+}
+.mobile-study-jumps {
+  display: none;
+}
+.quiz-taking-template {
+  min-width: 0;
+}
+.assistant-locked .practice-chat-heading small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.assistant-encouragement {
+  margin: 16px 0;
+  padding: 16px;
+  background: #f1f9fe;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.assistant-session-status {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.assistant-session-status .save-status {
+  font-size: 13px;
+}
+.locked-composer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  color: #698296;
+  font-size: 13px;
+  margin-top: auto;
+}
+@media (min-width: 901px) {
+  .practice-workspace > .quiz-taking-template {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .quiz-taking-template > .quiz-layout {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .practice-workspace .exam-heading {
+    flex-shrink: 0;
+    margin: 0;
+  }
+  .practice-workspace .exam-heading h1 {
+    font-size: 22px;
+  }
+}
+.school-dialog:has(.mobile-question-picker) {
+  width: min(480px, calc(100vw - 32px));
+}
+.question-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  margin: 12px 0 0;
+}
+.question-tools .button {
+  min-height: 44px;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.question-tools .is-flagged {
+  color: #9b650c;
+  background: #fff5dc;
+  border-color: #f0d18c;
+}
+.question-index button {
+  position: relative;
+}
+.question-index .question-flag {
+  position: absolute;
+  right: -2px;
+  top: -3px;
+  color: #a86907;
+  background: #fff2cb;
+  border-radius: 3px;
+  fill: #f7c55b;
+  line-height: 1;
+  padding: 1px;
+  pointer-events: none;
+}
+.question-index button.flagged {
+  border-color: #e2b75d;
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-chat-feed {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,73 @@
+name: edupath
+services:
+  db:
+    image: ${EDUPATH_DB_IMAGE:-pgvector/pgvector:pg17}
+    environment:
+      POSTGRES_USER: edupath
+      POSTGRES_DB: edupath
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_RUNTIME_PASSWORD: ${POSTGRES_RUNTIME_PASSWORD:?Run setup or provision a separate runtime password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edupath -d edupath"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    mem_limit: 512m
+    pids_limit: 128
+    image: ${EDUPATH_IMAGE:-edupath-app:local}
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://edupath_runtime:${POSTGRES_RUNTIME_PASSWORD}@db:5432/edupath?sslmode=disable
+      DATA_DIR: /data
+      WEB_DIR: /app/web
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - uploads:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/app/edupath", "health"]
+      interval: 20s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+  worker:
+    mem_limit: 1g
+    cpus: 0.75
+    pids_limit: 128
+    image: ${EDUPATH_IMAGE:-edupath-app:local}
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    command: ["worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://edupath_runtime:${POSTGRES_RUNTIME_PASSWORD}@db:5432/edupath?sslmode=disable
+      DATA_DIR: /data
+    volumes:
+      - uploads:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+volumes:
+  postgres:
+  uploads:

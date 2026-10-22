@@ -1,0 +1,16 @@
+[Unit]
+Description=EduPath database and uploads backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=edupath
+Group=edupath
+WorkingDirectory=/opt/edupath/current
+Environment=EDUPATH_DEPLOY_ROOT=/opt/edupath
+Environment=EDUPATH_BACKUP_ROOT=/opt/edupath/backups
+ExecStart=/usr/bin/bash /opt/edupath/current/deploy/backup.sh
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true

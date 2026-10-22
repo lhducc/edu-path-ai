@@ -1,0 +1,257 @@
+name: EduPath CI and VPS release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the tested image to the production VPS
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/fe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/fe/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run build
+
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: edupath
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: edupath_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U edupath -d edupath_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://edupath:ci-only-password@127.0.0.1:5432/edupath_test?sslmode=disable
+    defaults:
+      run:
+        working-directory: src/be
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.26.10'
+          cache-dependency-path: src/be/go.sum
+      - name: Prepare shared vector extension
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: docker exec "$POSTGRES_CONTAINER" psql -U edupath -d edupath_test -c 'CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public'
+      - name: Prepare isolated runtime-role database
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$POSTGRES_CONTAINER" createdb -U edupath edupath_runtime_test
+          DATABASE_URL=postgres://edupath:ci-only-password@127.0.0.1:5432/edupath_runtime_test?sslmode=disable JWT_SECRET="$(openssl rand -hex 32)" go run ./cmd/edupath migrate
+          runtime_password="$(openssl rand -hex 32)"
+          echo "::add-mask::$runtime_password"
+          { printf '\\set runtime_password %s\n' "$runtime_password"; cat ../../deploy/database-role.sql; } | docker exec -i "$POSTGRES_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U edupath -d edupath_runtime_test
+          echo "TEST_RUNTIME_DATABASE_URL=postgres://edupath_runtime:$runtime_password@127.0.0.1:5432/edupath_runtime_test?sslmode=disable" >> "$GITHUB_ENV"
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+      - run: go vet ./...
+      - run: go test -race -count=1 -timeout=5m ./...
+
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan all available Git history without revealing findings
+        run: |
+          docker run --rm --network none -v "$GITHUB_WORKSPACE:/repo:ro" \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git /repo --redact=100 --no-banner --log-opts=--all
+
+  infrastructure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash -n deploy/backup.sh deploy/release.sh deploy/security-image.sh
+      - run: python3 -m unittest discover -s deploy/tests -v
+      - run: python3 -m unittest discover -s scripts/tests -v
+      - name: Validate production Compose without real secrets
+        run: |
+          python3 deploy/test-env.py .env
+          docker compose --profile ai --profile ops -f compose.yml -f deploy/compose.production.yml config --quiet
+          docker compose --profile ai --profile ops -f compose.yml -f deploy/compose.production.yml config --format json | python3 deploy/check-compose.py
+
+  container-check:
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+    needs: [frontend, backend, infrastructure, secrets]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: edupath:security-pr
+          cache-from: type=gha
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.26.10'
+      - run: bash deploy/security-image.sh edupath:security-pr "$RUNNER_TEMP/security-image"
+
+  image:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [frontend, backend, infrastructure, secrets]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      name: ${{ steps.image.outputs.name }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Login to GHCR
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/Dockerfile
+          platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+          tags: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
+          build-args: |
+            VCS_REF=${{ github.sha }}
+            SOURCE_URL=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: mode=max
+          sbom: true
+      - name: Record release digest
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: printf 'Image `%s@%s`\n\nCommit `%s`\n' "$IMAGE" "$DIGEST" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  image-security:
+    needs: image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.26.10'
+      - name: Scan the exact release digest before allowing deploy
+        env:
+          IMAGE: ${{ needs.image.outputs.name }}@${{ needs.image.outputs.digest }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$TRIVY_USERNAME" --password-stdin
+          docker pull "$IMAGE"
+          bash deploy/security-image.sh "$IMAGE" "$RUNNER_TEMP/security-image"
+
+  deploy:
+    needs: [image, image-security]
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: production
+    concurrency:
+      group: edupath-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Ship configuration and release the tested digest
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          IMAGE: ${{ needs.image.outputs.name }}@${{ needs.image.outputs.digest }}
+          DEPLOY_ROOT: /opt/edupath
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$VPS_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]
+          [[ "$VPS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          VPS_PORT="${VPS_PORT:-22}"
+          [[ "$VPS_PORT" =~ ^[0-9]{1,5}$ ]] && ((10#$VPS_PORT >= 1 && 10#$VPS_PORT <= 65535))
+          [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$IMAGE" =~ ^ghcr\.io/[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$ ]]
+          [[ -n "$VPS_SSH_KEY" && -n "$VPS_KNOWN_HOSTS" ]]
+          printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          test -s "$RUNNER_TEMP/deploy_key" && test -s "$RUNNER_TEMP/known_hosts"
+          ssh_opts=(-i "$RUNNER_TEMP/deploy_key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts")
+          destination="$VPS_USER@$VPS_HOST"
+          release="$DEPLOY_ROOT/releases/$GITHUB_SHA"
+          # The private .env lives on the VPS and is never sent by CI.
+          tar -czf "$RUNNER_TEMP/release.tar.gz" compose.yml deploy
+          ssh "${ssh_opts[@]}" -p "$VPS_PORT" "$destination" "mkdir -p '$release' && test -s '$DEPLOY_ROOT/.env'"
+          scp "${ssh_opts[@]}" -P "$VPS_PORT" "$RUNNER_TEMP/release.tar.gz" "$destination:$release/bundle.tar.gz"
+          ssh "${ssh_opts[@]}" -p "$VPS_PORT" "$destination" "tar -xzf '$release/bundle.tar.gz' -C '$release' && ln -sfn '$DEPLOY_ROOT/.env' '$release/.env' && EDUPATH_DEPLOY_ROOT='$DEPLOY_ROOT' bash '$release/deploy/release.sh' '$IMAGE' '$GITHUB_SHA'"

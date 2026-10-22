@@ -1,0 +1,896 @@
+.student-management,
+.curriculum-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.management-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.management-heading .workspace-tabs {
+  margin: 0;
+}
+.management-panel {
+  padding: 20px;
+  min-width: 0;
+}
+.management-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.management-filters .management-search {
+  flex: 1 1 260px;
+  margin: 0;
+}
+.management-filters > select {
+  width: 190px;
+}
+.management-filters > input {
+  width: min(100%, 440px);
+}
+.management-filters input,
+.management-filters select {
+  min-height: 44px;
+  font-size: 15px;
+}
+.management-panel .table-scroll {
+  max-height: none;
+  overflow: auto;
+}
+.management-panel table {
+  width: 100%;
+}
+.management-panel th,
+.management-panel td {
+  padding: 12px 14px;
+  vertical-align: middle;
+  font-size: 15px;
+}
+.management-panel small {
+  display: block;
+  margin-top: 4px;
+  color: #648091;
+}
+.management-panel input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+}
+.management-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 170px;
+}
+.management-person .avatar {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  background: #e8f5fb;
+  color: #0089b8;
+}
+.management-selection {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.management-selection > span {
+  margin-right: auto;
+}
+.cohort-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.cohort-toolbar label {
+  width: 260px;
+  margin: 0;
+}
+.cohort-toolbar > .button {
+  margin-left: auto;
+}
+.school-dialog[open]:has(.staff-form) {
+  width: min(680px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.school-dialog:has(.staff-form) .dialog-heading {
+  flex-shrink: 0;
+}
+.school-dialog:has(.staff-form) .dialog-body {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 20px 24px;
+}
+.staff-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.staff-form label {
+  margin: 0;
+  font-size: 15px;
+}
+.staff-form input:not([type="checkbox"]),
+.staff-form select {
+  min-height: 44px;
+  font-size: 15px;
+  padding: 10px 12px;
+}
+.staff-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.staff-grade-scope {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.staff-grade-scope legend {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.staff-grade-scope > label {
+  margin-bottom: 10px;
+}
+.staff-grade-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.staff-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.curriculum-panel {
+  padding: 20px;
+}
+.curriculum-panel > .management-heading {
+  margin-bottom: 16px;
+}
+.curriculum-subjects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.curriculum-subject {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 72px;
+  box-sizing: border-box;
+}
+.curriculum-subject strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.curriculum-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #0089b8;
+  background: #e8f5fb;
+  border-radius: 10px;
+}
+.curriculum-subject .badge.gray {
+  background: #f1f5f8;
+  color: #607b8d;
+}
+.class-group .setup-card-grid {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  grid-auto-rows: 1fr;
+  gap: 20px;
+}
+.class-group .class-setup-card.panel {
+  min-height: 256px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 20px;
+  gap: 12px;
+}
+.class-group .class-card-link {
+  margin-top: auto;
+}
+@media (max-width: 850px) {
+  .curriculum-subject {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .curriculum-subject .badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 650px) {
+  .management-heading > .button {
+    width: 100%;
+  }
+  .management-panel,
+  .curriculum-panel {
+    padding: 16px;
+  }
+  .management-filters {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .management-filters > select {
+    width: calc(50% - 4px);
+    min-width: 0;
+  }
+  .management-filters .management-search {
+    flex-basis: 100%;
+  }
+  .management-selection > .button {
+    width: 100%;
+  }
+  .management-panel .table-scroll {
+    overflow: visible;
+  }
+  .management-panel .management-person {
+    min-width: 0;
+  }
+  .cohort-toolbar {
+    align-items: flex-start;
+  }
+  .cohort-toolbar label {
+    width: 100%;
+  }
+  .cohort-toolbar > .button {
+    margin-left: 0;
+  }
+  .staff-fields {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .staff-grade-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .school-dialog:has(.staff-form) .dialog-body {
+    padding: 18px;
+  }
+  .curriculum-subjects {
+    grid-template-columns: 1fr;
+  }
+  .curriculum-subject {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+  .curriculum-subject .badge {
+    grid-column: auto;
+  }
+  .curriculum-subject strong {
+    font-size: 15px;
+  }
+  .curriculum-subject .badge {
+    font-size: 12px;
+  }
+  .class-group .setup-card-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.student-management .workspace-tabs button {
+  font-size: 15px;
+  min-height: 44px;
+}
+.curriculum-overview > .grade-tabs {
+  margin: 0;
+}
+@media (min-width: 651px) {
+  .student-management .management-panel .table-scroll {
+    max-height: calc(100dvh - 345px);
+  }
+  .school-setup > .management-panel .table-scroll {
+    max-height: calc(100dvh - 420px);
+  }
+}
+@media (max-width: 650px) {
+  .student-management .workspace-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .student-management .workspace-tabs button {
+    padding: 10px 8px;
+    white-space: normal;
+  }
+  .curriculum-overview > .grade-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .curriculum-overview > .grade-tabs button {
+    justify-content: center;
+    padding: 12px 4px;
+  }
+}
+.school-feature-actions {
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+.school-name-panel {
+  max-width: 760px;
+  margin-bottom: 20px;
+}
+.school-setup td > small {
+  display: block;
+  margin-top: 4px;
+  color: #607787;
+}
+.year-directory,
+.year-workspace {
+  display: grid;
+  gap: 20px;
+}
+.year-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+}
+.year-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 210px;
+  padding: 20px;
+  text-align: left;
+  color: var(--ink);
+}
+.year-card h2,
+.year-workspace h2,
+.year-workspace h3 {
+  margin: 0;
+}
+.year-card > strong {
+  margin-top: auto;
+  color: #0089bd;
+}
+.year-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.year-metrics .panel {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+}
+.year-metrics strong {
+  font-size: 28px;
+}
+.year-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.year-workspace > .panel {
+  padding: 20px;
+}
+.year-comparison {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.year-comparison > div {
+  display: grid;
+  gap: 8px;
+}
+.year-report {
+  display: grid;
+  gap: 16px;
+}
+.year-report textarea {
+  resize: vertical;
+  min-height: 240px;
+  line-height: 1.6;
+}
+.year-planned-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.year-class-choice {
+  display: grid;
+  grid-template-columns: 110px minmax(90px, 1fr) minmax(150px, 1.5fr);
+  align-items: end;
+}
+.year-class-choice > label:last-child {
+  display: grid;
+  gap: 4px;
+  white-space: normal;
+  font-size: 14px;
+}
+.school-dialog:has(.class-workspace) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+}
+.school-dialog:has(.class-workspace) > .dialog-body {
+  min-height: 0;
+  overflow: auto;
+}
+.class-workspace.setup-class-flow {
+  position: relative;
+  min-height: 460px;
+}
+.setup-class-diagram {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.setup-class-diagram .setup-class-left {
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-content: start;
+}
+.setup-class-left > h3,
+.setup-subject-staff > h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.setup-class-left > .setup-person-card,
+.setup-subject-staff > .setup-person-card {
+  min-height: 120px;
+  box-sizing: border-box;
+}
+.setup-slot-add {
+  border: 1px dashed #6ab5d4;
+  cursor: pointer;
+  min-height: 44px;
+}
+.setup-slot-add:hover {
+  background: #d7f2ff;
+}
+.setup-class-diagram .setup-roster-scroll > .empty {
+  grid-column: 1/-1;
+}
+.class-sheet-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  min-height: 0;
+}
+.class-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(25, 60, 80, 0.16);
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  cursor: default;
+}
+.class-side-sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(500px, 90%);
+  display: flex;
+  flex-direction: column;
+  background: white;
+  box-shadow: 0 8px 32px #173a5029;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-sizing: border-box;
+  animation: sheet-right 0.18s ease-out;
+}
+.class-side-sheet.from-left {
+  left: 0;
+  animation-name: sheet-left;
+}
+.class-side-sheet.from-right {
+  right: 0;
+}
+.class-sheet-heading,
+.class-sheet-footer {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.class-sheet-heading {
+  border-bottom: 1px solid var(--line);
+}
+.class-sheet-heading h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.class-sheet-footer {
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+}
+.class-sheet-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.class-sheet-content .filter-grid,
+.class-sheet-content .student-picker {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 0;
+}
+.class-sheet-content .student-picker,
+.class-sheet-content .setup-staff-picker {
+  max-height: none;
+  overflow: visible;
+}
+.class-sheet-content .setup-person-card {
+  margin: 0;
+  padding: 12px;
+}
+.class-sheet-content .setup-class-toolbar {
+  font-size: 14px;
+  gap: 8px;
+}
+.class-sheet-content p {
+  margin: 0;
+}
+@keyframes sheet-right {
+  from {
+    transform: translateX(20px);
+    opacity: 0.4;
+  }
+}
+@keyframes sheet-left {
+  from {
+    transform: translateX(-20px);
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .class-side-sheet {
+    animation: none;
+  }
+}
+@media (max-width: 760px) {
+  .year-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .year-metrics .panel {
+    padding: 14px;
+  }
+  .year-comparison {
+    grid-template-columns: 1fr;
+  }
+  .year-comparison > div {
+    grid-template-columns: 1fr auto auto;
+  }
+  .year-class-choice {
+    grid-template-columns: 90px minmax(0, 1fr);
+  }
+  .year-class-choice > label:last-child {
+    grid-column: 1/-1;
+  }
+  .setup-class-diagram {
+    grid-template-columns: 1fr;
+  }
+  .class-workspace.setup-class-flow {
+    min-height: 0;
+  }
+  .class-sheet-layer {
+    position: fixed;
+    inset: 90px 16px 16px;
+  }
+  .class-side-sheet {
+    width: 100%;
+  }
+  .school-dialog:has(.class-sheet-layer) .dialog-body {
+    overflow: hidden;
+  }
+  .year-actions > button {
+    flex: 1 1 auto;
+  }
+}
+
+.staff-form-actions {
+  position: sticky;
+  bottom: -24px;
+  background: white;
+  z-index: 1;
+  padding-bottom: 4px;
+}
+@media (max-width: 650px) {
+  .staff-form-actions {
+    bottom: -18px;
+  }
+}
+
+.school-dialog[aria-label="Tổng kết năm học"],
+.school-dialog[aria-label="Mở năm học"] {
+  width: min(480px, calc(100vw - 32px));
+}
+.class-side-sheet .filter-grid {
+  grid-template-columns: 1fr 1fr;
+}
+.class-side-sheet .filter-grid label:only-child {
+  grid-column: 1/-1;
+}
+.sheet-bulk-actions {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+.sheet-bulk-actions summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 24px;
+}
+.sheet-bulk-actions[open] {
+  display: grid;
+  gap: 12px;
+}
+@media (max-width: 500px) {
+  .class-side-sheet .filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.reading-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  align-items: start;
+}
+.lesson-assistant-panel {
+  position: sticky;
+  top: 16px;
+  padding: 20px;
+  height: clamp(400px, calc(100dvh - 300px), 600px);
+  box-sizing: border-box;
+}
+.lesson-assistant-panel > .practice-chat {
+  height: 100%;
+  border: 0;
+  padding: 0;
+}
+.practice-chat .chat-input-row .button {
+  width: 52px;
+  min-width: 52px;
+  min-height: 64px;
+  height: 64px;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  transform: none;
+  flex-shrink: 0;
+}
+.practice-chat-composer:has(.form-error) {
+  height: auto;
+}
+.practice-chat-composer .form-error {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+.lesson-assistant-panel .practice-chat-composer {
+  height: auto;
+}
+.practice-chat .citations span {
+  font-size: 12px;
+}
+.assistant-pending {
+  color: var(--muted);
+  font-size: 14px;
+}
+.table-sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 4px 0;
+  min-height: 36px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.table-sort-button svg {
+  flex-shrink: 0;
+  opacity: 0.65;
+}
+th[aria-sort="ascending"] .table-sort-button,
+th[aria-sort="descending"] .table-sort-button {
+  color: #0085b5;
+}
+.staff-directory > .management-heading {
+  margin-bottom: 16px;
+}
+.staff-directory .management-filters .management-search {
+  flex-basis: 220px;
+  min-width: 180px;
+}
+.staff-directory .management-filters > select {
+  width: 170px;
+}
+@media (max-width: 900px) {
+  .reading-grid {
+    grid-template-columns: 1fr;
+  }
+  .lesson-assistant-panel {
+    position: static;
+    height: 540px;
+  }
+}
+@media (max-width: 650px) {
+  .lesson-assistant-panel {
+    padding: 16px;
+    height: 520px;
+  }
+  .staff-directory .management-filters > select {
+    width: calc(50% - 4px);
+  }
+  .staff-directory .management-filters > select:last-child {
+    width: 100%;
+  }
+}
+
+.mobile-table-sort {
+  display: none;
+}
+@media (max-width: 650px) {
+  .mobile-table-sort {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    margin: 0 0 12px;
+  }
+  .mobile-table-sort label {
+    margin: 0;
+    flex: 1;
+    font-size: 14px;
+  }
+  .mobile-table-sort select {
+    min-height: 44px;
+  }
+  .mobile-table-sort .icon-button {
+    min-height: 44px;
+    min-width: 44px;
+    border: 1px solid var(--line);
+  }
+}
+
+@media (min-width: 651px) {
+  .staff-directory th:first-child {
+    width: 18%;
+    min-width: 150px;
+  }
+  .staff-directory th:nth-child(4) {
+    min-width: 125px;
+  }
+  .staff-directory th:nth-child(5) {
+    width: 18%;
+  }
+  .staff-directory td:last-child {
+    min-width: 115px;
+  }
+}
+
+.school-dialog[aria-label="Soạn lại báo cáo"] {
+  width: min(480px, calc(100vw - 32px));
+}
+
+.school-name-panel {
+  max-width: none;
+  padding: 20px;
+}
+.school-name-panel h2,
+.school-foundation h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.school-name-panel form {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+.school-name-panel form label {
+  flex: 1;
+  margin: 0;
+}
+.school-name-panel form > .button {
+  width: auto;
+  margin: 0;
+}
+.school-foundation {
+  padding: 20px;
+}
+.school-foundation > .management-heading {
+  margin-bottom: 12px;
+}
+.foundation-grade {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.foundation-grade h3 {
+  margin: 12px 0 0;
+  font-size: 17px;
+}
+.foundation-templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.foundation-template {
+  min-height: 44px;
+  min-width: 66px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f5fbff;
+  color: #1475a3;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 650px) {
+  .school-name-panel form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .foundation-grade {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .foundation-grade h3 {
+    margin: 0;
+  }
+  .school-foundation .year-actions {
+    justify-content: flex-start;
+  }
+}
+
+.setup-class-diagram .setup-subject-staff {
+  padding-right: 0;
+}
+
+@media (min-width: 761px) {
+  .setup-class-diagram .setup-class-left {
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+  .setup-class-diagram .setup-subject-staff {
+    scrollbar-gutter: stable;
+  }
+}
+.setup-class-diagram .setup-roster-scroll > .empty {
+  min-height: 110px;
+  padding: 16px;
+}
