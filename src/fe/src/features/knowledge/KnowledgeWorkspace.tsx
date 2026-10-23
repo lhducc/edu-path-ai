@@ -1,3 +1,4 @@
+import { sourceVersionLabel } from "./sourcePresentation";
 import { formatExtractedText } from "./extractedText";
 import { LearningText } from "../assistant/LearningText";
 import { useEffect, useRef, useState } from "react";
@@ -329,7 +330,9 @@ export function KnowledgeWorkspace({ ctx }: { ctx: Context }) {
                         </Badge>
                       </div>
                       <h3>{s.title}</h3>
-                      <p>{s.version_label}</p>
+                      {sourceVersionLabel(s.version_label) && (
+                        <p>{sourceVersionLabel(s.version_label)}</p>
+                      )}
                       <small>
                         Biên soạn: {s.author}
                         {s.editor && s.editor !== s.author
@@ -898,7 +901,9 @@ function SourceDetail({
             <div>
               <h1 title={source.title}>{displayTitle}</h1>
               <p className="muted">
-                {source.book_series} · {source.version_label}
+                {[source.book_series, sourceVersionLabel(source.version_label)]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
               {filename && (
                 <p className="knowledge-source-filename">{filename}</p>
@@ -932,9 +937,9 @@ function SourceDetail({
             </span>
           )}
         </div>
-        {source.review_note && (
+        {source.review_note && source.status !== "PUBLISHED" && (
           <p className="knowledge-review-note">
-            {source.status === "PUBLISHED" ? "Ghi chú duyệt: " : "Yêu cầu chỉnh sửa: "}{source.review_note}
+            Yêu cầu chỉnh sửa: {source.review_note}
           </p>
         )}
         {source.error && (
@@ -1119,7 +1124,21 @@ function SourceDetail({
               )}
               <label>
                 Nội dung, bảng và mô tả hình đã kiểm tra
-                <button type="button" className="text-button" onClick={()=>setPages(pages.map((x,j)=>i===j?{...x,content:formatExtractedText(x.content)}:x))}>Dàn lại đoạn văn</button>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() =>
+                    setPages(
+                      pages.map((x, j) =>
+                        i === j
+                          ? { ...x, content: formatExtractedText(x.content) }
+                          : x,
+                      ),
+                    )
+                  }
+                >
+                  Dàn lại đoạn văn
+                </button>
                 <textarea
                   required
                   maxLength={12000}
@@ -1184,7 +1203,10 @@ function SourceDetail({
                     {sections.find((s: Row) => s.id === c.section_id)?.title}
                   </h3>
                 )}
-                <LearningText text={formatExtractedText(c.content)} preserveSpacing />
+                <LearningText
+                  text={formatExtractedText(c.content)}
+                  preserveSpacing
+                />
               </article>
             ))
           ) : (

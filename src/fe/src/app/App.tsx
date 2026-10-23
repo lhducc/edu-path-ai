@@ -50,7 +50,6 @@ import {
   TeacherOverview,
   SchoolReport,
   PrototypeBudget,
-  BankWorkspace,
 } from "../features/practice/QuizWorkspace";
 import { previewOverview, previewUser } from "../preview/preview";
 import {
@@ -70,11 +69,7 @@ import {
   navigationParent,
 } from "./navigation";
 import { SchoolSetup } from "../features/school/setup/SchoolSetup";
-import {
-  Teacher,
-  Profile,
-  Paths,
-} from "../features/learning/Workspace";
+import { Teacher, Profile, Paths } from "../features/learning/Workspace";
 import {
   SchoolAdmin,
   SubjectDirectory,
@@ -851,11 +846,7 @@ export default function App() {
                 ) : role === "PARENT" ? (
                   <ParentHome key={ctx.parentStudentId} ctx={ctx} />
                 ) : role === "TEACHER" ? (
-                  isPrototype() ? (
-                    <TeacherOverview ctx={ctx} />
-                  ) : (
-                    <StaffOverview ctx={ctx} />
-                  )
+                  <TeacherOverview ctx={ctx} />
                 ) : role === "SUBJECT_HEAD" ? (
                   <StaffOverview ctx={ctx} head />
                 ) : (
@@ -870,14 +861,12 @@ export default function App() {
                 ) : (
                   <LearningMap ctx={ctx} />
                 ))}
-              {page === "curriculum" &&
-                role === "SUBJECT_HEAD" &&
-                (
-                  <KnowledgeWorkspace
-                    key={`${data.subject?.code}:${data.subject?.grade}`}
-                    ctx={ctx}
-                  />
-                )}
+              {page === "curriculum" && role === "SUBJECT_HEAD" && (
+                <KnowledgeWorkspace
+                  key={`${data.subject?.code}:${data.subject?.grade}`}
+                  ctx={ctx}
+                />
+              )}
               {page === "subjects" &&
                 role !== "ADMIN" &&
                 role !== "SUBJECT_HEAD" && (
@@ -947,16 +936,17 @@ export default function App() {
                     onFocusChange={setTestFocused}
                   />
                 )}
-              {page === "intake" &&
-                role === "ADMIN" &&
-                (<SchoolSetup key={entity} ctx={ctx} view="intake" initialSection={entity} />)}
-              {page === "bank" &&
-                role === "TEACHER" &&
-                (isPrototype() ? (
-                  <BankWorkspace ctx={ctx} />
-                ) : (
-                  <QuestionBank ctx={ctx} />
-                ))}
+              {page === "intake" && role === "ADMIN" && (
+                <SchoolSetup
+                  key={entity}
+                  ctx={ctx}
+                  view="intake"
+                  initialSection={entity}
+                />
+              )}
+              {page === "bank" && role === "TEACHER" && (
+                <QuestionBank ctx={ctx} />
+              )}
               {page === "practice" && role === "STUDENT" && (
                 <QuizWorkspace ctx={ctx} onFocusChange={setPracticeFocused} />
               )}
@@ -971,34 +961,37 @@ export default function App() {
                     parent={role === "PARENT"}
                   />
                 ))}
-              {page === "students" &&
-                (isPrototype() ? (
-                  <TeacherClasses ctx={ctx} />
-                ) : (
-                  <Teacher ctx={ctx} studentsOnly />
-                ))}
-              {page === "knowledge" &&
-                (
-                  <KnowledgeWorkspace
-                    key={`${data.subject?.code}:${data.subject?.grade}`}
-                    ctx={ctx}
-                  />
-                )}
+              {page === "students" && (
+                <TeacherClasses
+                  key={entity}
+                  ctx={ctx}
+                  initialClassId={entity}
+                />
+              )}
+              {page === "knowledge" && (
+                <KnowledgeWorkspace
+                  key={`${data.subject?.code}:${data.subject?.grade}`}
+                  ctx={ctx}
+                />
+              )}
               {page === "account" && (
-                <>
-                  <div className="page-heading">
-                    <h1>Xin chào, {user.name}</h1>
-                    <p>
-                      {roleNames[role]} · {user.username}
-                    </p>
-                  </div>
-                  <div className="panel">
-                    <ShieldCheck size={28} />
+                <div className="account-workspace">
+                  <section className="panel account-profile">
+                    <span className="account-avatar">
+                      {user.name.slice(0, 1)}
+                    </span>
+                    <div className="page-heading">
+                      <h1>{user.name}</h1>
+                      <p>
+                        {roleNames[role]} · {user.username}
+                      </p>
+                    </div>
+                    <p className="muted">{data.school?.name}</p>
                     <button
                       className="button secondary"
                       onClick={async () => {
                         if (preview) {
-                          location.href = "/?preview=1&screen=login";
+                          location.href = "/";
                           return;
                         }
                         try {
@@ -1012,8 +1005,8 @@ export default function App() {
                       <LogOut size={17} />
                       Đăng xuất
                     </button>
-                  </div>
-                  {!preview && (
+                  </section>
+                  {!preview ? (
                     <PasswordForm
                       onDone={async (u) => {
                         await session.acceptLogin(u);
@@ -1023,8 +1016,16 @@ export default function App() {
                         );
                       }}
                     />
+                  ) : (
+                    <section className="panel account-security">
+                      <h2>Bảo mật tài khoản</h2>
+                      <p>Đăng nhập tài khoản của bạn để đổi mật khẩu.</p>
+                      <a className="button secondary" href="/">
+                        Về trang đăng nhập
+                      </a>
+                    </section>
                   )}
-                </>
+                </div>
               )}
             </main>
             <footer className="footer">
@@ -1146,7 +1147,11 @@ export function StudentHome({ ctx }: { ctx: Context }) {
                   <LessonCard
                     key={l.id}
                     lesson={l}
-                    index={Number(l.position) > 0 ? Number(l.position) - 1 : lessons.indexOf(l)}
+                    index={
+                      Number(l.position) > 0
+                        ? Number(l.position) - 1
+                        : lessons.indexOf(l)
+                    }
                     onClick={() => navigate("lesson", l.id)}
                   />
                 ))
@@ -1224,7 +1229,11 @@ function LearningMap({ ctx }: { ctx: Context }) {
                   <LessonCard
                     key={l.id}
                     lesson={l}
-                    index={Number(l.position) > 0 ? Number(l.position) - 1 : lessons.indexOf(l)}
+                    index={
+                      Number(l.position) > 0
+                        ? Number(l.position) - 1
+                        : lessons.indexOf(l)
+                    }
                     onClick={() => ctx.navigate("lesson", l.id)}
                   />
                 ))}
@@ -1258,12 +1267,28 @@ function Lesson({ ctx, id }: { ctx: Context; id: string }) {
         <p className="eyebrow">{lesson?.chapter || "BÀI HỌC"}</p>
         <h1>{lesson?.title || "Đang mở bài học…"}</h1>
       </div>
-      {!!lesson?.sections?.length && <label className="study-mobile-section">Phần đang học
-        <select value={sectionId} onChange={(event) => {
-          const section = lesson.sections.find((part: Row) => part.id === event.target.value);
-          setSectionId(section?.id || ""); setSectionTitle(section?.title || "");
-        }}><option value="">Chọn phần học</option>{lesson.sections.map((part: Row) => <option key={part.id} value={part.id}>{part.title}</option>)}</select>
-      </label>}
+      {!!lesson?.sections?.length && (
+        <label className="study-mobile-section">
+          Phần đang học
+          <select
+            value={sectionId}
+            onChange={(event) => {
+              const section = lesson.sections.find(
+                (part: Row) => part.id === event.target.value,
+              );
+              setSectionId(section?.id || "");
+              setSectionTitle(section?.title || "");
+            }}
+          >
+            <option value="">Chọn phần học</option>
+            {lesson.sections.map((part: Row) => (
+              <option key={part.id} value={part.id}>
+                {part.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <div className="reading-grid study-reading-grid">
         <StudyBook>
           {lesson?.sections?.length ||
@@ -1272,7 +1297,10 @@ function Lesson({ ctx, id }: { ctx: Context; id: string }) {
             <PublishedLesson
               lesson={lesson!}
               activeSectionId={sectionId}
-              onSectionChange={(title, id) => { setSectionTitle(title); setSectionId(id); }}
+              onSectionChange={(title, id) => {
+                setSectionTitle(title);
+                setSectionId(id);
+              }}
             />
           ) : (
             <Empty

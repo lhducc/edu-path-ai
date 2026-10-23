@@ -636,7 +636,7 @@ func (s Server) overview(w http.ResponseWriter, r *http.Request, u domain.User) 
 		return nil, err
 	}
 	out["subjects"] = subjects
-	classes, err := app.Rows(ctx, s.App.DB, "SELECT c.id,c.name,c.grade FROM classes c WHERE c.school_id=$1 AND c.grade=$4 AND (EXISTS(SELECT 1 FROM effective_assignments a WHERE a.user_id=$2 AND a.class_id=c.id AND (a.subject=$3 OR(a.role='STUDENT' AND a.subject=''))) OR EXISTS(SELECT 1 FROM effective_assignments a WHERE a.user_id=$2 AND a.role='ADMIN')) ORDER BY c.name", u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel())
+	classes, err := app.Rows(ctx, s.App.DB, "SELECT c.id,c.name,c.grade,c.homeroom_teacher_id,y.name year_name FROM classes c LEFT JOIN academic_years y ON y.id=c.academic_year_id WHERE c.school_id=$1 AND c.grade=$4 AND (EXISTS(SELECT 1 FROM effective_assignments a WHERE a.user_id=$2 AND a.class_id=c.id AND (a.subject=$3 OR(a.role='STUDENT' AND a.subject=''))) OR EXISTS(SELECT 1 FROM effective_assignments a WHERE a.user_id=$2 AND a.role='ADMIN')) ORDER BY c.name", u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel())
 	if err != nil {
 		return nil, err
 	}

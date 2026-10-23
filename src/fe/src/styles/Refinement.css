@@ -1128,3 +1128,25 @@ dialog:has(.year-preparation) {
     gap: 6px;
   }
 }
+.account-workspace { display:grid; grid-template-columns:minmax(240px, .8fr) minmax(0, 1.4fr); gap:24px; max-width:1120px; margin:0 auto; align-items:start; }
+.account-profile { border-top:4px solid var(--cyan, #13a9d9); }
+.account-avatar { display:grid; place-items:center; width:64px; height:64px; border-radius:20px; background:#e2f6ff; color:#008dbb; font-size:28px; font-weight:800; margin-bottom:20px; }
+.account-profile h1 { font-size:26px; overflow-wrap:anywhere; }
+.account-profile .page-heading { margin-bottom:12px; }
+.account-profile > .button { margin-top:24px; }
+.account-security h2 { margin-top:0; }
+.account-security form { display:grid; gap:16px; }
+.account-security form label { margin:0; }
+.activation-form { max-width:560px; margin:24px auto; }
+.bank-workspace { margin-top:24px; }
+.bank-toolbar { display:grid; grid-template-columns:minmax(0,1fr) minmax(160px,240px); gap:16px; margin-bottom:24px; }
+.bank-toolbar label { margin:0; }
+.bank-card-list { display:grid; gap:16px; }
+.bank-question-card { margin:0; min-width:0; border-left:4px solid #13a9d9; }
+.bank-question-card h2 { font-size:20px; line-height:1.5; overflow-wrap:anywhere; margin:14px 0 8px; }
+.bank-card-meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.bank-card-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-top:1px solid #deebf2; padding-top:16px; margin-top:16px; }
+.bank-card-footer .row-actions { display:flex; flex-wrap:wrap; gap:12px; }
+.teacher-class-search { margin:24px 0; max-width:560px; }
+.teacher-live-session { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; }
+@media(max-width:700px) { .account-workspace,.bank-toolbar { grid-template-columns:minmax(0,1fr); } .bank-card-footer { align-items:stretch; flex-direction:column; } .bank-card-footer .button { justify-content:center; } .teacher-live-session { flex-wrap:wrap; } }
