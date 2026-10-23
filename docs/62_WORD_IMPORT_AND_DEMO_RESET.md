@@ -44,3 +44,16 @@ Observed23/10:70 users;6A4 has32 students,6A7 has36,6A1 is DRAFT with0 students;
 
 
 Final local checks: focused Word frontend tests5/5 and TypeScript/Vite build passed after preview scope checks. Reset five-case PostgreSQL test passed again after adding foreign-school bank records and migration021 guard; Word/quota security tests passed. Infrastructure checks6 passed with5 Linux-only tests skipped on Windows; both source-snapshot tests passed after using a workspace-local temporary directory (the sandbox OS temp directory initially denied access). Offline Gitleaks scan of publishable source found no secrets. Working branch: `feat/word-import-demo-preparation`; no push, merge or deploy.
+
+## Browser follow-up — 24/10/2026
+
+Owner manually uploaded and saved the Word sample on QA5181. Read-only DB comparison verified ten imported bank items, all ten stems and answer keys and all forty choices exactly match the source; every imported version remained DRAFT. The existing ten reviewed QA items were retained, so the bank has twenty items total (not duplicate upload). Imported class is the disposable6QA50, not production data.
+
+Opened the imported question detail in the real browser and confirmed key B for the computer representation question. Added one manual explanation to that draft through the existing edit form, saved revision2, reloaded the page and reopened detail: explanation and correct key persisted, with no automatic approval. All other imported questions still have empty explanations and default EASY until explicit AI enrichment or teacher editing. No paid AI call, question approval or production write. Private screenshot: data/review/word-import/saved-question-verified.png.
+
+This supersedes the earlier pending saved-bank browser check. Complete imported-editor responsive QA, preview/composer file round-trip and real-provider evaluation remain separate checks; successful upload does not prove AI quality or automatic unit classification.
+
+
+## Release/reset authorization — 24/10/2026
+
+Owner explicitly requested production reset and deployment after the Word save verification. This authorizes the reviewed entire-bank/generated-academic-data reset and removal of the still-empty draft6A1, preserving accounts/passwords,6A4/6A7 enrollments/assignments and Bài3–4 knowledge. Proceed only after CI/image scan and fresh backup/restore verification; do not broaden scope if preflight guards fail. No paid-provider quality probe is included. Release target v0.2.0 includes class setup/handover fixes from docs58 and Word/quota changes from docs62. Execution evidence and immutable digest will be recorded separately.
