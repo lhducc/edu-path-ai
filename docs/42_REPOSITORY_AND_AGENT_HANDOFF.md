@@ -1,5 +1,9 @@
 # Bàn giao repo và context cho agent — 22/10/2026
 
+**Local Docker cleanup (23/10):** [61_LOCAL_DOCKER_CLEANUP.md](61_LOCAL_DOCKER_CLEANUP.md). Current QA uses stable image `edupath-app:acceptance` with pilot + acceptance Compose, no temporary image override. Unused images/cache and five stopped containers removed; all nine volumes and active5180/5181 image digests/data preserved. No production reset/deploy. Use docs61 startup command rather than the removed private overrides.
+
+**Latest planning update (23/10):** [60_CUSTOMER_DEMO_PREPARATION_PLAN.md](60_CUSTOMER_DEMO_PREPARATION_PLAN.md). Owner requests planning for a scoped production reset, Word question import with underlined answers/AI difficulty and explanations, grades6–9 with only existing demo classes6A4/6A7, and removal of the 10-turn student AI demo quota. No reset/code change/deployment authorized by this plan-only turn; bank-reset scope remains to be confirmed.
+
 **Latest local work / no deploy (23/10):** [58_CLASS_SETUP_AND_HANDOVER.md](58_CLASS_SETUP_AND_HANDOVER.md), branch `fix/class-setup-and-handover`. Class subjects, left teacher picker, profile-card student picker, class print report and issued-account re-export. New AI/UI feedback is plan-only in [59](59_DEFERRED_AI_AND_UI_REFINEMENTS.md). Owner explicitly requests gathering fixes before a later combined release; do not merge/tag/deploy now. Production v0.1.1 is the last released checkpoint; earlier preparation/live notes below are historical.
 
 **Teacher UI parity patch prepared (23/10):** [57_TEACHER_UI_PARITY.md](57_TEACHER_UI_PARITY.md). Shared teacher classes/overview/bank, account layout, legacy preview-login recovery and customer-facing UAT cleanup. This checkpoint describes a local/PR patch, not a production deployment.

@@ -1,5 +1,7 @@
 # 14 — Open Decisions / Do Not Assume
 
+Latest customer demo plan (23/10): see [60](60_CUSTOMER_DEMO_PREPARATION_PLAN.md). Grades6–9, Informatics demo, only existing6A4/6A7 and no new classes; remove the 10-turn student AI demo quota while retaining the authorized spending ceiling. Word-import explanations may use model reasoning without mandatory SGK citation, scoped to that teacher-reviewed import feature. Production reset scope, including the original ten bank questions, is not yet finalized. This turn is plan-only, not execution/release approval.
+
 Latest owner direction 23/10: no production deployment while collecting fixes. Class setup and issued-account handover are local work in [58](58_CLASS_SETUP_AND_HANDOVER.md). New tutor clarity/source-attribution feedback, global spacing/information hierarchy review and full-test preview popup are **plan only** in [59](59_DEFERRED_AI_AND_UI_REFINEMENTS.md). Do not implement that backlog or call paid AI from these notes alone.
 
 Confirmed23/10 after real generation test: owner accepts the current demo temporarily and requests **plan only** for self-contained text questions that do not rely on absent figures/tables or arbitrary memorized bit strings. Implementation, any automatic checks and quality evaluation are deferred; do not change current generation policy or existing drafts or call paid regeneration based on this feedback. Details in docs53.
