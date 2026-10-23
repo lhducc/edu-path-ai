@@ -50,12 +50,18 @@ export function setApiSubject(code: string, grade = 6) {
 export function apiUrl(path: string) {
   return `/api${path}${path.includes("?") ? "&" : "?"}${activeSubject ? `subject=${encodeURIComponent(activeSubject)}&` : ""}grade=${activeGrade}`;
 }
+export const importAnswerNote = "Đáp án theo dấu gạch chân trong tài liệu được chủ sản phẩm cung cấp.";
+export function cleanLearningExplanations(value: any): any {
+  if(Array.isArray(value)) return value.map(cleanLearningExplanations);
+  if(value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key,item])=>[key, key === "explanation" && typeof item === "string" ? item.replaceAll(importAnswerNote, "").trim() : cleanLearningExplanations(item)]));
+  return value;
+}
 export async function api<T = any>(
   path: string,
   method = "GET",
   value?: unknown,
 ): Promise<T> {
-  if (localTransport) return localTransport(path, method, value);
+  if (localTransport) return cleanLearningExplanations(await localTransport(path, method, value));
   const requestSession = sessionVersion;
   const multipart = value instanceof FormData;
   const res = await fetch(apiUrl(path), {
@@ -76,7 +82,7 @@ export async function api<T = any>(
     }
     throw error;
   }
-  return data as T;
+  return cleanLearningExplanations(data) as T;
 }
 export function remaining(end: string, now: number): number {
   return Math.max(0, Math.ceil((Date.parse(end) - now) / 1000));

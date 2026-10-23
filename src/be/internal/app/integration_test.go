@@ -242,7 +242,7 @@ func TestIntegrationGovernanceAndPathReview(t *testing.T) {
 	if err = a.PathAction(ctx, teacher, id, "approve"); err == nil {
 		t.Fatal("unpublished lesson assigned")
 	}
-	if err = a.Comment(ctx, teacher, CommentInput{"student", "Private note", "TEACHER_ONLY"}); err != nil {
+	if err = a.Comment(ctx, teacher, CommentInput{StudentID: "student", Body: "Private note", Visibility: "TEACHER_ONLY"}); err != nil {
 		t.Fatal(err)
 	}
 	p, err := a.Profile(ctx, testUser(t, a, "parent"), "student")

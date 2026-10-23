@@ -1,5 +1,9 @@
 # Chuẩn bị VPS và CI/CD — 21/10/2026
 
+Current implementation/execution supersedes the historical workflow below: [56_PRODUCTION_RELEASE_EXECUTION.md](56_PRODUCTION_RELEASE_EXECUTION.md). Scanning now gates image publication, runtime registry auth is temporary and the actual deploy root uses the existing unprivileged deploy user's home. Platform restrictions on branch/reviewer protection are documented explicitly.
+
+Update 22/10: repo đã có commit đầu trên origin/main. Người dùng muốn chuyển sang tự deploy production sau khi thuê được VPS; hiện giữ deploy thủ công cho đến khi cấu hình/kiểm chứng hạ tầng thật. Bản review local và phạm vi kiểm chứng ở [44_LOCAL_RELEASE_REVIEW.md](44_LOCAL_RELEASE_REVIEW.md).
+
 Phạm vi được yêu cầu: viết sẵn hạ tầng triển khai. Chưa tạo VPS, cấu hình DNS/secrets, push GitHub/GHCR hoặc chạy deployment công khai. Mẫu dùng **GitHub Actions + GHCR + một VPS Linux amd64 + Docker Compose + Caddy**; nhánh mặc định giả định là `main`. Không bổ sung Kubernetes, Terraform hoặc một hệ thống backend khác.
 
 ## 1. Các thành phần
@@ -45,6 +49,10 @@ Actions được ghim theo full commit SHA lấy từ repository chính thức l
 Publish GHCR dùng GITHUB_TOKEN trong job có packages:write. VPS cần quyền pull image: nếu GHCR private, operator đăng nhập GHCR bằng token read:packages riêng, qua password-stdin, dưới đúng user deploy. Không chép token này vào repository hoặc dùng token write để pull trên VPS.
 
 ## 3. Chuẩn bị VPS một lần
+
+Đánh giá pilot 23/10 (37 học sinh, dự phòng 50 người đồng thời): chưa đo tải trên VPS thật. Không khuyến nghị mua gói 1 vCPU/1 GB RAM/10 GB SSD cho toàn bộ stack chỉ dựa vào Go/Caddy nhẹ: còn PostgreSQL/pgvector, OS/Docker, ảnh trang PDF và worker khi bật profile AI. Mức khởi đầu đề xuất là 2 vCPU/2 GB RAM/20 GB SSD với xử lý tài liệu trước giờ học và giới hạn đồng thời; 4 GB RAM/30–40 GB SSD có thêm dư địa. Đây là đánh giá kỹ thuật, không phải cam kết tải. Không cộng các `mem_limit` như RAM tiêu thụ thực tế; chúng là trần (API 512 MB, worker 1 GB trong Compose gốc). Không build source trên VPS; cần kiểm thử đợt đăng nhập/lưu đáp án/nộp bài tập trung và giới hạn số cuộc gọi AI đang chạy trước demo. Đánh giá riêng khả năng request/chi phí của AI provider. Hạn mức tài khoản không phải giới hạn hiệu năng server.
+
+Giá gói nhà cung cấp cần kiểm tra kỳ thanh toán và VAT: ảnh gói Platinum 1 hiển thị 109.000đ/tháng nhưng thanh toán sáu tháng (654.000đ trước VAT), không suy thành có thuê từng tháng với giá đó. Chưa mua hay triển khai VPS.
 
 Chọn Linux amd64 có systemd, Docker Engine, Compose plugin **>=2.24.4** (cần hỗ trợ `!reset`), bash, python3, curl, tar/gzip, sha256sum và flock. Mức RAM/CPU cần đo với lớp thực tế; không coi cấu hình resource limit trong Compose là cam kết tải.
 

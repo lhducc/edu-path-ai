@@ -321,3 +321,7 @@ Prefer:
 > "EduPath uses context-aware AI that combines structured learning data with retrieval from school-approved knowledge."
 
 This better describes the actual product.
+
+
+## Pilot retrieval update (22/10/2026)
+See [47_AI_FEATURE_INTEGRATION.md](47_AI_FEATURE_INTEGRATION.md). Without Gemini credentials the bounded retrieval adapter uses PostgreSQL text ranking within published school/course/lesson sources. With Gemini configured it retains model-matched vector retrieval. This pilot choice does not solve scanned-PDF ingestion or certify retrieval quality.

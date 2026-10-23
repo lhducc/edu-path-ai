@@ -1,0 +1,72 @@
+# Owner-led, initially empty setup. Independent DB/uploads; no paid AI or worker.
+name: edupath-pilot-setup
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: edupath
+      POSTGRES_DB: edupath
+      POSTGRES_PASSWORD: ${PILOT_DB_PASSWORD:?Use pilot-setup-local.ps1}
+      POSTGRES_RUNTIME_PASSWORD: ${PILOT_RUNTIME_PASSWORD:?Use pilot-setup-local.ps1}
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edupath -d edupath"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  api:
+    image: edupath-app:pilot-setup
+    environment:
+      APP_ENV: development
+      PUBLIC_URL: http://localhost:5180
+      HTTP_ADDR: :8080
+      DATABASE_URL: postgres://edupath_runtime:${PILOT_RUNTIME_PASSWORD}@db:5432/edupath?sslmode=disable
+      JWT_SECRET: ${PILOT_JWT_SECRET:?Use pilot-setup-local.ps1}
+      DATA_DIR: /data
+      WEB_DIR: /app/web
+      DEEPSEEK_API_KEY: ""
+      GEMINI_API_KEY: ""
+      AI_BUDGET_MICRO_USD: "0"
+    ports: ["127.0.0.1:5180:8080"]
+    volumes: ["uploads:/data"]
+    depends_on:
+      db: {condition: service_healthy}
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "/app/edupath", "health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    image: edupath-app:pilot-setup
+    profiles: ["ops"]
+    command: ["migrate"]
+    environment: &operations
+      APP_ENV: development
+      PUBLIC_URL: http://localhost:5180
+      DATABASE_URL: postgres://edupath:${PILOT_DB_PASSWORD}@db:5432/edupath?sslmode=disable
+      JWT_SECRET: ${PILOT_JWT_SECRET}
+      DEEPSEEK_API_KEY: ""
+      GEMINI_API_KEY: ""
+      AI_BUDGET_MICRO_USD: "0"
+    read_only: true
+    tmpfs: ["/tmp"]
+  bootstrap:
+    image: edupath-app:pilot-setup
+    profiles: ["ops"]
+    command: ["bootstrap-empty"]
+    environment:
+      <<: *operations
+      BOOTSTRAP_USERNAME: admin.thcscaidau
+      BOOTSTRAP_PASSWORD: ${PILOT_ADMIN_PASSWORD:?Use pilot-setup-local.ps1}
+    read_only: true
+    tmpfs: ["/tmp"]
+volumes:
+  postgres:
+  uploads:

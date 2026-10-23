@@ -102,11 +102,24 @@ func (a *App) SaveQuizDeck(ctx context.Context, u domain.User, d QuizDeck) (Quiz
 			if len(q.Explanation) > 4000 {
 				return Fail(400, "VALIDATION", "Giải thích tối đa 4000 ký tự.")
 			}
-			if q.Origin != "" && q.Origin != "MANUAL" {
-				return Fail(400, "VALIDATION", "Luồng này chỉ nhận câu hỏi soạn thủ công.")
+			if q.Origin == "" {
+				q.Origin = "MANUAL"
 			}
-			q.Origin = "MANUAL"
-			q.SourceIDs = []string{}
+			if q.Origin != "MANUAL" && q.Origin != "AI" {
+				return Fail(400, "VALIDATION", "Nguồn câu hỏi không hợp lệ.")
+			}
+			if q.Origin == "AI" && len(q.SourceIDs) == 0 {
+				return Fail(400, "VALIDATION", "Câu hỏi AI cần nguồn đã xuất bản.")
+			}
+			for _, source := range q.SourceIDs {
+				var scoped bool
+				if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM chunks c JOIN knowledge_versions v ON v.id=c.version_id LEFT JOIN knowledge_documents sd ON sd.id=v.document_id JOIN knowledge_units k ON (k.lesson_id=c.lesson_id OR (sd.shared AND EXISTS(SELECT 1 FROM chunks lc JOIN knowledge_versions lv ON lv.id=lc.version_id WHERE lc.lesson_id=k.lesson_id AND lv.school_id=v.school_id AND lv.subject=v.subject AND lv.grade=v.grade AND lv.book_series=v.book_series AND lv.active AND lv.status='PUBLISHED'))) WHERE c.id=$1 AND k.id=$2 AND v.school_id=$3 AND v.subject=$4 AND v.grade=$5 AND v.status='PUBLISHED' AND v.active)`, source, q.UnitID, u.SchoolID, u.SubjectCode(), u.GradeLevel()).Scan(&scoped); err != nil {
+					return err
+				}
+				if !scoped {
+					return Fail(400, "VALIDATION", "Nguồn không thuộc bài học đã xuất bản.")
+				}
+			}
 			q.BankVersionID = ""
 			var valid bool
 			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM knowledge_units k JOIN lessons l ON l.id=k.lesson_id WHERE k.id=$1 AND l.school_id=$2 AND l.subject=$3 AND l.grade=$4)`, q.UnitID, u.SchoolID, u.SubjectCode(), u.GradeLevel()).Scan(&valid); err != nil {
@@ -181,9 +194,37 @@ func (a *App) DeliverQuiz(ctx context.Context, u domain.User, in QuizDeliveryInp
 		if d["reviewed"] != true || d["intended_use"] != "PRACTICE" {
 			return Fail(409, "NOT_REVIEWED", "Chọn bộ ôn tập đã duyệt.")
 		}
+		var qs []domain.Question
+		if err = json.Unmarshal(JSON(d["questions"]), &qs); err != nil {
+			return err
+		}
+		if err = a.validateDeckSources(ctx, tx, u, qs); err != nil {
+			return err
+		}
 		_, err = tx.Exec(ctx, `INSERT INTO quiz_deliveries(id,deck_id,school_id,teacher_id,class_id,subject,grade,title,questions) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, ID(), in.DeckID, u.SchoolID, u.ID, in.ClassIDs[0], u.SubjectCode(), u.GradeLevel(), d["title"], d["questions"])
 		return err
 	})
+}
+
+func (a *App) validateDeckSources(ctx context.Context, tx pgx.Tx, u domain.User, qs []domain.Question) error {
+	for _, q := range qs {
+		if q.Origin != "AI" {
+			continue
+		}
+		if len(q.SourceIDs) == 0 {
+			return Fail(409, "KNOWLEDGE_NOT_PUBLISHED", "Câu hỏi AI chưa có nguồn đã xuất bản.")
+		}
+		for _, id := range q.SourceIDs {
+			var ok bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM chunks c JOIN knowledge_versions v ON v.id=c.version_id LEFT JOIN knowledge_documents sd ON sd.id=v.document_id JOIN knowledge_units k ON (k.lesson_id=c.lesson_id OR (sd.shared AND EXISTS(SELECT 1 FROM chunks lc JOIN knowledge_versions lv ON lv.id=lc.version_id WHERE lc.lesson_id=k.lesson_id AND lv.school_id=v.school_id AND lv.subject=v.subject AND lv.grade=v.grade AND lv.book_series=v.book_series AND lv.active AND lv.status='PUBLISHED'))) WHERE c.id=$1 AND k.id=$2 AND v.school_id=$3 AND v.subject=$4 AND v.grade=$5 AND v.active AND v.status='PUBLISHED')`, id, q.UnitID, u.SchoolID, u.SubjectCode(), u.GradeLevel()).Scan(&ok); err != nil {
+				return err
+			}
+			if !ok {
+				return Fail(409, "KNOWLEDGE_NOT_PUBLISHED", "Nguồn của câu hỏi AI đã thay đổi. Thầy cô kiểm tra lại trước khi giao bài.")
+			}
+		}
+	}
+	return nil
 }
 func (a *App) CloseQuizDelivery(ctx context.Context, u domain.User, id string) error {
 	return a.Change(ctx, u, "QUIZ_DELIVERY_CLOSED", id, func(tx pgx.Tx) error {

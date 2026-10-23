@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"github.com/jackc/pgx/v5"
 	"golang.org/x/crypto/bcrypt"
+	"golang.org/x/text/unicode/norm"
 	"regexp"
 	"strings"
 )
@@ -97,7 +98,7 @@ func (a *App) CreateCohort(ctx context.Context, u domain.User, in CohortInput) (
 	in.Code = strings.ToLower(strings.TrimSpace(in.Code))
 	in.Name = strings.TrimSpace(in.Name)
 	if !regexp.MustCompile(`^[a-z][a-z0-9]{1,11}$`).MatchString(in.Code) || len(in.Name) < 2 || len(in.Name) > 100 || in.EntryYear < 2000 || in.EntryYear > 2200 {
-		return "", Fail(400, "VALIDATION", "Nhập mã khóa (k01), tên và năm nhập học hợp lệ.")
+		return "", Fail(400, "VALIDATION", "Nhập mã khóa (k1), tên và năm nhập học hợp lệ.")
 	}
 	id := ID()
 	err := a.Change(ctx, u, "COHORT_CREATED", id, func(tx pgx.Tx) error {
@@ -131,6 +132,27 @@ type IntakeInput struct {
 	Confirm  bool         `json:"confirm"`
 }
 
+func studentLoginName(name, code string) string {
+	var normalized strings.Builder
+	for _, r := range strings.ToLower(norm.NFD.String(name)) {
+		if r == 'đ' {
+			r = 'd'
+		}
+		if r >= 'a' && r <= 'z' || r == ' ' || r == '\t' || r == '\n' || r == '\r' {
+			normalized.WriteRune(r)
+		}
+	}
+	words := strings.Fields(normalized.String())
+	prefix := "hs"
+	if len(words) > 0 {
+		prefix = words[len(words)-1]
+		for _, word := range words[:len(words)-1] {
+			prefix += word[:1]
+		}
+	}
+	return prefix + strings.ToLower(code)
+}
+
 func intakeRows(ctx context.Context, q Queryer, u domain.User, in IntakeInput) ([]map[string]any, error) {
 	if len(in.Rows) < 1 || len(in.Rows) > 100 {
 		return nil, Fail(400, "VALIDATION", "Mỗi đợt nhập từ 1–100 học sinh.")
@@ -151,7 +173,7 @@ func intakeRows(ctx context.Context, q Queryer, u domain.User, in IntakeInput) (
 	for i, row := range in.Rows {
 		code := strings.ToLower(strings.TrimSpace(row.Code))
 		name := strings.TrimSpace(row.Name)
-		username := "hs." + cohort + "." + code
+		username := studentLoginName(name, code)
 		message := ""
 		if len(name) < 2 || len(name) > 100 || !regexp.MustCompile(`^[a-z0-9]{1,20}$`).MatchString(code) {
 			message = "Tên hoặc mã học sinh không hợp lệ."

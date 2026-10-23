@@ -1,5 +1,11 @@
 # 09 — API Shape and State Machines
 
+23/10 section workspace: PUT `/api/curriculum-lessons/{id}/editors` assigns/removes an individual author (Admin/Subject Head only). GET `/api/knowledge/{id}/pages` reads physical page inventory; GET `/pages/{page}/image` renders a private bounded preview with authorization, without AI. PUT `/api/lesson-sections/{id}/pages` saves many-to-many selections with expected section revision. Draft/submitted/published boundaries apply; published selections require a new source revision before modification. See [49](49_SECTION_CARDS_AND_LESSON_ASSIGNMENTS.md).
+
+Knowledge workspace (migration 017): GET `/api/knowledge-workspace`, PUT `/api/knowledge-permissions`, POST/PUT `/api/curriculum-chapters[/{id}]` and `/api/curriculum-lessons[/{id}]`. PDF upload creates DRAFT without paid processing; PUT `/api/knowledge/{id}/pages` requires current revision, POST `/extract-text` explicitly extracts native PDF text, POST `/revision` clones a published document into a separate draft. POST `/{id}/submit` moves READY_FOR_REVIEW → SUBMITTED; `/reject` requires a note and returns to READY_FOR_REVIEW; `/publish` requires Admin or explicit reviewer and atomically replaces only this document's previous version. Published content is immutable; `/archive` removes it from retrieval. All rights are checked server-side by school/subject/grade. See [48](48_SUBJECT_KNOWLEDGE_WORKSPACE.md).
+
+22/10: [45_LATE_ADMISSION_AND_STUDENT_EXAM_UX.md](45_LATE_ADMISSION_AND_STUDENT_EXAM_UX.md) supersedes blanket late-entry denial: teacher-approved late admission shares the existing deadline; pending applicants cannot access questions. New admission/status endpoints and acceptance are documented there.
+
 Security correction: POST /api/admin/years/{id}/{action} supports Admin-only open (PREPARING → ACTIVE) and close (→ CLOSED), with audit. Closing rejects unresolved exams; CLOSED/past years reject academic/structural writes. Identity, approved knowledge and historical reads remain independent. See 41_SECURITY_REMEDIATION.md.
 
 21/10/2026: the manual one-class subset now has Go route implementations with passing PostgreSQL integration tests (document 38); the complete classroom browser flow remains pending: `GET/POST /api/decks`, `GET/POST /api/deliveries`, `POST /api/deliveries/{id}/close`, `GET/POST /api/quiz-attempts`, `GET/POST /api/test-plans`, `POST /api/test-plans/{id}/rooms/{room}` (OPEN/START/CLOSE/CANCEL/RELEASE), and `DELETE /api/sessions/{id}/answers/{question}` with a revision. Practice submit requires a stable per-attempt `requestId`; a retry returns the original result, while reuse with different answers fails. This does not implement RANDOM/MANUAL variants, multiple classes, synthetic actors or demo reset in real APIs. See document 37 for boundaries and unverified states.
@@ -246,3 +252,10 @@ Examples:
 - `PARENT_LINK_REQUIRED`
 
 Use stable machine-readable codes plus human-readable messages.
+
+
+## AI integration checkpoint (22/10/2026)
+
+School administration addition (23/10): `PUT /api/admin/classes/{id}/homeroom` accepts `teacherId` (empty to clear). Admin only, class-year not closed/past, active same-school teacher assigned to that class, one homeroom per teacher/year; audits `CLASS_HOMEROOM_ASSIGNED`. [51](51_PILOT_SCHOOL_SETUP.md) records the narrowly scoped owner-authorized demo activation exception; the general first-login gate remains enforced for other accounts.
+
+POST /api/assistant accepts lessonId or deliveryId/questionId, message, optional conversationId and mode HINT/SOLUTION. The server resolves activity permissions and requires a successful prior turn before SOLUTION. It returns conversationId/solutionUnlocked with answer/sources. Active official exams remain blocked. POST /api/ai-feedback accepts studentId and optional attemptId; facts are server-owned, unchanged evidence can reuse cached output, teacher feedback stays a draft until POST /api/comments (optional artifactId) with visibility. No automatic retry or publication. See document 47.

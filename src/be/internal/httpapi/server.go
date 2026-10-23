@@ -147,6 +147,23 @@ func (s Server) Routes() http.Handler {
 	s.authRoutes(mux, route)
 	s.lmsRoutes(route)
 	s.classroomRoutes(route)
+	route("GET /api/setup", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.SetupCatalog(r.Context(), u)
+	})
+	route("POST /api/setup/{action}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in map[string]any
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		result, err := s.App.SetupChange(r.Context(), u, r.PathValue("action"), in)
+		if err != nil {
+			return nil, err
+		}
+		if err = s.refreshCookie(w, r, u.ID); err != nil {
+			return nil, err
+		}
+		return result, nil
+	})
 	route("GET /api/overview", s.overview)
 	route("GET /api/admin/school", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		return s.App.SchoolAdmin(r.Context(), u)
@@ -191,6 +208,15 @@ func (s Server) Routes() http.Handler {
 		return ok(s.App.YearAction(r.Context(), u, r.PathValue("id"), r.PathValue("action")))
 	})
 	route("POST /api/admin/assignments/add", s.assignment(false))
+	route("PUT /api/admin/classes/{id}/homeroom", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in struct {
+			TeacherID string `json:"teacherId"`
+		}
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return ok(s.App.AssignHomeroom(r.Context(), u, r.PathValue("id"), in.TeacherID))
+	})
 	route("POST /api/admin/assignments/remove", s.assignment(true))
 	route("PUT /api/admin/users/{id}/status", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		var in struct {
@@ -262,21 +288,121 @@ func (s Server) Routes() http.Handler {
 		return ok(s.App.CompleteLesson(r.Context(), u, r.PathValue("id")))
 	})
 	route("POST /api/assistant", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
-		var in struct {
-			LessonID string `json:"lessonId"`
-			Message  string `json:"message"`
-		}
+		var in app.AssistantInput
 		if err := body(r, &in); err != nil {
 			return nil, err
 		}
-		return s.App.Explain(r.Context(), u, in.LessonID, in.Message)
+		return s.App.AskAssistant(r.Context(), u, in)
+	})
+	route("POST /api/ai-feedback", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.FeedbackInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.Feedback(r.Context(), u, in)
 	})
 	route("GET /api/knowledge", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		return s.App.Books(r.Context(), u)
 	})
-	route("POST /api/knowledge", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
-		if !u.Can("SUBJECT_HEAD", u.SubjectCode(), "") {
+	route("GET /api/knowledge-workspace", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.KnowledgeWorkspace(r.Context(), u)
+	})
+	route("PUT /api/curriculum-lessons/{id}/editors", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in struct {
+			UserID   string `json:"userId"`
+			Assigned bool   `json:"assigned"`
+		}
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return ok(s.App.AssignLessonEditor(r.Context(), u, r.PathValue("id"), in.UserID, in.Assigned))
+	})
+	route("GET /api/knowledge/{id}/pages", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.SourcePages(r.Context(), u, r.PathValue("id"))
+	})
+	route("GET /api/knowledge/{id}/pages/{page}/image", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		page, err := strconv.Atoi(r.PathValue("page"))
+		if err != nil {
 			return nil, app.Forbidden
+		}
+		raw, err := s.App.SourcePageImage(r.Context(), u, r.PathValue("id"), page)
+		if err != nil {
+			return nil, err
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Cache-Control", "private, max-age=300")
+		_, err = w.Write(raw)
+		return nil, err
+	})
+	route("PUT /api/lesson-sections/{id}/pages", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in struct {
+			Pages    []app.SectionPageInput `json:"pages"`
+			Revision int                    `json:"revision"`
+		}
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return ok(s.App.SetSectionPages(r.Context(), u, r.PathValue("id"), in.Pages, in.Revision))
+	})
+	route("PUT /api/knowledge-permissions", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.KnowledgeGrant
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return ok(s.App.GrantKnowledge(r.Context(), u, in))
+	})
+	route("POST /api/curriculum-chapters", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.ChapterInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		id, err := s.App.SaveChapter(r.Context(), u, "", in)
+		return map[string]string{"id": id}, err
+	})
+	route("PUT /api/curriculum-chapters/{id}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.ChapterInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		id, err := s.App.SaveChapter(r.Context(), u, r.PathValue("id"), in)
+		return map[string]string{"id": id}, err
+	})
+	route("POST /api/curriculum-lessons", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.WorkspaceLessonInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		id, err := s.App.SaveWorkspaceLesson(r.Context(), u, "", in)
+		return map[string]string{"id": id}, err
+	})
+	route("PUT /api/curriculum-lessons/{id}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.WorkspaceLessonInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		id, err := s.App.SaveWorkspaceLesson(r.Context(), u, r.PathValue("id"), in)
+		return map[string]string{"id": id}, err
+	})
+	route("PUT /api/knowledge/{id}/pages", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in struct {
+			Pages    []app.ReviewedPage `json:"pages"`
+			Revision int                `json:"revision"`
+		}
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return ok(s.App.SaveReviewedPages(r.Context(), u, r.PathValue("id"), in.Pages, in.Revision))
+	})
+	route("POST /api/knowledge/{id}/extract-text", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return ok(s.App.ExtractKnowledgeText(r.Context(), u, r.PathValue("id")))
+	})
+	route("POST /api/knowledge/{id}/revision", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		id, err := s.App.ReviseKnowledge(r.Context(), u, r.PathValue("id"))
+		return map[string]string{"id": id}, err
+	})
+	route("POST /api/knowledge", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		if err := s.App.CheckKnowledgeEdit(r.Context(), u); err != nil {
+			return nil, err
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 33<<20)
 		if err := r.ParseMultipartForm(1 << 20); err != nil {
@@ -288,7 +414,7 @@ func (s Server) Routes() http.Handler {
 			return nil, app.Fail(400, "UPLOAD_INVALID", "Chọn tệp PDF sách giáo khoa.")
 		}
 		defer f.Close()
-		id, err := s.App.UploadBook(r.Context(), u, app.BookInput{Title: r.FormValue("title"), Publisher: r.FormValue("publisher"), Version: r.FormValue("version"), Series: r.FormValue("series")}, header.Filename, f)
+		id, err := s.App.UploadBook(r.Context(), u, app.BookInput{Title: r.FormValue("title"), Publisher: r.FormValue("publisher"), Version: r.FormValue("version"), Series: r.FormValue("series"), LessonID: r.FormValue("lessonId"), SectionID: r.FormValue("sectionId"), DocumentID: r.FormValue("documentId"), Shared: r.FormValue("shared") == "true"}, header.Filename, f)
 		return map[string]string{"id": id}, err
 	})
 	route("GET /api/knowledge/{id}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
@@ -302,7 +428,13 @@ func (s Server) Routes() http.Handler {
 		return ok(s.App.EditBookMetadata(r.Context(), u, r.PathValue("id"), in))
 	})
 	route("POST /api/knowledge/{id}/{action}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
-		return ok(s.App.BookAction(r.Context(), u, r.PathValue("id"), r.PathValue("action")))
+		var in struct {
+			Note string `json:"note"`
+		}
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return ok(s.App.ReviewKnowledge(r.Context(), u, r.PathValue("id"), r.PathValue("action"), in.Note))
 	})
 	route("PUT /api/chunks/{id}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		var in struct {
@@ -527,12 +659,12 @@ func (s Server) overview(w http.ResponseWriter, r *http.Request, u domain.User) 
 			return nil, err
 		}
 		out["profile"] = profile
-		active, err := app.Rows(ctx, s.App.DB, `SELECT s.id,a.title,s.state FROM participants p JOIN test_sessions s ON s.id=p.session_id JOIN assessments a ON a.id=s.assessment_id WHERE p.student_id=$1 AND a.school_id=$2 AND a.subject=$3 AND a.grade=$4 AND s.state IN ('WAITING_ROOM','IN_PROGRESS') ORDER BY s.created_at DESC LIMIT 1`, u.ID, u.SchoolID, u.SubjectCode(), u.GradeLevel())
+		active, err := s.App.CurrentSession(ctx, u)
 		if err != nil {
 			return nil, err
 		}
-		if len(active) > 0 {
-			out["mySession"] = active[0]
+		if active != nil {
+			out["mySession"] = active
 		}
 	}
 	if u.Can("PARENT", "", "") {

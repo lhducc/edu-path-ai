@@ -1,3 +1,5 @@
+import { AIQuestionSource } from "./AIQuestionSource";
+import { AIFeedback } from "../assistant/AIFeedback";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -22,7 +24,11 @@ import {
 } from "../../shared/ui/components";
 import { Teacher } from "../learning/Workspace";
 import { prototype } from "../../preview/prototype";
-import { QuestionBrowser, QuestionDetail } from "./QuestionBrowser";
+import {
+  QuestionBrowser,
+  QuestionDetail,
+  bankQuestionForBrowser,
+} from "./QuestionBrowser";
 import { QuizTakingTemplate } from "../../shared/quiz/QuizTakingTemplate";
 
 import { useFocusMode } from "../../app/useFocusMode";
@@ -146,6 +152,9 @@ export function QuizWorkspace({
                 <Check size={30} />
               </span>
               <h2>Em đã hoàn thành bài ôn!</h2>
+              {!ctx.prototype && (
+                <AIFeedback key={result.id} attemptId={result.id} />
+              )}
               <strong className="result-number">
                 {result.score}
                 <small>/{result.total} câu đúng</small>
@@ -221,7 +230,8 @@ export function QuizWorkspace({
         ) : (
           <QuizTakingTemplate
             kind="practice"
-            assistantAvailable={!!ctx.prototype}
+            assistantAvailable={true}
+            deliveryId={active.id}
             questions={active.questions}
             index={activeQuestionIndex}
             answers={answers}
@@ -304,9 +314,12 @@ export function QuizWorkspace({
                 onClick={() =>
                   run(async () => {
                     const saved = await api("/quiz-attempts", "POST", {
-                      deliveryId: active.id, answers, requestId: attemptRequest.current,
+                      deliveryId: active.id,
+                      answers,
+                      requestId: attemptRequest.current,
                     });
-                    if (saved.questions) setActive({ ...active, questions: saved.questions });
+                    if (saved.questions)
+                      setActive({ ...active, questions: saved.questions });
                     setResult(saved);
                     setConfirmSubmit(false);
                   })
@@ -403,11 +416,11 @@ export function QuizWorkspace({
           </div>
         </details>
         <div className="compose-sources" aria-label="Cách bổ sung câu hỏi">
-          {(ctx.prototype ? [
+          {[
             ["bank", "Từ ngân hàng"],
             ["ai", "AI hỗ trợ"],
-            ["word", "Nhập Word theo mẫu"],
-          ] : []).map(([key, label]) => (
+            ...(ctx.prototype ? [["word", "Nhập Word theo mẫu"]] : []),
+          ].map(([key, label]) => (
             <button
               className="button secondary"
               key={key}
@@ -682,15 +695,11 @@ export function QuizWorkspace({
             </div>
           </Modal>
         )}
-        {source && (
-          <QuestionSource
-            kind={source}
-            ctx={ctx}
-            existing={editing.questions}
+        {source === "ai" && !ctx.prototype ? (
+          <AIQuestionSource
+            lessons={ctx.data.lessons || []}
             close={() => setSource("")}
             add={(questions) => {
-              setQuestionIndex(editing.questions.length);
-              setPreviewAll(false);
               setEditing({
                 ...editing,
                 reviewed: false,
@@ -699,6 +708,25 @@ export function QuizWorkspace({
               setSource("");
             }}
           />
+        ) : (
+          source && (
+            <QuestionSource
+              kind={source}
+              ctx={ctx}
+              existing={editing.questions}
+              close={() => setSource("")}
+              add={(questions) => {
+                setQuestionIndex(editing.questions.length);
+                setPreviewAll(false);
+                setEditing({
+                  ...editing,
+                  reviewed: false,
+                  questions: [...editing.questions, ...questions],
+                });
+                setSource("");
+              }}
+            />
+          )
         )}
       </WorkEditor>
     );
@@ -793,14 +821,20 @@ export function QuizWorkspace({
                       <button
                         className="button primary"
                         onClick={() => setAssigning(d)}
-                        disabled={!d.reviewed || (!ctx.prototype && d.intendedUse !== "PRACTICE")}
+                        disabled={
+                          !d.reviewed ||
+                          (!ctx.prototype && d.intendedUse !== "PRACTICE")
+                        }
                       >
                         Giao cho lớp
                       </button>
                       <button
                         className="button secondary"
                         onClick={() => ctx.navigate("test-plans", d.id)}
-                        disabled={!d.reviewed || (!ctx.prototype && d.intendedUse !== "TEST")}
+                        disabled={
+                          !d.reviewed ||
+                          (!ctx.prototype && d.intendedUse !== "TEST")
+                        }
                       >
                         Dùng để kiểm tra
                       </button>
@@ -946,7 +980,9 @@ function QuestionSource({
   const [draft, setDraft] = useState<Row[]>([]);
   useEffect(() => {
     api<Row[]>("/bank")
-      .then(setBank)
+      .then((rows) =>
+        setBank(rows.map((row) => bankQuestionForBrowser(row, ctx.data.units))),
+      )
       .catch((e) => ctx.notify(e.message));
   }, []);
 
@@ -1155,7 +1191,7 @@ function AssignQuiz({
     <Modal title="Sử dụng bộ câu hỏi" busy={busy} close={close}>
       <h3>{deck.title}</h3>
       <p>
-        Tin học · Khối {deck.grade} · {deck.questions.length} câu đã review
+        Tin học · Khối {deck.grade} · {deck.questions.length} câu đã duyệt
       </p>
       <label>
         Hình thức
@@ -1570,7 +1606,11 @@ export function BankWorkspace({ ctx }: { ctx: Context }) {
   const [items, setItems] = useState<Row[]>([]);
   useEffect(() => {
     api<Row[]>("/bank")
-      .then(setItems)
+      .then((rows) =>
+        setItems(
+          rows.map((row) => bankQuestionForBrowser(row, ctx.data.units)),
+        ),
+      )
       .catch((e) => ctx.notify(e.message));
   }, [ctx.data]);
   return (

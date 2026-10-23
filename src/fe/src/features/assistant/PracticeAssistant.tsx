@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type Ref } from "react";
 import { Send } from "lucide-react";
+import { LearningText } from "./LearningText";
+import { api, isPrototype } from "../../shared/api/api";
 
 export function AssistantMascot() {
   return (
@@ -57,6 +59,8 @@ export function AssistantMascot() {
 
 export type AssistantReply = {
   text: string;
+  conversationId?: string;
+  solutionUnlocked?: boolean;
   sources?: { id?: string; title: string; page?: number }[];
 };
 type Message = {
@@ -72,6 +76,8 @@ export function AssistantChat({
   welcome,
   placeholder,
   suggestion,
+  suggestions,
+  disabled = false,
   respond,
   sectionRef,
 }: {
@@ -80,7 +86,12 @@ export function AssistantChat({
   welcome: string;
   placeholder: string;
   suggestion?: string;
-  respond: (text: string) => Promise<AssistantReply>;
+  suggestions?: string[];
+  disabled?: boolean;
+  respond: (
+    text: string,
+    options?: { conversationId?: string; mode: string },
+  ) => Promise<AssistantReply>;
   sectionRef?: Ref<HTMLElement>;
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -89,6 +100,10 @@ export function AssistantChat({
     [error, setError] = useState("");
   const sending = useRef(false),
     feed = useRef<HTMLDivElement>(null);
+  const conversations = useRef<
+    Record<string, { id?: string; unlocked?: boolean }>
+  >({});
+  const unlocked = !!conversations.current[contextId]?.unlocked;
   useEffect(() => {
     feed.current?.scrollTo({
       top: feed.current.scrollHeight,
@@ -97,17 +112,24 @@ export function AssistantChat({
         : "smooth",
     });
   }, [messages, busy]);
-  async function send(text: string) {
+  async function send(text: string, mode = "HINT") {
     const trimmed = text.trim();
-    if (!trimmed || sending.current) return;
+    if (!trimmed || sending.current || disabled) return;
     sending.current = true;
     setBusy(true);
     setError("");
     const sentContext = context;
     try {
-      const reply = await respond(trimmed);
+      const reply = await respond(trimmed, {
+        conversationId: conversations.current[contextId]?.id,
+        mode,
+      });
       if (!reply.text?.trim())
         throw Error("Chưa nhận được phản hồi. Bạn thử gửi lại nhé.");
+      conversations.current[contextId] = {
+        id: reply.conversationId,
+        unlocked: reply.solutionUnlocked,
+      };
       setMessages((previous) => [
         ...previous,
         { role: "user", text: trimmed, context: sentContext, contextId },
@@ -147,16 +169,18 @@ export function AssistantChat({
       >
         <div className="chat-welcome">
           <p>{welcome}</p>
-          {!messages.length && suggestion && (
-            <button
-              type="button"
-              className="chat-suggestion"
-              disabled={busy}
-              onClick={() => send(suggestion)}
-            >
-              {suggestion}
-            </button>
-          )}
+          {!messages.length &&
+            (suggestions || (suggestion ? [suggestion] : [])).map((prompt) => (
+              <button
+                type="button"
+                className="chat-suggestion"
+                key={prompt}
+                disabled={busy || disabled}
+                onClick={() => send(prompt)}
+              >
+                {prompt}
+              </button>
+            ))}
         </div>
         {messages.map((message, i) => (
           <div key={i} className={`practice-chat-message ${message.role}`}>
@@ -166,13 +190,13 @@ export function AssistantChat({
                 {message.role === "user" ? "Bạn" : "Trợ lí AI"} ·{" "}
                 {message.context}
               </small>
-              <p>{message.text}</p>
+              <LearningText text={message.text} />
               {!!message.sources?.length && (
                 <div className="citations">
-                  {message.sources.map((source, n) => (
+                  {message.sources.filter((source, n, all) => all.findIndex(s => s.title === source.title && s.page === source.page) === n).map((source, n) => (
                     <span key={source.id || n}>
                       {source.title}
-                      {source.page ? ` · Trang ${source.page}` : ""}
+                      {source.page && !source.title.toLowerCase().includes(`trang ${source.page}`) ? ` · Trang ${source.page}` : ""}
                     </span>
                   ))}
                 </div>
@@ -193,6 +217,22 @@ export function AssistantChat({
           void send(draft);
         }}
       >
+        {unlocked && (
+          <button
+            type="button"
+            className="text-button"
+            disabled={busy || disabled}
+            onClick={() =>
+              void send(
+                draft.trim() ||
+                  "Mình muốn xem lời giải từng bước cho phần vừa hỏi.",
+                "SOLUTION",
+              )
+            }
+          >
+            Xem lời giải từng bước
+          </button>
+        )}
         {error && (
           <p className="form-error" role="alert">
             {error}
@@ -205,7 +245,7 @@ export function AssistantChat({
             rows={2}
             maxLength={1500}
             value={draft}
-            disabled={busy}
+            disabled={busy || disabled}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if (
@@ -221,7 +261,7 @@ export function AssistantChat({
           <button
             className="button primary"
             aria-label="Gửi tin nhắn"
-            disabled={busy || !draft.trim()}
+            disabled={busy || disabled || !draft.trim()}
           >
             <Send size={19} />
           </button>
@@ -234,10 +274,12 @@ export function PracticeAssistant({
   question,
   questionNumber,
   sectionRef,
+  deliveryId,
 }: {
   question: { id: string; stem: string };
   questionNumber: number;
   sectionRef?: Ref<HTMLElement>;
+  deliveryId?: string;
 }) {
   return (
     <AssistantChat
@@ -247,8 +289,21 @@ export function PracticeAssistant({
       placeholder="Bạn muốn hỏi gì về câu này?"
       suggestion="Gợi ý từng bước"
       sectionRef={sectionRef}
-      respond={async () => {
-        // shortcut: local practice demonstration; replace with approved scoped AI context before provider integration.
+      respond={async (message, options) => {
+        if (!isPrototype()) {
+          const reply = await api("/assistant", "POST", {
+            message,
+            deliveryId,
+            questionId: question.id,
+            ...options,
+          });
+          return {
+            text: reply.answer,
+            sources: reply.sources,
+            conversationId: reply.conversationId,
+            solutionUnlocked: reply.solutionUnlocked,
+          };
+        }
         return {
           text: `Mình đang cùng bạn xem câu ${questionNumber}: “${question.stem}”\nBạn thử xác định từ khóa chính và nói vì sao bạn nghiêng về một phương án nhé. Mình sẽ cùng bạn đi từng bước.`,
         };

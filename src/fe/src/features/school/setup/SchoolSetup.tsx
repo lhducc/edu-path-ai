@@ -388,7 +388,7 @@ export function SchoolSetup({
           assign={() => ctx.navigate("classes")}
         />
       )}
-      {view === "subjects" && <CurriculumOverview data={d} />}
+      {view === "subjects" && <><div className="management-heading school-feature-actions"><button className="button primary" onClick={() => setModal("subject")}><Plus size={17} />Thêm môn học</button></div><CurriculumOverview data={d} /></>}
       {activeClass && (
         <ClassSetup
           ctx={ctx}
@@ -567,6 +567,7 @@ export function SchoolSetup({
                 template: "Thêm mẫu lớp",
                 "template-range": "Thêm dãy mẫu lớp",
                 year: "Chuẩn bị năm học mới",
+                subject: "Thêm môn học",
                 staff: "Thêm nhân sự",
                 parent: "Phụ huynh & liên kết con",
                 class: "Thêm lớp trong năm học",
@@ -651,7 +652,7 @@ export function SchoolSetup({
                 Mã khóa
                 <input
                   name="code"
-                  defaultValue={`K${String(d.cohorts.length + 1).padStart(2, "0")}`}
+                  defaultValue={`K${d.cohorts.length + 1}`}
                   required
                   pattern="[A-Za-z0-9]{1,12}"
                 />
@@ -823,6 +824,7 @@ export function SchoolSetup({
               </button>
             </form>
           )}
+          {modal === "subject" && <form onSubmit={e => submit(e,"/setup/subjects")}><label>Mã môn<input name="code" required maxLength={20} pattern="[A-Za-z][A-Za-z0-9_]{1,19}" /></label><label>Tên môn<input name="name" required maxLength={100}/></label><fieldset><legend>Khối áp dụng</legend>{d.grades.map((g:Row)=><label className="confirmation-label" key={g.id}><input name="grades" type="checkbox" value={g.id}/>{g.name}</label>)}</fieldset><button className="button primary" disabled={busy}>Lưu môn học</button></form>}
           {modal === "year" && (
             <YearPreparation
               data={d}

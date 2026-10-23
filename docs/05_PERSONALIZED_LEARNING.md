@@ -1,5 +1,7 @@
 # 05 — Personalized Learning, Curriculum Path, and AI Assistant
 
+**Confirmed refinement 22/10/2026:** [46_AI_PILOT_AND_STRUCTURED_SELF_STUDY_PLAN.md](46_AI_PILOT_AND_STRUCTURED_SELF_STUDY_PLAN.md). Free navigation across published lesson sections (no prerequisite section-completion locks); section-aware guidance may reveal worked solutions under application-controlled learning policy, followed by independent practice. Pilot prioritizes assessment/revision of Lesson 3 and advance self-study of Lesson 4. This is an approved plan, not a claim of completed implementation.
+
 ## 1. Two different "learning paths"
 
 Do not merge these concepts.

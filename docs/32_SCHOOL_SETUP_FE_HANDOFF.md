@@ -1,5 +1,7 @@
 # Bàn giao setup FE F3–F8 — 20/10/2026
 
+**Quyết định format mới 23/10:** dùng K1 + ba chữ số 001–999; username tên + viết tắt + mã. Ví dụ K01/năm chữ số bên dưới là lịch sử. Prototype đã cập nhật và 68 tài khoản pilot đã được hiệu chỉnh theo [51](51_PILOT_SCHOOL_SETUP.md); chưa đồng nghĩa toàn bộ onboarding BE đã hoàn thiện.
+
 ## Phạm vi
 
 Thực hiện theo yêu cầu người dùng và docs31. Chỉ React/TypeScript, adapter bộ nhớ và dữ liệu tổng hợp; không thay Go, DB, migration, provider AI hoặc quyền thực trên server. Đây là nghiệm thu prototype FE, không phải chứng nhận sẵn sàng dùng học sinh thật.

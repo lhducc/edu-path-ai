@@ -496,7 +496,8 @@
   gap: 24px;
   padding: 28px;
   border: 1px solid #c9e4f2;
-  background: linear-gradient(115deg, #f6fbff, #e8f8fc);
+  background: white;
+  box-shadow: 0 4px 16px #1747650a;
   border-radius: 18px;
 }
 .test-dashboard {
@@ -545,15 +546,46 @@
   border: 1px solid #d1e9f3;
 }
 .test-clock {
-  grid-template-columns: auto auto;
+  grid-template-columns: max-content max-content;
+  justify-content: center;
   align-items: center;
   column-gap: 10px;
 }
 .test-clock small {
   grid-column: 1 / -1;
 }
+.test-timing-actions {
+  display: grid;
+  gap: 8px;
+  width: 180px;
+  justify-self: end;
+}
+.test-room-heading > div:first-child {min-width: 0;}
+.test-room-heading:has(.test-join) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px minmax(0, 1fr);
+  gap: 20px;
+}
+.test-room-heading .test-join {grid-column: 2; background: #f4fbff;}
+.test-timing-actions {grid-column: 3;}
+.test-timing-actions .test-clock {background: #f0f9ff; padding: 12px 20px;}
+.test-timing-actions > .button {width: 100%;}
+@media (max-width: 900px) {
+  .test-room-heading:has(.test-join) {grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px;}
+  .test-room-heading:has(.test-join) > div:first-child {grid-column: 1 / -1;}
+  .test-room-heading .test-join {grid-column: 1;}
+  .test-timing-actions {grid-column: 2;}
+}
+@media (max-width: 600px) {
+  .test-timing-actions {width: 100%;}
+  .test-timing-actions .test-clock {padding: 8px; min-width: 0; column-gap: 6px;}
+  .test-timing-actions .test-clock strong {font-size: 26px;}
+  .test-room-heading .test-join {padding: 12px 8px; min-width: 0;}
+  .test-room-heading .test-join strong {font-size: 28px; letter-spacing: .05em;}
+}
 .test-clock strong {
   font-size: 30px;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 .test-join strong {
@@ -659,9 +691,18 @@
   cursor: pointer;
   min-width: 0;
   position: relative;
+  box-shadow: 0 2px 8px #17476506;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
-.test-student-card:hover {
+.test-student-card:not(:disabled):hover {
   border-color: #1f8fbf;
+  box-shadow: 0 5px 18px #17476514;
+}
+.test-student-card:focus-visible {
+  outline: 3px solid #079dcc;
+  outline-offset: 3px;
 }
 .test-student-card:disabled {
   cursor: default;
@@ -676,8 +717,8 @@
   border-color: #a5d9c4;
 }
 .test-student-card.not-joined {
-  background: #f7f9fb;
-  border-style: dashed;
+  background: white;
+  border-color: #cfdeea;
 }
 .test-student-card.event-new {
   animation: test-event-pulse 1s ease-in-out 3;
@@ -761,6 +802,135 @@
 }
 .signal-warning {
   color: #925a13;
+}
+.test-student-signal.has-recorded-events {
+  align-self: flex-start;
+  padding: 6px 10px;
+  border: 1px solid #efd39a;
+  border-radius: 8px;
+  background: #fff4df;
+  color: #86540c;
+  font-size: 13px;
+  font-weight: 600;
+}
+.school-dialog:has(.test-student-detail) {
+  width: min(640px, calc(100vw - 32px));
+}
+.school-dialog:has(.test-student-detail) > .dialog-body {
+  padding: 24px;
+}
+.test-student-summary {
+  display: grid;
+  gap: 16px;
+}
+.test-student-summary h3 {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 0;
+}
+.test-student-summary .test-student-identity > div {
+  min-width: 0;
+}
+.test-student-summary .test-student-identity p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.test-student-summary .test-avatar {
+  height: 48px;
+  width: 48px;
+  flex-basis: 48px;
+}
+.test-student-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.test-student-badges .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.test-student-history {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.test-student-history h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.test-student-history > p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+.test-student-history .test-event-list {
+  display: block;
+  max-height: none;
+  overflow: visible;
+  margin: 16px 0 0;
+  padding-left: 6px;
+}
+.test-student-history .test-event-list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 0 0 18px;
+  border-left: 2px solid #c9dfea;
+  min-height: 40px;
+  align-items: start;
+}
+.test-student-history .test-event-list li:last-child {
+  min-height: 0;
+  border-left-color: transparent;
+}
+.test-student-history .test-event-list li::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #75a9c0;
+  box-shadow: 0 0 0 3px white;
+}
+.test-student-history .test-event-list time {
+  padding-top: 5px;
+  font-size: 13px;
+}
+.test-student-history .test-event-list li > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  line-height: 1.5;
+}
+.test-student-history .test-event-list svg {
+  flex-shrink: 0;
+}
+.test-student-history .test-event-list .event-attention > span {
+  color: #86540c;
+  background: #fff4df;
+  font-weight: 600;
+}
+.test-student-history .test-event-list .event-attention::before {
+  background: #c18426;
+}
+@media (max-width: 600px) {
+  .school-dialog:has(.test-student-detail) > .dialog-body {
+    padding: 18px;
+  }
+  .test-student-history .test-event-list li {
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 6px;
+    padding-left: 12px;
+  }
 }
 .test-event-list {
   display: grid;
@@ -1053,4 +1223,34 @@
     justify-content: space-between;
     align-items: center;
   }
+}
+.test-late-requests {
+  margin-block: 20px;
+}
+.test-late-requests > p {
+  color: var(--muted);
+  margin: 12px 0 20px;
+}
+.late-request-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.late-request-row > div:first-child {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.late-request-row span {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.late-request-row .toolbar {
+  margin: 0;
+  gap: 12px;
+  flex-wrap: wrap;
 }

@@ -33,6 +33,7 @@ export function ProfileIntake({
   const [guardianPhone, setPhone] = useState("");
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<Row[] | null>(null);
+  const [previewToken,setPreviewToken]=useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const payload = {
@@ -48,9 +49,9 @@ export function ProfileIntake({
     try {
       const result = await api("/setup/profile-import", "POST", {
         ...payload,
-        confirm: !!preview,
+        confirm: !!preview, previewToken,
       });
-      if (!preview) setPreview(result.rows);
+      if (!preview) {setPreview(result.rows);setPreviewToken(result.previewToken||"");}
       else await done();
     } catch (err) {
       setError((err as Error).message);

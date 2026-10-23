@@ -14,6 +14,20 @@ export const difficultyNames: Record<string, string> = {
   MEDIUM: "Trung bình",
   HARD: "Khó",
 };
+
+export function bankQuestionForBrowser(row: Row, units: Row[] = []): Row {
+  if (!row.body) return row;
+  const unit = units.find((unit) => unit.id === row.body.unitId);
+  return {
+    ...row,
+    ...row.body,
+    id: row.version_id,
+    bankVersionId: row.version_id,
+    status: row.status,
+    lessonId: unit?.lesson_id,
+    lesson_title: unit?.lesson_title || unit?.title || "Kiến thức trong bài",
+  };
+}
 export function Difficulty({ value }: { value: string }) {
   return (
     <Badge
@@ -66,7 +80,7 @@ export function filterQuestions(
     (q) =>
       q.status === "READY" &&
       normalize(q.stem).includes(normalize(query)) &&
-      (!lesson || q.unitId === lesson) &&
+      (!lesson || (q.lessonId || q.unitId) === lesson) &&
       (!difficulty || q.difficulty === difficulty),
   );
 }
@@ -131,7 +145,9 @@ export function QuestionBrowser({
           >
             <option value="">Tất cả bài học</option>
             {Array.from(
-              new Map(items.map((q) => [q.unitId, q.lesson_title])).entries(),
+              new Map(
+                items.map((q) => [q.lessonId || q.unitId, q.lesson_title]),
+              ).entries(),
             ).map(([id, title]) => (
               <option key={id} value={id}>
                 {title}

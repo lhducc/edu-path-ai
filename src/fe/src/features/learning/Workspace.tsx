@@ -1,3 +1,4 @@
+import { AIFeedback } from "../assistant/AIFeedback";
 import { FileInput } from "../../shared/ui/Feedback";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -132,7 +133,7 @@ export function Profile({
       <div className="workspace-grid">
         <section className="panel">
           <h2>Em đang hiểu đến đâu?</h2>
-          <p>Điểm đạt / tổng điểm của các câu hỏi cùng nội dung.</p>
+          <p>Kết quả từ các câu hỏi đã được chấm trong bài kiểm tra.</p>
           {profile.mastery?.length ? (
             <div className="bars">
               {profile.mastery.map((m: Row) => (
@@ -145,11 +146,12 @@ export function Profile({
                     <span style={{ width: `${m.mastery}%` }} />
                   </div>
                   <div className="bar-note">
-                    Dựa trên {m.evidence_count} câu đã chấm.
+                    Đã đánh giá qua {m.evidence_count} câu hỏi.
                     <details className="method-note">
-                      <summary>Cách tính</summary>Điểm đạt chia tổng điểm các
-                      câu cùng nội dung. Phiên bản:{" "}
-                      <code>{m.formula_version || "weighted-points-v1"}</code>.
+                      <summary>Tỷ lệ này có nghĩa gì?</summary>
+                      Em đạt {Number(m.mastery)}% số điểm của các câu hỏi về nội
+                      dung này. Câu hỏi nhiều điểm sẽ đóng góp nhiều hơn vào kết
+                      quả.
                     </details>
                   </div>
                   {profile.history?.filter((h: Row) => h.unit_id === m.unit_id)
@@ -202,6 +204,11 @@ export function Profile({
             ))
           ) : (
             <Empty title="Chưa có kết quả được công bố" />
+          )}
+          {!ctx.preview && ctx.user.id === studentId && (
+            <Section title="Nhận xét từ kết quả học tập">
+              <AIFeedback key={studentId} studentId={studentId} />
+            </Section>
           )}
           <Section title="Lời nhắn từ giáo viên">
             {profile.comments?.length ? (
@@ -1668,6 +1675,7 @@ export function Teacher({
             </div>
           </Section>
           <CommentForm
+            key={selected}
             ctx={ctx}
             studentId={selected}
             onSaved={() => selectStudent(selected)}
@@ -1686,8 +1694,20 @@ function CommentForm({
   studentId: string;
   onSaved: () => Promise<void>;
 }) {
+  const [body, setBody] = useState("");
+  const [artifactId, setArtifactId] = useState("");
   return (
     <Section title="Nhận xét của giáo viên">
+      {!ctx.preview && (
+        <AIFeedback
+          key={studentId}
+          studentId={studentId}
+          onDraft={(text, id) => {
+            setBody(text);
+            setArtifactId(id || "");
+          }}
+        />
+      )}
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -1701,9 +1721,12 @@ function CommentForm({
             await api("/comments", "POST", {
               studentId,
               body: data.get("body"),
+              artifactId,
               visibility: data.get("visibility"),
             });
             form.reset();
+            setBody("");
+            setArtifactId("");
             await onSaved();
             ctx.notify("Đã lưu nhận xét theo phạm vi hiển thị.", "success");
           } catch (err) {
@@ -1713,7 +1736,13 @@ function CommentForm({
       >
         <label>
           Nội dung
-          <textarea name="body" required maxLength={4000} />
+          <textarea
+            name="body"
+            required
+            maxLength={4000}
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+          />
         </label>
         <label>
           Ai được xem?

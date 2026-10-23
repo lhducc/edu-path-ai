@@ -156,7 +156,7 @@ func TestClassroomTestLifecycleAndAnswerPrivacy(t *testing.T) {
 		t.Fatal("synthetic roster accepted")
 	}
 	bad = in
-	bad.Config.ShuffleChoices = true
+	bad.Config.Mode = "RANDOM"
 	if _, err := a.CreateClassroomTest(ctx, u, bad); err == nil {
 		t.Fatal("unsupported permutation accepted")
 	}

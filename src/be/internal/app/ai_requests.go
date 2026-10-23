@@ -30,7 +30,7 @@ func (a *App) beginAIRequest(ctx context.Context, u domain.User, task string) (s
 	if active > 0 {
 		return "", Fail(429, "AI_BUSY", "Một yêu cầu đang xử lý. Vui lòng đợi kết quả.")
 	}
-	if task == "LEARNING_EXPLANATION" && u.CanCourse("STUDENT", "") && used >= 10 {
+	if (task == "LEARNING_EXPLANATION" || task == "LEARNING_FEEDBACK") && u.CanCourse("STUDENT", "") && used >= 10 {
 		return "", Fail(429, "AI_QUOTA", "Bạn đã dùng hết 10 lượt hỏi AI của đợt demo.")
 	}
 	id := ID()

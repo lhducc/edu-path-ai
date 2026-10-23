@@ -15,6 +15,8 @@ export function YearPreparation({
   save: (value: Row) => Promise<void>;
 }) {
   const [name, setName] = useState("");
+  const [startDate,setStartDate]=useState("");
+  const [endDate,setEndDate]=useState("");
   const [previousYearId, setPreviousYearId] = useState("");
   const [review, setReview] = useState(false);
   const [classes, setClasses] = useState<Row[]>(
@@ -34,7 +36,7 @@ export function YearPreparation({
     }
     void save({
       name: name.trim(),
-      previousYearId,
+      previousYearId, startDate, endDate,
       classes: selected.map(({ templateId, name, sourceClassId }) => ({
         templateId,
         name: name.trim(),
@@ -48,6 +50,7 @@ export function YearPreparation({
         <>
           <div className="scope-note">
             <strong>{name}</strong> · Đang chuẩn bị · {selected.length} lớp
+            <p>{startDate} → {endDate}</p>
           </div>
 
           <div className="year-class-preview">
@@ -149,12 +152,13 @@ export function YearPreparation({
             Tên năm học
             <input
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {setName(e.target.value);const years=e.target.value.match(/(20\d{2})\s*[-–—]\s*(20\d{2})/);if(years){setStartDate(`${years[1]}-09-01`);setEndDate(`${years[2]}-05-31`);}}}
               placeholder="2026 – 2027"
               required
               maxLength={80}
             />
           </label>
+          <div className="form-grid"><label>Ngày bắt đầu<input type="date" required value={startDate} onChange={e=>setStartDate(e.target.value)}/></label><label>Ngày kết thúc<input type="date" required min={startDate} value={endDate} onChange={e=>setEndDate(e.target.value)}/></label></div>
           <label>
             Năm nguồn để gợi ý học sinh
             <select

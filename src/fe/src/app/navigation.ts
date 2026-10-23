@@ -1,3 +1,38 @@
+import {
+  Home,
+  Clock3,
+  GraduationCap,
+  BookOpen,
+  Users,
+  Library,
+  Sparkles,
+  ClipboardCheck,
+  Settings,
+} from "lucide-react";
+
+// Both preview and authenticated workspaces use this approved school menu.
+export const adminNavigation = [
+  { id: "home", label: "Tổng quan", icon: Home },
+  { id: "years", label: "Năm học", icon: Clock3 },
+  { id: "classes", label: "Lớp học", icon: GraduationCap },
+  { id: "subjects", label: "Môn học", icon: BookOpen },
+  { id: "intake", label: "Quản lý học sinh", icon: GraduationCap },
+  { id: "cohorts", label: "Khóa học sinh", icon: GraduationCap },
+  { id: "users", label: "Cán bộ nhà trường", icon: Users },
+  { id: "knowledge", label: "Học liệu & chương trình", icon: Library },
+  { id: "budget", label: "Ngân sách AI", icon: Sparkles },
+  { id: "audit", label: "Nhật ký", icon: ClipboardCheck },
+  { id: "settings", label: "Cài đặt trường", icon: Settings },
+];
+
+export function navigationParent(page: string) {
+  if (page === "curriculum" || page === "sources") return "knowledge";
+  if (page === "assignments") return "users";
+  if (page === "accounts" || page === "parents") return "intake";
+  if (page === "test-room") return "test-plans";
+  return page;
+}
+
 export type NavigationGroup = {
   title: string;
   description: string;
@@ -16,17 +51,17 @@ export function navigationGroups(role: string): NavigationGroup[] {
         {
           title: "Con người",
           description: "Khóa, hồ sơ và tài khoản gia đình",
-          pages: ["cohorts", "intake", "accounts"],
+          pages: ["intake", "cohorts"],
         },
         {
           title: "Đội ngũ nhà trường",
           description: "Nhân sự và phạm vi chuyên môn",
-          pages: ["users", "assignments"],
+          pages: ["users"],
         },
         {
           title: "Vận hành",
           description: "Học liệu, ngân sách và kiểm soát",
-          pages: ["sources", "budget", "audit", "settings"],
+          pages: ["knowledge", "budget", "audit", "settings"],
         },
       ];
     case "TEACHER":
@@ -57,7 +92,7 @@ export function navigationGroups(role: string): NavigationGroup[] {
         {
           title: "Tri thức & chương trình",
           description: "Kiểm duyệt nguồn, tổ chức bài học",
-          pages: ["knowledge", "curriculum"],
+          pages: ["knowledge"],
         },
       ];
     case "PARENT":

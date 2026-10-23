@@ -1,5 +1,7 @@
 # 04 — Assessment Creation, Test Session, and Analysis
 
+Deferred owner feedback23/10: see docs53, “self-contained text questions”. Until image attachments exist, future AI generation should avoid missing figure/table dependencies and rote recall of example bit strings, while keeping provenance in teacher explanations. Owner explicitly asked for a plan only and deferred implementation until after demo; current prompt/code and saved questions are unchanged.
+
 21/10/2026: [37_MANUAL_CLASSROOM_BACKEND.md](37_MANUAL_CLASSROOM_BACKEND.md) scopes the first real API integration to manual authoring, practice and one common test for one class. Code and migration 011 are added and the local PostgreSQL integration tests now pass; document 38 records authentication browser checks. The full classroom browser round trip remains pending. Multi-variant and multi-class workflows below remain preview-only.
 
 Confirmed FE-first extension 20/10/2026: [29_TEST_WORKSPACE_FE_FIRST.md](29_TEST_WORKSPACE_FE_FIRST.md). A test administration record groups class Test Sessions and holds reviewed common/manual/generated variant snapshots. Existing Assessment and TestSession meanings stay intact; Go endpoints and student Exam are not yet integrated with this new prototype workflow. See document 29 for explicit backend follow-ups.

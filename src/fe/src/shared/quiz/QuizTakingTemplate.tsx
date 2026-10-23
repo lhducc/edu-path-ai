@@ -1,7 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUp, Grid2X2, LockKeyhole, MessageCircle } from "lucide-react";
+import {
+  ArrowUp,
+  ChevronDown,
+  Grid2X2,
+  LockKeyhole,
+  MessageCircle,
+  ShieldCheck,
+} from "lucide-react";
 import { Modal, Empty } from "../ui/components";
-import { AssistantMascot, PracticeAssistant } from "../../features/assistant/PracticeAssistant";
+import {
+  AssistantMascot,
+  PracticeAssistant,
+} from "../../features/assistant/PracticeAssistant";
 import {
   QuestionActions,
   QuestionNavigation,
@@ -25,8 +35,10 @@ export function QuizTakingTemplate({
   disabled = false,
   summary,
   submitAction,
-  assistantStatus,
+  saveStatus,
+  monitoringEnabled = false,
   assistantAvailable = true,
+  deliveryId,
 }: {
   kind: QuizKind;
   questions: Question[];
@@ -40,8 +52,10 @@ export function QuizTakingTemplate({
   disabled?: boolean;
   summary: ReactNode;
   submitAction: ReactNode;
-  assistantStatus?: ReactNode;
+  saveStatus?: ReactNode;
+  monitoringEnabled?: boolean;
   assistantAvailable?: boolean;
+  deliveryId?: string;
 }) {
   const [mapOpen, setMapOpen] = useState(false);
   const questionPanel = useRef<HTMLElement>(null),
@@ -118,12 +132,12 @@ export function QuizTakingTemplate({
             </fieldset>
           </div>
           <div className="practice-question-actions">
+            {submitAction}
             <QuestionStepControls
               index={index}
               total={questions.length}
               onChange={selectQuestion}
             />
-            {submitAction}
           </div>
         </section>
         <aside className="panel quiz-helper practice-side">
@@ -131,6 +145,23 @@ export function QuizTakingTemplate({
             <h2>Các câu hỏi</h2>
             {questionMap}
           </div>
+          {saveStatus && <div className="quiz-save-region">{saveStatus}</div>}
+          {locked && monitoringEnabled && (
+            <details className="exam-monitoring-info">
+              <summary>
+                <ShieldCheck size={20} aria-hidden="true" />
+                <span>
+                  <strong>Giám sát phòng kiểm tra</strong>
+                  <small>Ghi nhận chuyển tab và kết nối</small>
+                </span>
+                <ChevronDown size={17} aria-hidden="true" />
+              </summary>
+              <p>
+                Chuyển tab và gián đoạn kết nối được ghi nhận để giáo viên xem
+                xét. Đây không phải kết luận gian lận.
+              </p>
+            </details>
+          )}
           {locked || !assistantAvailable ? (
             <section
               className="practice-chat assistant-locked"
@@ -150,26 +181,20 @@ export function QuizTakingTemplate({
               <div className="assistant-encouragement">
                 <p>
                   {locked
-                    ? "Bạn cứ bình tĩnh, đọc kỹ câu hỏi và tin vào những gì mình đã học nhé. Mình sẽ đồng hành cùng bạn sau khi kết thúc bài kiểm tra!"
+                    ? "Bạn cứ bình tĩnh, đọc kỹ câu hỏi nhé. Mình sẽ hỗ trợ bạn sau khi kết thúc bài kiểm tra!"
                     : "Bạn hãy tự thử sức với câu hỏi này nhé."}
                 </p>
               </div>
-              {assistantStatus && (
-                <div className="assistant-session-status">
-                  {assistantStatus}
+              {!locked && (
+                <div className="practice-chat-composer locked-composer">
+                  <LockKeyhole size={17} />
+                  <span>Trợ lí AI chưa được kết nối</span>
                 </div>
               )}
-              <div className="practice-chat-composer locked-composer">
-                <LockKeyhole size={17} />
-                <span>
-                  {locked
-                    ? "Không hỗ trợ giải bài trong lúc kiểm tra"
-                    : "Trợ lí AI chưa được kết nối"}
-                </span>
-              </div>
             </section>
           ) : (
             <PracticeAssistant
+              deliveryId={deliveryId}
               question={question}
               questionNumber={index + 1}
               sectionRef={assistant}

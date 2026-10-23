@@ -35,9 +35,9 @@ EduPath is **not** a generic LMS with a chatbot bolted on. The product is design
    - Upload → metadata → processing → review → publish → version/archive.
    - Only published knowledge may be used in student-facing or assessment-generation RAG.
 
-6. **Subject heads own subject knowledge.**
+6. **Subject knowledge uses individual workspace permissions (confirmed 23/10/2026, docs/49 supersedes docs/48).**
    - Admin manages school structure, users, roles, grades, classes, subjects, and assignments.
-   - Subject Head manages approved knowledge only for assigned subject(s).
+   - Subject Head authors, reviews and publishes within assigned subject scope, and assigns individual teachers to lessons. Admin owns the curriculum framework. Teacher authoring grants are enforced per lesson; explicitly granted legacy course-wide rights remain valid. A person with teacher and head assignments uses the same teacher workspace.
    - Subject Teacher consumes approved knowledge and may create assessments within assigned teaching scope.
 
 7. **Structured application data is not automatically embedded.**
@@ -126,6 +126,16 @@ Do not rename these concepts casually because cross-feature analytics depends on
 
 ## 8. UI visual quality
 
+**Preview/authenticated consistency (owner confirmed 23/10/2026):** Every change to screens, navigation, role/workspace presentation or workflows must cover both preview and the authenticated application. Use the latest owner-approved behavior as the shared specification, preserving newer knowledge-workspace changes; neither environment is universally the newest. Prefer shared navigation/components over separate implementations. Inspect role switching, entry links, breadcrumbs, nested screens and empty states in both modes before reporting completion. Removing a screen or combining workspaces must also remove obsolete entry points in both modes. Combining UI workspaces does not merge server roles or expand permissions: retain individual assignments, scoped authorization and audit attribution unless the owner explicitly changes policy. Do not route real users into mock adapters or claim successful persistence without backend support. Record and report any remaining integration gaps explicitly; updating only the preview or sidebar is not full workflow completion. See docs28 section13 and docs49.
+
 Treat visual consistency as a requirement, not optional polish. Follow `docs/28_UI_VISUAL_RULES.md`: aligned headings and controls, consistent spacing and readable type, content-sized dialogs, purposeful whitespace, EduPath blue/cyan identity, and viewport-safe layouts. Preserve approved designs and business flows. Inspect related uses when changing shared CSS, and verify the rendered result at representative desktop/mobile sizes before reporting completion. State any visual checks that remain unverified.
 
 All student question-taking views (practice, exam, mini quiz, learning paths, self-study) must reuse `QuizTakingTemplate` instead of copying the layout. Academic persistence and completion rules stay in their feature callers. The exam variant must not mount interactive AI chat; only static encouragement and a locked state are allowed while taking an official test.
+
+## 9. Git and release workflow — owner confirmed 23/10/2026
+
+- Use `feat/`, `fix/`, `chore/`, `docs/` or `hotfix/` branch prefixes according to the work. The owner explicitly replaced the default `codex/` prefix.
+- Target workflow: protected `main`, changes via pull requests, automated CI checks before merge. Scan the exact release image before publishing to private GHCR; record commit SHA and immutable digest.
+- Production deployment requires explicit release approval, a fresh backup, migrations and post-deploy checks. Keep the previous image and database backup; image rollback alone does not undo schema/data migrations.
+- Continue using the existing owner-authorized AI key and spending ceiling in production. Runtime secrets belong in private VPS configuration, never source, frontend bundles or image layers.
+- These are agreed policies, not evidence that remote branch protection, CI/CD gates or production deployment have been configured. See docs/55 for verified current behavior and pending setup. Agreement on the plan alone is not an instruction to push or deploy immediately.

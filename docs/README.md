@@ -1,6 +1,14 @@
 # EduPath AI Documentation Index
 
+Latest section/source/role decision: [49_SECTION_CARDS_AND_LESSON_ASSIGNMENTS.md](49_SECTION_CARDS_AND_LESSON_ASSIGNMENTS.md), migration 018; supersedes corresponding governance clauses in 48.
+
+Latest knowledge governance and implementation: [48_SUBJECT_KNOWLEDGE_WORKSPACE.md](48_SUBJECT_KNOWLEDGE_WORKSPACE.md). Reuses Học liệu & chương trình with scoped edit/review, curriculum sections, document versions and shared glossary; migration 017. This supersedes legacy Subject Head publication policy.
+
 Use this folder as the product + technical context pack for coding agents.
+
+Latest exam policy and UI: [45_LATE_ADMISSION_AND_STUDENT_EXAM_UX.md](45_LATE_ADMISSION_AND_STUDENT_EXAM_UX.md). Teacher approval allows late admission using the class deadline; location remains proposal-only.
+
+Local review of the compiled release frontend and real backend: [44_LOCAL_RELEASE_REVIEW.md](44_LOCAL_RELEASE_REVIEW.md). Includes isolated credentials/data, start/stop commands, browser acceptance and remaining production/load checks.
 
 Latest cleanup: [43_FRONTEND_UNUSED_CLEANUP.md](43_FRONTEND_UNUSED_CLEANUP.md) — unused assets/components removed, current artwork, verification and push still deferred.
 
@@ -63,3 +71,7 @@ For a single feature:
 > Read `AGENTS.md` plus the relevant EduPath docs. Inspect the existing implementation first. Implement the feature using existing project conventions, enforce backend authorization and valid state transitions, add migrations/tests as needed, and update documentation if the final behavior changes the specification.
 
 Security audit snapshot: [40_SECURITY_AUDIT_2026-10-21.md](40_SECURITY_AUDIT_2026-10-21.md). Remediation and acceptance: [41_SECURITY_REMEDIATION.md](41_SECURITY_REMEDIATION.md).
+
+Approved AI pilot and structured self-study plan (Lesson 3 assessment, Lesson 4 advance study; free section navigation): [46_AI_PILOT_AND_STRUCTURED_SELF_STUDY_PLAN.md](46_AI_PILOT_AND_STRUCTURED_SELF_STUDY_PLAN.md). Plan is separate from current implementation status.
+
+- [47 — AI feature integration](47_AI_FEATURE_INTEGRATION.md): current wiring, local opt-in configuration and source prerequisites.
