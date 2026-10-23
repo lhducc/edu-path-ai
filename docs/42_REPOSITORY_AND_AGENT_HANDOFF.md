@@ -1,5 +1,7 @@
 # Bàn giao repo và context cho agent — 22/10/2026
 
+**Production live (23/10):** https://edupath-ai.id.vn/ — source `d1bfcf8d211b881c416e12284dab037976b07591`, migration021, original5180 data restored (68 students/two classes/Bài3–4/eight published sources). HTTPS, three-role API checks and teacher browser checks passed. No paid AI probes. See [56_PRODUCTION_RELEASE_EXECUTION.md](56_PRODUCTION_RELEASE_EXECUTION.md) for immutable digest, successful workflow, backups and operational limits. Deployment is manual; merge alone does not update production. Earlier pending/preparation notes below are historical.
+
 **Production execution authorized (23/10):** [56_PRODUCTION_RELEASE_EXECUTION.md](56_PRODUCTION_RELEASE_EXECUTION.md). Work on chore/production-release; SSH access verified, CI key encrypted and environment main-only configured. Do not infer a live deployment from this preparation checkpoint; consult56 and actual workflow/runtime results. Original5180 is the data source;5181 remains disposable QA data.
 
 **Latest checkpoint / owner paused feature work for deployment planning (23/10):** [54_RELEASE_COMPLETION.md](54_RELEASE_COMPLETION.md). New code is tested on isolated5181; original5180 data/runtime remain separate. Acceptance copy now includes50 synthetic students and must never become production data. Migrations020–021 and final image promotion are pending on original data.119 FE tests/build and full BE tests passed; no real AI eval or public deploy performed. Read54 before interpreting older completion statements below.
