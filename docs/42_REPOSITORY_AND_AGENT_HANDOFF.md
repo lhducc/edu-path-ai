@@ -1,5 +1,7 @@
 # Bàn giao repo và context cho agent — 22/10/2026
 
+**Latest local work / no deploy (23/10):** [58_CLASS_SETUP_AND_HANDOVER.md](58_CLASS_SETUP_AND_HANDOVER.md), branch `fix/class-setup-and-handover`. Class subjects, left teacher picker, profile-card student picker, class print report and issued-account re-export. New AI/UI feedback is plan-only in [59](59_DEFERRED_AI_AND_UI_REFINEMENTS.md). Owner explicitly requests gathering fixes before a later combined release; do not merge/tag/deploy now. Production v0.1.1 is the last released checkpoint; earlier preparation/live notes below are historical.
+
 **Teacher UI parity patch prepared (23/10):** [57_TEACHER_UI_PARITY.md](57_TEACHER_UI_PARITY.md). Shared teacher classes/overview/bank, account layout, legacy preview-login recovery and customer-facing UAT cleanup. This checkpoint describes a local/PR patch, not a production deployment.
 
 **Production live (23/10):** https://edupath-ai.id.vn/ — source `d1bfcf8d211b881c416e12284dab037976b07591`, migration021, original5180 data restored (68 students/two classes/Bài3–4/eight published sources). HTTPS, three-role API checks and teacher browser checks passed. No paid AI probes. See [56_PRODUCTION_RELEASE_EXECUTION.md](56_PRODUCTION_RELEASE_EXECUTION.md) for immutable digest, successful workflow, backups and operational limits. Deployment is manual; merge alone does not update production. Earlier pending/preparation notes below are historical.

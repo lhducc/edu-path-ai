@@ -167,14 +167,51 @@ func (a *App) setupClass(ctx context.Context, tx pgx.Tx, u domain.User, m, v set
 			return nil, Fail(409, "ELIGIBILITY_REQUIRED", "Xác nhận điều kiện vào khối trước khi xếp lớp.")
 		}
 	}
+	oldSubjects, err := Rows(ctx, tx, "SELECT subject FROM class_subjects WHERE class_id=$1 ORDER BY subject", id)
+	if err != nil {
+		return nil, err
+	}
+	allowedSubjects := map[string]bool{}
+	for _, row := range oldSubjects {
+		allowedSubjects[stringValue(row, "subject")] = true
+	}
+	courses := []string{}
+	for _, row := range oldSubjects {
+		courses = append(courses, stringValue(row, "subject"))
+	}
+	if requested, supplied := v["subjects"]; supplied {
+		courses = setupStrings(requested)
+		if courses == nil || len(courses) > 40 {
+			return nil, Fail(400, "VALIDATION", "Chọn tối đa 40 môn học.")
+		}
+		allowedSubjects = map[string]bool{}
+		for _, code := range courses {
+			if allowedSubjects[code] {
+				return nil, Fail(400, "VALIDATION", "Môn học bị trùng.")
+			}
+			if _, e := One(ctx, tx, "SELECT code FROM subjects WHERE school_id=$1 AND code=$2", u.SchoolID, code); e != nil {
+				return nil, Forbidden
+			}
+			allowedSubjects[code] = true
+		}
+	}
+	coursesChanged := len(courses) != len(oldSubjects)
+	for _, row := range oldSubjects {
+		if !allowedSubjects[stringValue(row, "subject")] {
+			coursesChanged = true
+		}
+	}
 	teachers := setupObject(v["teachers"])
 	for subject, value := range teachers {
 		teacher, _ := value.(string)
 		if teacher == "" {
 			continue
 		}
+		if !allowedSubjects[subject] {
+			return nil, Fail(400, "TEACHER_SUBJECT", "Chọn môn cho lớp trước khi phân công giáo viên.")
+		}
 		var valid bool
-		if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM users u JOIN class_subjects cs ON cs.school_id=u.school_id WHERE u.id=$1 AND u.school_id=$2 AND u.active AND cs.class_id=$3 AND cs.subject=$4)`, teacher, u.SchoolID, id, subject).Scan(&valid); err != nil {
+		if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM users WHERE id=$1 AND school_id=$2 AND active)`, teacher, u.SchoolID).Scan(&valid); err != nil {
 			return nil, err
 		}
 		if !valid {
@@ -225,7 +262,7 @@ func (a *App) setupClass(ctx context.Context, tx pgx.Tx, u domain.User, m, v set
 			return nil, Fail(409, "HOMEROOM_ASSIGNED", "Giáo viên đã chủ nhiệm lớp khác trong năm.")
 		}
 	}
-	draft := setupMap{"studentIds": students, "teachers": teachers, "homeroom": homeroom, "sourceClassId": stringValue(v, "sourceClassId")}
+	draft := setupMap{"studentIds": students, "teachers": teachers, "homeroom": homeroom, "subjects": courses, "sourceClassId": stringValue(v, "sourceClassId")}
 	if v["confirm"] != true {
 		_, err = tx.Exec(ctx, `UPDATE classes SET setup_draft=$2,setup_revision=setup_revision+1 WHERE id=$1`, id, JSON(draft))
 		return setupMap{}, err
@@ -250,6 +287,25 @@ func (a *App) setupClass(ctx context.Context, tx pgx.Tx, u domain.User, m, v set
 	if err != nil {
 		return nil, err
 	}
+	if coursesChanged {
+		if _, err = tx.Exec(ctx, "DELETE FROM class_subjects WHERE class_id=$1", id); err != nil {
+			return nil, err
+		}
+		for _, code := range courses {
+			if _, err = tx.Exec(ctx, "INSERT INTO class_subjects(class_id,school_id,subject) VALUES($1,$2,$3)", id, u.SchoolID, code); err != nil {
+				return nil, err
+			}
+		}
+		if _, err = tx.Exec(ctx, "UPDATE users SET token_version=token_version+1 WHERE id IN (SELECT student_id FROM enrollments WHERE class_id=$1 AND ended_at IS NULL)", id); err != nil {
+			return nil, err
+		}
+	}
+	if coursesChanged {
+		if err = a.Audit(ctx, tx, u, "CLASS_CURRICULUM_VALUES", id, map[string]any{"before": oldSubjects, "after": courses}); err != nil {
+			return nil, err
+		}
+	}
+
 	for subject, value := range teachers {
 		teacher, _ := value.(string)
 		if teacher != "" {

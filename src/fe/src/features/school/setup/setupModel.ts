@@ -135,12 +135,20 @@ export function setupRequest(
         status: k.status,
       })),
     });
-  if(path === "/setup/subjects") {
-    const code=nonempty(v.code).toUpperCase(), name=nonempty(v.name), grades:string[]=v.grades||[];
-    if(!/^[A-Z][A-Z0-9_]{1,19}$/.test(code)||!grades.length) throw Error("Kiểm tra mã môn và chọn khối.");
-    if(data.subjects.some((subject:Row)=>subject.code===code))throw Error("Mã môn đã tồn tại.");
-    grades.forEach(g=>find(s.grades,g));data.subjects.push({code,name});
-    grades.forEach(g=>{s.curriculum[g]=[...(s.curriculum[g]||[]),code]});return {};
+  if (path === "/setup/subjects") {
+    const code = nonempty(v.code).toUpperCase(),
+      name = nonempty(v.name),
+      grades: string[] = v.grades || [];
+    if (!/^[A-Z][A-Z0-9_]{1,19}$/.test(code) || !grades.length)
+      throw Error("Kiểm tra mã môn và chọn khối.");
+    if (data.subjects.some((subject: Row) => subject.code === code))
+      throw Error("Mã môn đã tồn tại.");
+    grades.forEach((g) => find(s.grades, g));
+    data.subjects.push({ code, name });
+    grades.forEach((g) => {
+      s.curriculum[g] = [...(s.curriculum[g] || []), code];
+    });
+    return {};
   }
   if (path === "/setup/template-range") {
     const grades: string[] = [...new Set<string>(v.grades || [])];
@@ -529,7 +537,8 @@ export function setupRequest(
       id: id(),
       name,
       status: "PLANNING",
-      start_date: v.startDate, end_date: v.endDate,
+      start_date: v.startDate,
+      end_date: v.endDate,
       active: false,
       previousYearId: v.previousYearId || "",
     };
@@ -703,9 +712,20 @@ export function setupRequest(
           "Giáo viên đã chủ nhiệm lớp khác trong năm hoặc đã ngừng hoạt động.",
         );
     }
-    const classSubjects = data.management.class_subjects
-      .filter((a: Row) => a.class_id === cls.id)
-      .map((a: Row) => a.subject);
+    const classSubjects: string[] =
+      v.subjects ||
+      data.management.class_subjects
+        .filter((a: Row) => a.class_id === cls.id)
+        .map((a: Row) => a.subject);
+    if (
+      !Array.isArray(classSubjects) ||
+      classSubjects.length > 40 ||
+      new Set(classSubjects).size !== classSubjects.length ||
+      classSubjects.some(
+        (code) => !data.subjects.some((subject: Row) => subject.code === code),
+      )
+    )
+      throw Error("Kiểm tra danh sách môn học của lớp.");
     Object.entries(v.teachers || {}).forEach(([subject, teacher]) => {
       if (
         teacher &&
@@ -725,12 +745,23 @@ export function setupRequest(
       homeroom: v.homeroom || "",
       teachers: v.teachers || {},
       sourceClassId: v.sourceClassId || "",
+      subjects: classSubjects,
     };
     if (!v.confirm) {
       s.drafts[cls.id] = draft;
       cls.revision = Number(cls.revision || 0) + 1;
       return {};
     }
+    if (cls.status !== "DRAFT" && !v.staffOnly)
+      throw Error("Lớp đã hoạt động; thay đổi học vụ cần luồng riêng.");
+    if (cls.status === "DRAFT" && !students.length)
+      throw Error("Cần ít nhất một học sinh trước khi xác nhận.");
+    data.management.class_subjects = [
+      ...data.management.class_subjects.filter(
+        (row: Row) => row.class_id !== cls.id,
+      ),
+      ...classSubjects.map((subject) => ({ class_id: cls.id, subject })),
+    ];
     if (v.staffOnly && cls.status !== "DRAFT") {
       data.management.assignments = data.management.assignments.filter(
         (a: Row) => a.role !== "TEACHER" || a.class_id !== cls.id,

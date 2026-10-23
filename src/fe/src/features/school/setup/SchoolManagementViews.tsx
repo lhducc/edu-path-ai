@@ -45,6 +45,7 @@ export function StudentManagement({
   reset,
   issue,
   openCohorts,
+  handover,
 }: {
   data: Row;
   busy: boolean;
@@ -54,6 +55,7 @@ export function StudentManagement({
   reset: (p: Row) => void;
   issue: (ids: string[]) => Promise<boolean>;
   openCohorts: () => void;
+  handover?: (profiles: Row[]) => void;
 }) {
   const [tab, setTab] = useState(initialTab);
   const [search, setSearch] = useState("");
@@ -214,6 +216,37 @@ export function StudentManagement({
               ))}
           </select>
         </div>
+        {tab === "issue" && handover && (
+          <div className="management-heading">
+            <button
+              className="button secondary"
+              disabled={
+                !data.profiles.some(
+                  (profile: Row) =>
+                    profile.credentialsIssued &&
+                    inScope(profile) &&
+                    `${profile.name} ${profile.student_code} ${profile.username}`
+                      .toLowerCase()
+                      .includes(search.toLowerCase()),
+                )
+              }
+              onClick={() =>
+                handover(
+                  data.profiles.filter(
+                    (profile: Row) =>
+                      profile.credentialsIssued &&
+                      inScope(profile) &&
+                      `${profile.name} ${profile.student_code} ${profile.username}`
+                        .toLowerCase()
+                        .includes(search.toLowerCase()),
+                  ),
+                )
+              }
+            >
+              Xem / Xuất tài khoản đã cấp
+            </button>
+          </div>
+        )}
         {tab === "issue" && (
           <div className="management-selection">
             <span>

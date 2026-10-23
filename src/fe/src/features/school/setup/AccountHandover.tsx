@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Row } from "../../../shared/api/api";
 import { Modal, ResponsiveTable } from "../../../shared/ui/components";
 import { credentialsRows, exportSheet, printSheet } from "./setupExport";
@@ -10,6 +11,20 @@ export function AccountHandover({
   close: () => void;
   notify: (m: string) => void;
 }) {
+  const [initialDemo, setInitialDemo] = useState(false);
+  const existing = rows.some((row) => row.issuedAccount);
+  const exported = rows.map((row) =>
+    row.issuedAccount
+      ? {
+          ...row,
+          password: initialDemo ? row.username : "",
+          mustChangePassword: false,
+          passwordNote: initialDemo
+            ? "Mật khẩu khởi tạo demo; nếu đã đổi, dùng mật khẩu cá nhân."
+            : "Không lưu mật khẩu; cấp lại riêng khi cần.",
+        }
+      : row,
+  );
   const classes = [
     ...new Set(
       rows
@@ -22,24 +37,43 @@ export function AccountHandover({
     <Modal title="Bàn giao tài khoản" close={close}>
       <div className="setup-flow-form account-handover">
         <p>
-          {classes || "Tài khoản mới"} · Đổi mật khẩu lần đầu. Mật khẩu tạm chỉ
-          xuất hiện tại lần cấp hoặc đặt lại này; đóng phiếu không xem lại được.
+          {classes || "Tài khoản mới"}
+          {existing
+            ? " · Danh sách tài khoản đã cấp. Xem và xuất lại không đổi mật khẩu."
+            : " · Mật khẩu tạm chỉ xuất hiện tại lần cấp hoặc đặt lại này; đóng phiếu không xem lại được."}
         </p>
+        {existing && (
+          <label className="confirmation-label account-demo-option">
+            <input
+              type="checkbox"
+              checked={initialDemo}
+              onChange={(event) => setInitialDemo(event.target.checked)}
+            />
+            Phiếu demo: mật khẩu khởi tạo trùng tên đăng nhập
+          </label>
+        )}
+        {initialDemo && (
+          <p className="scope-note">
+            Chỉ dùng cho đợt demo đã khởi tạo theo quy ước này. Học sinh đã đổi
+            mật khẩu dùng mật khẩu cá nhân; phiếu không xác minh hoặc khôi phục
+            mật khẩu hiện tại.
+          </p>
+        )}
         <div className="setup-preview-scroll">
           <ResponsiveTable>
             <thead>
               <tr>
                 <th>Họ tên</th>
                 <th>Tài khoản</th>
-                <th>Mật khẩu tạm</th>
+                <th>{existing ? "Mật khẩu khởi tạo" : "Mật khẩu tạm"}</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r, i) => (
+              {exported.map((r, i) => (
                 <tr key={i}>
                   <td>{r.name}</td>
                   <td>{r.username}</td>
-                  <td>{r.password}</td>
+                  <td>{r.password || "Không lưu mật khẩu"}</td>
                 </tr>
               ))}
             </tbody>
@@ -54,8 +88,14 @@ export function AccountHandover({
             onClick={() =>
               exportSheet(
                 title,
-                ["Họ tên", "Mã", "Username", "Mật khẩu tạm", "Yêu cầu"],
-                credentialsRows(rows),
+                [
+                  "Họ tên",
+                  "Mã",
+                  "Tên đăng nhập",
+                  existing ? "Mật khẩu khởi tạo" : "Mật khẩu tạm",
+                  "Ghi chú",
+                ],
+                credentialsRows(exported),
               )
             }
           >
@@ -67,8 +107,14 @@ export function AccountHandover({
               try {
                 printSheet(
                   title,
-                  ["Họ tên", "Mã", "Username", "Mật khẩu tạm", "Yêu cầu"],
-                  credentialsRows(rows),
+                  [
+                    "Họ tên",
+                    "Mã",
+                    "Tên đăng nhập",
+                    existing ? "Mật khẩu khởi tạo" : "Mật khẩu tạm",
+                    "Ghi chú",
+                  ],
+                  credentialsRows(exported),
                 );
               } catch (e) {
                 notify((e as Error).message);
