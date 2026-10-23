@@ -1,5 +1,7 @@
 # Bàn giao repo và context cho agent — 22/10/2026
 
+**Demo preparation implementation (24/10):** see [62_WORD_IMPORT_AND_DEMO_RESET.md](62_WORD_IMPORT_AND_DEMO_RESET.md). Owner approved clearing the entire bank and deleting only the empty draft 6A1, preserving accounts/passwords, 6A4/6A7 structure and Bài3–4 knowledge. Word importer and quota removal are implemented locally; manual reset SQL defaults to ROLLBACK and is tested in isolated schemas. Production has not been reset or updated. Older docs60 plan-only notes below are historical; release approval, fresh restorable backup and remaining browser verification are still required.
+
 **Local Docker cleanup (23/10):** [61_LOCAL_DOCKER_CLEANUP.md](61_LOCAL_DOCKER_CLEANUP.md). Current QA uses stable image `edupath-app:acceptance` with pilot + acceptance Compose, no temporary image override. Unused images/cache and five stopped containers removed; all nine volumes and active5180/5181 image digests/data preserved. No production reset/deploy. Use docs61 startup command rather than the removed private overrides.
 
 **Latest planning update (23/10):** [60_CUSTOMER_DEMO_PREPARATION_PLAN.md](60_CUSTOMER_DEMO_PREPARATION_PLAN.md). Owner requests planning for a scoped production reset, Word question import with underlined answers/AI difficulty and explanations, grades6–9 with only existing demo classes6A4/6A7, and removal of the 10-turn student AI demo quota. No reset/code change/deployment authorized by this plan-only turn; bank-reset scope remains to be confirmed.

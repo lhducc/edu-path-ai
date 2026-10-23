@@ -191,7 +191,7 @@ func (e *securityCountingEmbed) Embed(ctx context.Context, s string, b bool) ([]
 	e.calls.Add(1)
 	return fixtureEmbedder{}.Embed(ctx, s, b)
 }
-func TestSecurityAIRequestSlotQuotaAndRecovery(t *testing.T) {
+func TestSecurityAIRequestSlotRecoveryWithoutDemoQuota(t *testing.T) {
 	a := testApp(t)
 	ctx := context.Background()
 	publishFixture(t, a)
@@ -242,19 +242,32 @@ func TestSecurityAIRequestSlotQuotaAndRecovery(t *testing.T) {
 	if err = a.DB.QueryRow(ctx, "SELECT reserved FROM ai_budget WHERE id=1").Scan(&reserved); err != nil || reserved != 1000 {
 		t.Fatal("recovery refunded uncertain money", err)
 	}
-	for range 9 {
+	for range 12 {
 		next, err := a.beginAIRequest(ctx, student, "LEARNING_EXPLANATION")
 		if err != nil {
 			t.Fatal(err)
 		}
 		a.finishAIRequest(next)
 	}
-	if _, err = a.Explain(ctx, student, "lesson", "Fixture question"); err == nil {
-		t.Fatal("campaign quota reset")
+	// The former ten-turn limit must not block request or budget admission.
+	next, err := a.beginAIRequest(ctx, student, "LEARNING_EXPLANATION")
+	if err != nil {
+		t.Fatal("obsolete demo quota", err)
 	}
-	if counter.calls.Load() != 0 {
-		t.Fatal("quota rejection called embedding")
+	a.finishAIRequest(next)
+	for range 12 {
+		call, e := a.reserve(ctx, student, "LEARNING_EXPLANATION", "TEST", "fixture", 1)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if e = a.settle(call, 1, false, "", nil); e != nil {
+			t.Fatal(e)
+		}
 	}
+	if _, e := a.reserve(ctx, student, "LEARNING_EXPLANATION", "TEST", "fixture", a.Config.Budget); e == nil {
+		t.Fatal("budget cap removed")
+	}
+
 }
 
 func TestSecurityAcademicYearClosure(t *testing.T) {

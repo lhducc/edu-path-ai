@@ -1,4 +1,5 @@
 import { AIQuestionSource } from "./AIQuestionSource";
+import { WordQuestionImport } from "./WordQuestionImport";
 import { AIFeedback } from "../assistant/AIFeedback";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -419,7 +420,7 @@ export function QuizWorkspace({
           {[
             ["bank", "Từ ngân hàng"],
             ["ai", "AI hỗ trợ"],
-            ...(ctx.prototype ? [["word", "Nhập Word theo mẫu"]] : []),
+            ["word", "Nhập Word theo mẫu"],
           ].map(([key, label]) => (
             <button
               className="button secondary"
@@ -695,7 +696,21 @@ export function QuizWorkspace({
             </div>
           </Modal>
         )}
-        {source === "ai" && !ctx.prototype ? (
+        {source === "word" ? (
+          <WordQuestionImport
+            ctx={ctx}
+            close={() => setSource("")}
+            add={async (questions) => {
+              setQuestionIndex(editing.questions.length);
+              setPreviewAll(false);
+              setEditing({
+                ...editing,
+                reviewed: false,
+                questions: [...editing.questions, ...questions],
+              });
+            }}
+          />
+        ) : source === "ai" && !ctx.prototype ? (
           <AIQuestionSource
             lessons={ctx.data.lessons || []}
             close={() => setSource("")}
@@ -1095,36 +1110,7 @@ function QuestionSource({
             {review ? "Xác nhận tạo bản mẫu" : "Xem trước cấu hình"}
           </button>
         </>
-      ) : (
-        <>
-          <p>
-            Quy trình dự kiến: tải mẫu → nhập Word → nhận diện câu/đáp án → đối
-            chiếu kiến thức → giáo viên review.
-          </p>
-          <div className="teacher-note">
-            <strong>Chưa có bộ đọc Word trong prototype</strong>
-            <p>
-              Nút bên dưới chỉ nạp ví dụ cố định để review cách hiển thị, không
-              đọc file hoặc dùng AI thật.
-            </p>
-          </div>
-          <pre className="word-example">{`Câu 1. Nội dung câu hỏi\nA. Lựa chọn A\nB. Lựa chọn B\nC. Lựa chọn C\nD. Lựa chọn D\nĐáp án: B\nBài học: ...\nGiải thích: ...`}</pre>
-          <button
-            className="button primary"
-            onClick={() =>
-              add([
-                {
-                  ...prototype.question(3),
-                  id: crypto.randomUUID(),
-                  source: "Ví dụ nhập Word mô phỏng",
-                },
-              ])
-            }
-          >
-            Xem ví dụ nhận diện Word
-          </button>
-        </>
-      )}
+      ) : null}
     </Modal>
   );
 }

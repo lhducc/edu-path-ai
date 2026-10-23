@@ -1,6 +1,8 @@
 # 60 — Kế hoạch chuẩn bị lại demo theo phản hồi khách hàng
 
-Owner direction 23/10/2026: **plan only**. Do not reset production, change code, call paid AI, push, merge or deploy from this planning update.
+**Execution update 24/10/2026:** owner has authorized implementing this plan. The owner explicitly chose to clear the entire question bank, including the original ten questions, and delete the empty draft 6A1. Keep exactly the two existing demo classes 6A4/6A7. Local implementation/verification is recorded in [62](62_WORD_IMPORT_AND_DEMO_RESET.md). Production release/reset still requires the concrete release review, fresh backup and restore check below. No automatic reset on deploy.
+
+Original planning direction (23/10): plan only; superseded for local implementation by the execution approval above.
 
 ## 1. Nền tổ chức đã chốt
 
@@ -17,7 +19,7 @@ Owner yêu cầu trao đổi trước khi xóa. Phạm vi đề xuất, **chưa 
 - Giữ nền tổ chức, tài khoản/mật khẩu/phân quyền, hồ sơ và enrollment, chương trình/học liệu/PDF Bài 3–4.
 - Xóa dữ liệu dùng thử đã xác nhận: đề/bộ câu hỏi thử, phòng thi/mã tham gia, bài làm/đáp án/điểm/thống kê, hội thoại và tiến độ ôn thử, lộ trình/nhận xét/phân tích AI thử; xử lý các bản ghi phụ thuộc trong cùng kế hoạch.
 - Không xóa sổ chi phí AI, khoản dự phòng chưa đối soát, audit quản trị hoặc cấu hình runtime. Reset dữ liệu học tập không reset ngân sách và không mở lại hạn mức đã chi.
-- Chưa chốt: giữ 10 câu Bài 3 gốc và chỉ xóa câu hỏi phát sinh, hay làm sạch toàn bộ ngân hàng? Phân biệt câu dùng thử và nội dung giáo viên muốn giữ, cùng các lớp thử ngoài hai lớp demo, trước khi chốt.
+- Đã chốt: xóa toàn bộ ngân hàng, gồm 10 câu Bài 3 gốc; xóa lớp nháp 6A1 trống. Không xóa enrollment hoặc phân công của 6A4/6A7. Kiểm tra lại trạng thái 6A1 ngay trước reset; nếu đã có học sinh/lịch sử/phân công thì dừng và trao đổi lại.
 - Trước thực thi: kiểm kê chỉ đọc kèm số lượng/phạm vi, backup DB + uploads có kiểm tra khôi phục, owner xác nhận danh sách xóa, tạm dừng ghi khi reset và kiểm tra tài khoản/Bài 3–4/các liên kết sau reset. Không reseed hoặc bootstrap đè lên DB.
 
 ## 3. Nhập câu hỏi Word + AI bổ sung thông tin

@@ -7,6 +7,20 @@ import (
 )
 
 func (s Server) lmsRoutes(route func(string, Handler)) {
+	route("POST /api/word-questions/enrich", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.WordQuestionsInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.EnrichWordQuestions(r.Context(), u, in)
+	})
+	route("POST /api/bank/import-word", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.WordBankInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.ImportWordBank(r.Context(), u, in)
+	})
 	route("PUT /api/admin/classes/{id}/subjects", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		var in struct {
 			Subjects []string `json:"subjects"`

@@ -119,15 +119,12 @@ func (a *App) reserve(ctx context.Context, u domain.User, task, provider, model 
 	if a.Config.Budget < ceiling {
 		ceiling = a.Config.Budget
 	}
-	var count, inflight int
-	if err = tx.QueryRow(ctx, "SELECT count(*),count(*) FILTER(WHERE state='RESERVED') FROM ai_calls WHERE user_id=$1 AND task=$2", u.ID, task).Scan(&count, &inflight); err != nil {
+	var inflight int
+	if err = tx.QueryRow(ctx, "SELECT count(*) FROM ai_calls WHERE user_id=$1 AND task=$2 AND state='RESERVED'", u.ID, task).Scan(&inflight); err != nil {
 		return "", err
 	}
 	if inflight > 0 {
 		return "", Fail(429, "AI_BUSY", "Một yêu cầu đang xử lý. Vui lòng đợi kết quả.")
-	}
-	if u.CanCourse("STUDENT", "") && task == "LEARNING_EXPLANATION" && count >= 10 {
-		return "", Fail(429, "AI_QUOTA", "Bạn đã dùng hết 10 lượt hỏi AI của đợt demo.")
 	}
 	if cost < 0 || cost > ceiling-spent-reserved {
 		return "", Fail(429, "AI_BUDGET_EXHAUSTED", "Đã đạt hạn mức AI của đợt demo. Các chức năng học tập khác vẫn hoạt động.")
@@ -316,13 +313,6 @@ func (a *App) AskAssistant(ctx context.Context, u domain.User, in AssistantInput
 	}
 	if testing {
 		return nil, Fail(403, "ACTIVE_ASSESSMENT", "Trợ lý tạm dừng trong thời gian làm bài kiểm tra.")
-	}
-	var calls int
-	if err := a.DB.QueryRow(ctx, "SELECT count(*) FROM ai_calls WHERE user_id=$1 AND task='LEARNING_EXPLANATION'", u.ID).Scan(&calls); err != nil {
-		return nil, err
-	}
-	if u.CanCourse("STUDENT", "") && calls >= 10 {
-		return nil, Fail(429, "AI_QUOTA", "Bạn đã dùng hết 10 lượt hỏi của đợt demo.")
 	}
 	requestID, err := a.beginAIRequest(ctx, u, "LEARNING_EXPLANATION")
 	if err != nil {

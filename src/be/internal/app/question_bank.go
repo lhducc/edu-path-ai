@@ -14,18 +14,25 @@ type BankInput struct {
 	Revision int             `json:"revision"`
 }
 
-func (a *App) SaveBank(ctx context.Context, u domain.User, id string, in BankInput) (string, error) {
-	if !u.CanCourse("TEACHER", in.ClassID) {
-		return "", Forbidden
+func validateBankDraft(u domain.User, in BankInput) error {
+	if in.ClassID == "" || !u.CanCourse("TEACHER", in.ClassID) {
+		return Forbidden
 	}
 	if in.Purpose != "PRACTICE" && in.Purpose != "TEST" {
-		return "", Fail(400, "VALIDATION", "Chọn phạm vi ôn luyện hoặc kiểm tra.")
+		return Fail(400, "VALIDATION", "Chọn phạm vi ôn luyện hoặc kiểm tra.")
 	}
 	if err := in.Question.Validate(); err != nil {
-		return "", Fail(400, "VALIDATION", err.Error())
+		return Fail(400, "VALIDATION", err.Error())
 	}
 	if len(in.Question.Explanation) > 4000 {
-		return "", Fail(400, "VALIDATION", "Giải thích tối đa 4000 ký tự.")
+		return Fail(400, "VALIDATION", "Giải thích tối đa 4000 ký tự.")
+	}
+	return nil
+}
+
+func (a *App) SaveBank(ctx context.Context, u domain.User, id string, in BankInput) (string, error) {
+	if err := validateBankDraft(u, in); err != nil {
+		return "", err
 	}
 	fresh := id == ""
 	if fresh {
