@@ -133,6 +133,7 @@ jobs:
           push: false
           load: true
           tags: edupath:security-pr
+          no-cache-filters: runtime
           cache-from: type=gha
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -174,6 +175,7 @@ jobs:
           push: false
           load: true
           tags: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
+          no-cache-filters: runtime
           build-args: |
             VCS_REF=${{ github.sha }}
             SOURCE_URL=https://github.com/${{ github.repository }}

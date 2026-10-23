@@ -15,6 +15,10 @@ class WorkflowPolicy(unittest.TestCase):
         self.assertIn('steps.publish.outputs.digest', release)
         scanner = (ROOT / 'deploy/security-image.sh').read_text()
         self.assertIn('--scanners secret --exit-code 1', scanner)
+        self.assertIn('no-cache-filters: runtime', release)
+        pr_build = workflow.split('\n  container-check:\n', 1)[1].split('\n  image:\n', 1)[0]
+        self.assertIn('no-cache-filters: runtime', pr_build)
+        self.assertIn('AS runtime', (ROOT / 'deploy/Dockerfile').read_text())
 
     def test_deployment_requires_explicit_dispatch_and_temporary_registry_credentials(self):
         workflow = (ROOT / '.github/workflows/pipeline.yml').read_text()
