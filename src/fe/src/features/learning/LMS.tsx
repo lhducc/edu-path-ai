@@ -1,4 +1,5 @@
 import { Pagination } from "../../shared/ui/Pagination";
+import { WordQuestionImport } from "../practice/WordQuestionImport";
 import {
   QuestionDetail,
   bankQuestionForBrowser,
@@ -572,6 +573,7 @@ export function Intake({
 }
 
 export function QuestionBank({ ctx }: { ctx: Context }) {
+  const [importingWord, setImportingWord] = useState(false);
   const [items, setItems] = useState<Row[]>([]),
     [editing, setEditing] = useState<Row | null>(null),
     [busy, setBusy] = useState(false),
@@ -633,9 +635,39 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
         title="Ngân hàng câu hỏi"
         description="Soạn → kiểm tra → duyệt sử dụng. Câu ôn luyện và câu kiểm tra có phạm vi riêng."
       />
-      <button className="button" onClick={() => setEditing(blank())}>
-        Thêm câu hỏi
-      </button>
+      <div className="toolbar">
+        <button className="button" onClick={() => setEditing(blank())}>
+          Thêm câu hỏi
+        </button>
+        <button
+          className="button secondary"
+          onClick={() => setImportingWord(true)}
+        >
+          Nhập câu hỏi từ Word
+        </button>
+      </div>
+      {importingWord && (
+        <WordQuestionImport
+          ctx={ctx}
+          bank
+          close={() => setImportingWord(false)}
+          add={async (questions, classId, purpose, importId) => {
+            if (ctx.preview)
+              throw Error("Đăng nhập tài khoản giáo viên để lưu ngân hàng.");
+            await api("/bank/import-word", "POST", {
+              questions,
+              classId,
+              purpose,
+              importId,
+            });
+            await load();
+            ctx.notify(
+              `Đã lưu ${questions.length} câu vào ngân hàng ở trạng thái bản nháp.`,
+              "success",
+            );
+          }}
+        />
+      )}
       {editing && (
         <Modal
           close={() => setEditing(null)}

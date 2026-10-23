@@ -1147,6 +1147,82 @@ export function createPrototype() {
           "Bạn thử chọn một ý trong bài mà bạn chưa hiểu và kể một ví dụ bạn gặp nhé. Mình sẽ cùng bạn làm rõ từng bước.",
         citations: [],
       };
+    if (path === "/word-questions/enrich") {
+      requireRole("TEACHER");
+      const units = data.units.filter(
+        (unit: Row) => (unit.lesson_id || unit.lessonId) === v.lessonId,
+      );
+      if (
+        !units.length ||
+        !actor.assignments.some(
+          (a) =>
+            a.role === "TEACHER" &&
+            a.classId === v.classId &&
+            a.subject === scope.subject &&
+            Number(a.grade) === scope.grade,
+        )
+      )
+        throw Error("Ngoài phạm vi giảng dạy.");
+      return copy(
+        v.questions.map((q: Row) => ({
+          ...q,
+          unitId: units.some((u: Row) => u.id === q.unitId)
+            ? q.unitId
+            : units[0].id,
+          difficulty: "EASY",
+          explanation:
+            "Minh họa cách AI bổ sung giải thích. Bản xem thiết kế không gọi model; giáo viên cần kiểm tra nội dung trước khi lưu.",
+        })),
+      );
+    }
+    if (path === "/bank/import-word") {
+      requireRole("TEACHER");
+      if (
+        !actor.assignments.some(
+          (a) =>
+            a.role === "TEACHER" &&
+            a.classId === v.classId &&
+            a.subject === scope.subject &&
+            Number(a.grade) === scope.grade,
+        ) ||
+        !["TEST", "PRACTICE"].includes(v.purpose) ||
+        !Array.isArray(v.questions) ||
+        !v.questions.length ||
+        v.questions.length > 20
+      )
+        throw Error("Kiểm tra lớp, phạm vi và câu hỏi.");
+      for (const q of v.questions)
+        if (
+          !data.units.some((u: Row) => u.id === q.unitId) ||
+          q.choices?.length !== 4 ||
+          q.correct < 0 ||
+          q.correct > 3 ||
+          !q.stem?.trim()
+        )
+          throw Error("Câu hỏi chưa hợp lệ.");
+      const entries = v.questions.map((q: Row, i: number) => ({
+        ...copy(q),
+        id: `word-${actor.id}-${v.importId}-${i}`,
+        class_id: v.classId,
+        purpose: v.purpose,
+        status: "DRAFT",
+        revision: 1,
+      }));
+      for (const entry of entries) {
+        const prior = data.bank.find((q: Row) => q.id === entry.id);
+        if (prior && JSON.stringify(prior) !== JSON.stringify(entry))
+          throw Error("Lần nhập đã có nội dung khác. Tải lại ngân hàng.");
+      }
+      data.bank.push(
+        ...entries.filter(
+          (entry: Row) => !data.bank.some((q: Row) => q.id === entry.id),
+        ),
+      );
+      return {
+        count: entries.length,
+        ids: entries.map((entry: Row) => entry.id),
+      };
+    }
     if (path === "/bank") {
       if (method === "GET")
         return copy(

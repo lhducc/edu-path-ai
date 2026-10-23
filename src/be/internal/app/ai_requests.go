@@ -23,15 +23,12 @@ func (a *App) beginAIRequest(ctx context.Context, u domain.User, task string) (s
 	if version != u.TokenVersion {
 		return "", Forbidden
 	}
-	var active, used int
-	if err = tx.QueryRow(ctx, `SELECT count(*) FILTER(WHERE state='STARTED'),count(*) FILTER(WHERE task=$2) FROM ai_requests WHERE user_id=$1`, u.ID, task).Scan(&active, &used); err != nil {
+	var active int
+	if err = tx.QueryRow(ctx, `SELECT count(*) FROM ai_requests WHERE user_id=$1 AND state='STARTED'`, u.ID).Scan(&active); err != nil {
 		return "", err
 	}
 	if active > 0 {
 		return "", Fail(429, "AI_BUSY", "Một yêu cầu đang xử lý. Vui lòng đợi kết quả.")
-	}
-	if (task == "LEARNING_EXPLANATION" || task == "LEARNING_FEEDBACK") && u.CanCourse("STUDENT", "") && used >= 10 {
-		return "", Fail(429, "AI_QUOTA", "Bạn đã dùng hết 10 lượt hỏi AI của đợt demo.")
 	}
 	id := ID()
 	if _, err = tx.Exec(ctx, "INSERT INTO ai_requests(id,user_id,task,state) VALUES($1,$2,$3,'STARTED')", id, u.ID, task); err != nil {

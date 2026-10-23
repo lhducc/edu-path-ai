@@ -14,7 +14,7 @@ import type { Context } from "../../../app/App";
 import { Badge, Empty, Modal } from "../../../shared/ui/components";
 import { Pagination } from "../../../shared/ui/Pagination";
 import { classEligibility, homeroomConflict } from "./setupAdmission";
-import { printSheet } from "./setupExport";
+import { printClassReport } from "./classReport";
 import { AccountHandover } from "./AccountHandover";
 
 function Photo({ person }: { person?: Row }) {
@@ -58,18 +58,35 @@ export function ClassSetup({
       .filter((a: Row) => a.role === "TEACHER" && a.class_id === cls.id)
       .map((a: Row) => [a.subject, a.user_id]),
   );
+  const initialSubjects = [
+    ...new Set<string>([
+      ...(original.classSubjects || [])
+        .filter((row: Row) => row.class_id === cls.id)
+        .map((row: Row) => row.subject),
+      ...Object.keys(actualStaff),
+    ]),
+  ].sort();
   const saved = {
+    subjects: initialSubjects,
     studentIds: actualIds,
     homeroom: original.homeroom[cls.id] || "",
     teachers: actualStaff,
   };
   const [draft, setDraft] = useState<Row>(
-    cls.status === "DRAFT" ? original.drafts[cls.id] || saved : saved,
+    cls.status === "DRAFT"
+      ? {
+          ...saved,
+          ...original.drafts[cls.id],
+          subjects: original.drafts[cls.id]?.subjects || initialSubjects,
+        }
+      : saved,
   );
   const [mode, setMode] = useState("overview");
   const sheetRef = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const selecting = ["students", "homeroom", "teachers"].includes(mode);
+  const selecting = ["students", "homeroom", "teachers", "subjects"].includes(
+    mode,
+  );
   useEffect(() => {
     if (!selecting) return;
     const sheet = sheetRef.current;
@@ -79,6 +96,8 @@ export function ClassSetup({
   const [subject, setSubject] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [cohortFilter, setCohortFilter] = useState("");
+  const [studentFilter, setStudentFilter] = useState("");
   const [sourceClassId, setSource] = useState(() => {
     if (original.drafts[cls.id] && "sourceClassId" in original.drafts[cls.id])
       return original.drafts[cls.id].sourceClassId || "";
@@ -106,20 +125,9 @@ export function ClassSetup({
   const year = data.years.find((y: Row) => y.id === cls.academic_year_id);
   const editable = !historical && !yearReadOnly(year);
   const preparing = cls.status === "DRAFT";
-  const subjects: string[] = [
-    ...new Set<string>(
-      data.assignments
-        .filter((a: Row) => a.class_id === cls.id && a.role === "TEACHER")
-        .map((a: Row) => a.subject)
-        .concat(
-          data.classSubjects
-            ?.filter((a: Row) => a.class_id === cls.id)
-            .map((a: Row) => a.subject) ||
-            data.curriculum[String(cls.grade)] ||
-            [],
-        ),
-    ),
-  ];
+  const subjects: string[] = draft.subjects;
+  const subjectsChanged =
+    JSON.stringify([...subjects].sort()) !== JSON.stringify(initialSubjects);
   const person = (id: string) => data.users.find((u: Row) => u.id === id);
   const selectedProfiles = data.profiles.filter((p: Row) =>
     draft.studentIds.includes(p.id),
@@ -147,9 +155,27 @@ export function ClassSetup({
     .filter(
       (p: Row) =>
         (!sourceClassId || previous(p.id)?.class_id === sourceClassId) &&
+        (!cohortFilter || p.cohortId === cohortFilter) &&
+        (!studentFilter ||
+          (studentFilter === "selected"
+            ? draft.studentIds.includes(p.id)
+            : studentFilter === "eligible"
+              ? classEligibility(data, cls, p).eligible &&
+                !data.enrollments.some(
+                  (e: Row) =>
+                    e.student_id === p.id &&
+                    e.year_id === year.id &&
+                    e.class_id !== cls.id &&
+                    !e.ended_at,
+                )
+              : !draft.studentIds.includes(p.id))) &&
         match(`${p.name} ${p.student_code}`),
     );
-  const pageRows = candidates.slice((page - 1) * 8, page * 8);
+  const currentPage = Math.min(
+    page,
+    Math.max(1, Math.ceil(candidates.length / 8)),
+  );
+  const pageRows = candidates.slice((currentPage - 1) * 8, currentPage * 8);
   const otherClass = (id: string) =>
     data.enrollments.find(
       (e: Row) =>
@@ -234,21 +260,6 @@ export function ClassSetup({
     setError("");
   }
   const unissued = selectedProfiles.filter((p: Row) => !p.credentialsIssued);
-  const rows = [
-    ...selectedProfiles.map((p: Row) => [
-      "Học sinh",
-      p.name,
-      p.student_code,
-      p.dob,
-    ]),
-    ["Chủ nhiệm", person(draft.homeroom)?.name || "Chưa phân công", "", ""],
-    ...subjects.map((s) => [
-      data.subjects.find((a: Row) => a.code === s)?.name,
-      person(draft.teachers[s])?.name || "Chưa phân công",
-      "",
-      "",
-    ]),
-  ];
   return (
     <>
       <Modal
@@ -260,7 +271,16 @@ export function ClassSetup({
           }
           if (
             JSON.stringify(draft) !==
-            JSON.stringify(preparing ? original.drafts[cls.id] || saved : saved)
+            JSON.stringify(
+              preparing
+                ? {
+                    ...saved,
+                    ...original.drafts[cls.id],
+                    subjects:
+                      original.drafts[cls.id]?.subjects || initialSubjects,
+                  }
+                : saved,
+            )
           )
             setDiscard(true);
           else close();
@@ -383,7 +403,17 @@ export function ClassSetup({
                 </section>
               </div>
               <section className="setup-subject-staff">
-                <h3>Giáo viên bộ môn</h3>
+                <div className="card-heading">
+                  <h3>Giáo viên bộ môn</h3>
+                  {editable && (
+                    <button
+                      className="text-button"
+                      onClick={() => open("subjects")}
+                    >
+                      Sửa môn học
+                    </button>
+                  )}
+                </div>
                 {subjects.map((s) => (
                   <article className="panel setup-person-card" key={s}>
                     {!draft.teachers[s] && editable ? (
@@ -438,13 +468,15 @@ export function ClassSetup({
               />
               <aside
                 ref={sheetRef}
-                className={`class-side-sheet ${mode === "students" ? "from-left" : "from-right"}`}
+                className={`class-side-sheet from-left ${mode === "students" ? "student-picker-sheet" : ""}`}
                 aria-label={
-                  mode === "students"
-                    ? "Chọn học sinh"
-                    : mode === "homeroom"
-                      ? "Chọn giáo viên chủ nhiệm"
-                      : `Chọn giáo viên ${data.subjects.find((a: Row) => a.code === subject)?.name}`
+                  mode === "subjects"
+                    ? "Môn học của lớp"
+                    : mode === "students"
+                      ? "Chọn học sinh"
+                      : mode === "homeroom"
+                        ? "Chọn giáo viên chủ nhiệm"
+                        : `Chọn giáo viên ${data.subjects.find((a: Row) => a.code === subject)?.name}`
                 }
                 onKeyDown={(e) => {
                   if (e.key === "Escape") {
@@ -472,12 +504,14 @@ export function ClassSetup({
               >
                 <div className="class-sheet-heading">
                   <h3>
-                    {mode === "students"
-                      ? "Chọn học sinh"
-                      : mode === "homeroom"
-                        ? "Giáo viên chủ nhiệm"
-                        : data.subjects.find((a: Row) => a.code === subject)
-                            ?.name}
+                    {mode === "subjects"
+                      ? "Môn học của lớp"
+                      : mode === "students"
+                        ? "Chọn học sinh"
+                        : mode === "homeroom"
+                          ? "Giáo viên chủ nhiệm"
+                          : data.subjects.find((a: Row) => a.code === subject)
+                              ?.name}
                   </h3>
                   <button
                     className="icon-button"
@@ -532,6 +566,48 @@ export function ClassSetup({
                       {error}
                     </p>
                   )}
+                  {mode === "subjects" && (
+                    <>
+                      <p>
+                        Chọn các môn của lớp. Bỏ môn sẽ gỡ phân công giáo viên
+                        môn đó khi lưu xác nhận.
+                      </p>
+                      <div className="setup-course-picker">
+                        {data.subjects.map((course: Row) => (
+                          <label
+                            className="setup-course-choice"
+                            key={course.code}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={subjects.includes(course.code)}
+                              onChange={(e) => {
+                                const teachers = { ...draft.teachers };
+                                if (!e.target.checked)
+                                  delete teachers[course.code];
+                                setDraft({
+                                  ...draft,
+                                  teachers,
+                                  subjects: e.target.checked
+                                    ? [...subjects, course.code]
+                                    : subjects.filter(
+                                        (code) => code !== course.code,
+                                      ),
+                                });
+                              }}
+                            />
+                            <span>
+                              <strong>{course.name}</strong>
+                              <small>{course.code}</small>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                      {!data.subjects.length && (
+                        <Empty title="Chưa có môn học trong danh mục trường" />
+                      )}
+                    </>
+                  )}
                   {mode === "students" && (
                     <>
                       <div className="filter-grid">
@@ -546,6 +622,38 @@ export function ClassSetup({
                             }}
                             placeholder="Tên hoặc mã học sinh"
                           />
+                        </label>
+                        <label>
+                          Khóa học sinh
+                          <select
+                            value={cohortFilter}
+                            onChange={(e) => {
+                              setCohortFilter(e.target.value);
+                              setPage(1);
+                            }}
+                          >
+                            <option value="">Tất cả khóa</option>
+                            {data.cohorts.map((cohort: Row) => (
+                              <option key={cohort.id} value={cohort.id}>
+                                {cohort.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          Lựa chọn
+                          <select
+                            value={studentFilter}
+                            onChange={(e) => {
+                              setStudentFilter(e.target.value);
+                              setPage(1);
+                            }}
+                          >
+                            <option value="">Tất cả hồ sơ phù hợp</option>
+                            <option value="selected">Đã chọn</option>
+                            <option value="unselected">Chưa chọn</option>
+                            <option value="eligible">Có thể xếp lớp</option>
+                          </select>
                         </label>
                         {year.previousYearId && (
                           <label>
@@ -734,7 +842,7 @@ export function ClassSetup({
                         <Empty title="Không có hồ sơ phù hợp" />
                       )}
                       <Pagination
-                        page={page}
+                        page={currentPage}
                         total={candidates.length}
                         size={8}
                         change={setPage}
@@ -889,6 +997,20 @@ export function ClassSetup({
                 {Object.values(draft.teachers).filter(Boolean).length}/
                 {subjects.length} môn có giáo viên.
               </p>
+              {subjectsChanged && (
+                <p className="scope-note">
+                  Môn học sau khi lưu:{" "}
+                  {subjects
+                    .map(
+                      (code) =>
+                        data.subjects.find(
+                          (course: Row) => course.code === code,
+                        )?.name || code,
+                    )
+                    .join(", ") || "Chưa chọn môn"}
+                  . Học sinh cần đăng nhập lại để nhận phạm vi môn mới.
+                </p>
+              )}
               <p>
                 Thêm{" "}
                 {
@@ -927,11 +1049,29 @@ export function ClassSetup({
                 className="button secondary"
                 onClick={() => {
                   try {
-                    printSheet(
-                      `${preparing ? "Bản nháp · " : ""}${cls.name} · ${year.name}`,
-                      ["Vai trò / Môn", "Họ tên", "Mã", "Ngày sinh"],
-                      rows,
-                    );
+                    printClassReport({
+                      title: `${preparing ? "Bản nháp · " : ""}${cls.name} · ${year.name}`,
+                      school: ctx.data.school?.name || "",
+                      students: selectedProfiles,
+                      teachers: [
+                        {
+                          role: "Giáo viên chủ nhiệm",
+                          ...person(draft.homeroom),
+                          name:
+                            person(draft.homeroom)?.name || "Chưa phân công",
+                        },
+                        ...subjects.map((code) => ({
+                          role:
+                            data.subjects.find(
+                              (course: Row) => course.code === code,
+                            )?.name || code,
+                          ...person(draft.teachers[code]),
+                          name:
+                            person(draft.teachers[code])?.name ||
+                            "Chưa phân công",
+                        })),
+                      ],
+                    });
                   } catch (e) {
                     setError((e as Error).message);
                   }
@@ -939,6 +1079,30 @@ export function ClassSetup({
               >
                 In / Lưu PDF lớp
               </button>
+              {!preparing &&
+                selectedProfiles.some(
+                  (profile: Row) => profile.credentialsIssued,
+                ) && (
+                  <button
+                    className="button secondary"
+                    onClick={() =>
+                      setCredentials(
+                        selectedProfiles
+                          .filter((profile: Row) => profile.credentialsIssued)
+                          .map((profile: Row) => ({
+                            name: profile.name,
+                            code: profile.student_code,
+                            username: profile.username,
+                            className: cls.name,
+                            yearName: year.name,
+                            issuedAccount: true,
+                          })),
+                      )
+                    }
+                  >
+                    Xem / Xuất tài khoản
+                  </button>
+                )}
               {!preparing && unissued.length > 0 && editable && (
                 <button
                   className="button secondary"

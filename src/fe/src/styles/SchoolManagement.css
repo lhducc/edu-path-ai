@@ -894,3 +894,17 @@ th[aria-sort="descending"] .table-sort-button {
   min-height: 110px;
   padding: 16px;
 }
+.setup-course-picker {display:grid;gap:12px}
+.class-sheet-content .setup-course-choice {display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:12px;border:1px solid var(--line);padding:14px;border-radius:12px;cursor:pointer;margin:0}
+.setup-course-choice:has(input:checked){background:#eaf8ff;border-color:#60bfdf}
+.setup-course-choice small {display:block;color:#668394;margin-top:4px}
+.class-side-sheet.student-picker-sheet {left:0;right:0;width:100%;animation-name:sheet-left}
+.class-side-sheet.student-picker-sheet .filter-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.class-side-sheet.student-picker-sheet .student-picker {grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.student-picker-sheet .student-picker > div {min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px}
+.student-picker-sheet .student-picker > div:has(input:checked) {background:#eaf8ff;border-color:#58bbde}
+.student-picker-sheet .student-picker label {align-items:center}
+.setup-subject-staff .card-heading {margin-bottom:0;gap:12px;flex-wrap:wrap}
+.account-demo-option {margin:16px 0}
+@media(max-width:1000px){.class-side-sheet.student-picker-sheet .student-picker{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.class-side-sheet.student-picker-sheet .filter-grid,.class-side-sheet.student-picker-sheet .student-picker{grid-template-columns:minmax(0,1fr)}}

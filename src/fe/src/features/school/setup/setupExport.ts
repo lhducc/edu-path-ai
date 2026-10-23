@@ -1,5 +1,5 @@
 import type { Row } from "../../../shared/api/api";
-const escape = (v: unknown) =>
+export const escape = (v: unknown) =>
   String(v ?? "").replace(
     /[&<>"']/g,
     (c) =>
@@ -32,13 +32,14 @@ export function printSheet(
   win.opener = null;
   win.document.write(printSheetHtml(title, headings, rows));
   win.document.close();
+  win.print();
 }
 export function printSheetHtml(
   title: string,
   headings: string[],
   rows: unknown[][],
 ) {
-  return `<!doctype html><html lang="vi"><meta charset="utf-8"><title>${escape(title)}</title><style>body{font:14px Arial;margin:28px;color:#17334b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bfcbd4;padding:8px;text-align:left;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}h1{font-size:21px}@page{margin:15mm}</style><h1>${escape(title)}</h1><table><thead><tr>${headings.map((h) => `<th>${escape(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${escape(c)}</td>`).join("")}</tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()</script></html>`;
+  return `<!doctype html><html lang="vi"><meta charset="utf-8"><title>${escape(title)}</title><style>body{font:14px Arial;margin:28px;color:#17334b}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bfcbd4;padding:8px;text-align:left;overflow-wrap:anywhere}thead{display:table-header-group}tr{break-inside:avoid}h1{font-size:21px}@page{margin:15mm}</style><h1>${escape(title)}</h1><table><thead><tr>${headings.map((h) => `<th>${escape(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${escape(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></html>`;
 }
 export function credentialsRows(rows: Row[]) {
   return rows.map((r) => [
@@ -46,6 +47,9 @@ export function credentialsRows(rows: Row[]) {
     r.code || "",
     r.username,
     r.password,
-    "Đổi mật khẩu lần đầu",
+    r.passwordNote ||
+      (r.mustChangePassword === false
+        ? "Dùng mật khẩu cá nhân nếu đã đổi"
+        : "Đổi mật khẩu lần đầu"),
   ]);
 }

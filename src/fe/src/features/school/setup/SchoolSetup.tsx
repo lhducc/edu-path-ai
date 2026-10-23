@@ -11,7 +11,12 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Plus, Users, UserRound, GraduationCap } from "lucide-react";
 import { api, type Row } from "../../../shared/api/api";
 import type { Context } from "../../../app/App";
-import { Badge, Empty, Modal, SearchSelect } from "../../../shared/ui/components";
+import {
+  Badge,
+  Empty,
+  Modal,
+  SearchSelect,
+} from "../../../shared/ui/components";
 import { YearPreparation } from "./YearPreparation";
 import { ProfileIntake } from "./ProfileIntake";
 import { AccountHandover } from "./AccountHandover";
@@ -172,6 +177,23 @@ export function SchoolSetup({
           issue={(ids) =>
             mutate("/setup/credentials", { studentIds: ids }, (r) =>
               setCredentials(r),
+            )
+          }
+          handover={(profiles) =>
+            setCredentials(
+              profiles.map((profile) => {
+                const enrollment = d.enrollments.find(
+                  (row: Row) => row.student_id === profile.id && !row.ended_at,
+                );
+                return {
+                  name: profile.name,
+                  code: profile.student_code,
+                  username: profile.username,
+                  className: enrollment?.class_name || "",
+                  yearName: enrollment?.year_name || "",
+                  issuedAccount: true,
+                };
+              }),
             )
           }
           openCohorts={() => ctx.navigate("cohorts")}
@@ -388,7 +410,20 @@ export function SchoolSetup({
           assign={() => ctx.navigate("classes")}
         />
       )}
-      {view === "subjects" && <><div className="management-heading school-feature-actions"><button className="button primary" onClick={() => setModal("subject")}><Plus size={17} />Thêm môn học</button></div><CurriculumOverview data={d} /></>}
+      {view === "subjects" && (
+        <>
+          <div className="management-heading school-feature-actions">
+            <button
+              className="button primary"
+              onClick={() => setModal("subject")}
+            >
+              <Plus size={17} />
+              Thêm môn học
+            </button>
+          </div>
+          <CurriculumOverview data={d} />
+        </>
+      )}
       {activeClass && (
         <ClassSetup
           ctx={ctx}
@@ -824,7 +859,35 @@ export function SchoolSetup({
               </button>
             </form>
           )}
-          {modal === "subject" && <form onSubmit={e => submit(e,"/setup/subjects")}><label>Mã môn<input name="code" required maxLength={20} pattern="[A-Za-z][A-Za-z0-9_]{1,19}" /></label><label>Tên môn<input name="name" required maxLength={100}/></label><fieldset><legend>Khối áp dụng</legend>{d.grades.map((g:Row)=><label className="confirmation-label" key={g.id}><input name="grades" type="checkbox" value={g.id}/>{g.name}</label>)}</fieldset><button className="button primary" disabled={busy}>Lưu môn học</button></form>}
+          {modal === "subject" && (
+            <form onSubmit={(e) => submit(e, "/setup/subjects")}>
+              <label>
+                Mã môn
+                <input
+                  name="code"
+                  required
+                  maxLength={20}
+                  pattern="[A-Za-z][A-Za-z0-9_]{1,19}"
+                />
+              </label>
+              <label>
+                Tên môn
+                <input name="name" required maxLength={100} />
+              </label>
+              <fieldset>
+                <legend>Khối áp dụng</legend>
+                {d.grades.map((g: Row) => (
+                  <label className="confirmation-label" key={g.id}>
+                    <input name="grades" type="checkbox" value={g.id} />
+                    {g.name}
+                  </label>
+                ))}
+              </fieldset>
+              <button className="button primary" disabled={busy}>
+                Lưu môn học
+              </button>
+            </form>
+          )}
           {modal === "year" && (
             <YearPreparation
               data={d}
