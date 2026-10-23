@@ -23,3 +23,5 @@ Deploy uses the job-scoped read:packages GITHUB_TOKEN for the private pull, not 
 Cloudflare nameservers are configured per owner; root A record is being entered manually by the owner. Caddy requires domain routing and reachable80/443 before HTTPS acceptance. Do not enable paid AI quality probes without separate authorization; normal owner usage retains the existing key and $0.05 application ceiling/ledger.
 
 Automatic approval review rejected removing the CI key passphrase as persistent security weakening. Safer implementation retains encryption and strengthens the passphrase; no security-policy bypass was used.
+
+Owner subsequently replaced the GitHub SSH configuration and explicitly confirmed that VPS_SSH_PASSPHRASE is no longer used. The workflow now uses the owner's configured key directly in BatchMode with strict host-key checking and five SSH environment secrets. The locally generated encrypted key was not decrypted or weakened; the earlier six-secret/agent description above records the superseded preparation step. Verify the current owner-supplied key in the actual deployment job; do not overwrite its secret value.

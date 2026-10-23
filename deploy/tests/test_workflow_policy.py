@@ -25,3 +25,4 @@ class WorkflowPolicy(unittest.TestCase):
         self.assertIn('DOCKER_CONFIG=', deploy)
         self.assertIn('--password-stdin', deploy)
         self.assertIn('environment: production', deploy)
+        self.assertNotIn('VPS_SSH_PASSPHRASE', deploy)

@@ -245,7 +245,6 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_PORT }}
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          VPS_SSH_PASSPHRASE: ${{ secrets.VPS_SSH_PASSPHRASE }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
           IMAGE: ${{ needs.image.outputs.name }}@${{ needs.image.outputs.digest }}
           DEPLOY_ROOT: /home/deploy/edupath
@@ -265,11 +264,6 @@ jobs:
           printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
           test -s "$RUNNER_TEMP/deploy_key" && test -s "$RUNNER_TEMP/known_hosts"
-          eval "$(ssh-agent -s)" >/dev/null
-          trap 'ssh-agent -k >/dev/null' EXIT
-          printf '#!/usr/bin/env bash\nprintf %%s "$VPS_SSH_PASSPHRASE"\n' > "$RUNNER_TEMP/ssh-askpass"
-          chmod 700 "$RUNNER_TEMP/ssh-askpass"
-          SSH_ASKPASS="$RUNNER_TEMP/ssh-askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0 ssh-add "$RUNNER_TEMP/deploy_key" </dev/null
           ssh_opts=(-i "$RUNNER_TEMP/deploy_key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts")
           destination="$VPS_USER@$VPS_HOST"
           release="$DEPLOY_ROOT/releases/$GITHUB_SHA"
