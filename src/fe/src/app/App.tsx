@@ -1,8 +1,16 @@
+import { useFocusMode } from "./useFocusMode";
+import { PublishedLesson } from "../features/knowledge/PublishedLesson";
+import { StudyBook } from "../features/knowledge/StudyBook";
+import { KnowledgeWorkspace } from "../features/knowledge/KnowledgeWorkspace";
 import { Login } from "../features/auth/Login";
 import { PasswordForm } from "../features/auth/PasswordForm";
 import { useAuthSession } from "../features/auth/useAuthSession";
 import { LessonAssistant } from "../features/assistant/LessonAssistant";
-import { Toast, type ToastMessage, type FeedbackKind } from "../shared/ui/Feedback";
+import {
+  Toast,
+  type ToastMessage,
+  type FeedbackKind,
+} from "../shared/ui/Feedback";
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowRight,
@@ -23,14 +31,18 @@ import {
   Users,
   Library,
   Settings,
-  GraduationCap,
-  Clock3,
   Monitor,
   PanelLeftClose,
   PanelLeftOpen,
   X,
 } from "lucide-react";
-import { api, setApiSubject, isPrototype, type User, type Row } from "../shared/api/api";
+import {
+  api,
+  setApiSubject,
+  isPrototype,
+  type User,
+  type Row,
+} from "../shared/api/api";
 import { prototype } from "../preview/prototype";
 import {
   QuizWorkspace,
@@ -45,7 +57,6 @@ import {
   Logo,
   Section,
   Empty,
-  Badge,
   LessonCard,
   FeedbackContext,
   ClearFeedbackContext,
@@ -53,11 +64,22 @@ import {
 import { Exam } from "../features/assessments/Exam";
 import { TestWorkspace } from "../features/assessments/TestWorkspace";
 import { FamilyContext } from "../features/family/FamilyContext";
-import { StudentRegistry } from "../features/school/StudentRegistry";
-import { navigationGroups } from "./navigation";
+import {
+  adminNavigation,
+  navigationGroups,
+  navigationParent,
+} from "./navigation";
 import { SchoolSetup } from "../features/school/setup/SchoolSetup";
-import { Teacher, Knowledge, Profile, Paths } from "../features/learning/Workspace";
-import { SchoolAdmin, SubjectDirectory, StaffOverview } from "../features/school/School";
+import {
+  Teacher,
+  Profile,
+  Paths,
+} from "../features/learning/Workspace";
+import {
+  SchoolAdmin,
+  SubjectDirectory,
+  StaffOverview,
+} from "../features/school/School";
 import { QuestionBank, Gradebook } from "../features/learning/LMS";
 
 export type Context = {
@@ -71,7 +93,11 @@ export type Context = {
   role?: string;
   parentStudentId?: string;
   selectChild?: (id: string) => void;
-  selectSubject?: (code: string, grade?: number) => Promise<void>;
+  selectSubject?: (
+    code: string,
+    grade?: number,
+    destination?: string,
+  ) => Promise<void>;
 };
 const roleNames: Record<string, string> = {
   STUDENT: "Học sinh",
@@ -85,7 +111,10 @@ export default function App() {
   const session = useAuthSession(
     preview,
     preview && new URLSearchParams(location.search).get("screen") !== "login"
-      ? isPrototype() ? prototype.overview().user : previewUser : null,
+      ? isPrototype()
+        ? prototype.overview().user
+        : previewUser
+      : null,
     preview ? (isPrototype() ? prototype.overview() : previewOverview) : {},
   );
   const { user, setUser, data, setData, loading, setLoading } = session;
@@ -127,6 +156,7 @@ export default function App() {
     setNotice(message);
   };
   const navigate = (next: string, id = "") => {
+    if (next === "sources" || next === "curriculum") next = "knowledge";
     if (isPrototype() && next === "accounts") {
       next = "intake";
       id = id === "parents" ? "parents" : "issue";
@@ -238,10 +268,18 @@ export default function App() {
       setNotice("");
     },
   };
-  const role =
+  const chosenRole =
     selectedRole && user?.assignments.some((a) => a.role === selectedRole)
       ? selectedRole
       : user?.assignments[0]?.role || "STUDENT";
+  const combinedTeacher =
+    user?.assignments.some((a) => a.role === "TEACHER") &&
+    user?.assignments.some((a) => a.role === "SUBJECT_HEAD");
+  const role =
+    combinedTeacher && chosenRole === "SUBJECT_HEAD" ? "TEACHER" : chosenRole;
+  const availableRoles = [
+    ...new Set(user?.assignments.map((a) => a.role) || []),
+  ].filter((r) => !(combinedTeacher && r === "SUBJECT_HEAD"));
   ctx.role = role;
   const nav =
     role === "STUDENT"
@@ -267,7 +305,7 @@ export default function App() {
             { id: "gradebook", label: "Sổ điểm", icon: ClipboardCheck },
             {
               id: "students",
-              label: isPrototype() ? "Lớp học" : "Học sinh",
+              label: "Lớp học",
               icon: Users,
             },
             { id: "map", label: "Học liệu & chương trình", icon: Library },
@@ -275,50 +313,14 @@ export default function App() {
         : role === "SUBJECT_HEAD"
           ? [
               { id: "home", label: "Tổng quan", icon: Home },
-              { id: "knowledge", label: "Quản lý tri thức", icon: Library },
-              { id: "curriculum", label: "Chương trình học", icon: Compass },
+              {
+                id: "knowledge",
+                label: "Học liệu & chương trình",
+                icon: Library,
+              },
             ]
           : role === "ADMIN"
-            ? [
-                { id: "home", label: "Tổng quan", icon: Home },
-                { id: "years", label: "Năm học", icon: Clock3 },
-                { id: "classes", label: "Lớp học", icon: GraduationCap },
-                { id: "subjects", label: "Môn học", icon: BookOpen },
-                {
-                  id: "users",
-                  label: isPrototype()
-                    ? "Cán bộ nhà trường"
-                    : "Tài khoản & quyền",
-                  icon: Users,
-                },
-                {
-                  id: "intake",
-                  label: isPrototype() ? "Quản lý học sinh" : "Học sinh",
-                  icon: GraduationCap,
-                },
-                ...(isPrototype()
-                  ? [
-                      {
-                        id: "cohorts",
-                        label: "Khóa học sinh",
-                        icon: GraduationCap,
-                      },
-                    ]
-                  : []),
-                ...(!isPrototype()
-                  ? [
-                      {
-                        id: "assignments",
-                        label: "Phân công",
-                        icon: ShieldCheck,
-                      },
-                    ]
-                  : []),
-                { id: "sources", label: "Trạng thái học liệu", icon: Library },
-                { id: "budget", label: "Ngân sách AI", icon: Sparkles },
-                { id: "audit", label: "Nhật ký", icon: ClipboardCheck },
-                { id: "settings", label: "Cài đặt trường", icon: Settings },
-              ]
+            ? adminNavigation
             : [
                 { id: "home", label: "Tổng quan", icon: Home },
                 { id: "gradebook", label: "Sổ liên lạc", icon: Library },
@@ -328,6 +330,7 @@ export default function App() {
                   icon: ChartNoAxesCombined,
                 },
               ];
+  const navigationPage = navigationParent(page);
   useEffect(() => {
     navigationRef.current?.scrollTo({ top: 0 });
   }, [role]);
@@ -339,27 +342,30 @@ export default function App() {
         <p>Đang mở hành trình của em…</p>
       </div>
     );
-  if (session.startupError) return (
-    <div className="loading-screen">
-      <Logo />
-      <p role="alert">{session.startupError}</p>
-      <button className="button primary" onClick={() => void session.restore()}>Thử lại</button>
-    </div>
-  );
-  if (!user) return <Login onLogin={session.acceptLogin} notice={session.authNotice} />;
-  if (user.mustChangePassword && !preview)
+  if (session.startupError)
     return (
-      <PasswordForm
-        forced
-        onDone={session.acceptLogin}
-      />
+      <div className="loading-screen">
+        <Logo />
+        <p role="alert">{session.startupError}</p>
+        <button
+          className="button primary"
+          onClick={() => void session.restore()}
+        >
+          Thử lại
+        </button>
+      </div>
     );
+  if (!user)
+    return <Login onLogin={session.acceptLogin} notice={session.authNotice} />;
+  if (user.mustChangePassword && !preview)
+    return <PasswordForm forced onDone={session.acceptLogin} />;
   const activeTest = page === "exam";
+  const studying = page === "lesson";
   return (
     <ClearFeedbackContext.Provider value={() => setNotice("")}>
       <FeedbackContext.Provider value={notice}>
         <div
-          className={`app-shell role-${role.toLowerCase()} ${compactNav ? "compact-nav" : ""} ${activeTest ? "exam-shell" : ""} ${activeTest || (page === "practice" && practiceFocused) || (page === "test-plans" && testFocused) ? "focus-shell" : ""}`}
+          className={`app-shell role-${role.toLowerCase()} ${compactNav ? "compact-nav" : ""} ${activeTest ? "exam-shell" : ""} ${activeTest || studying || (page === "practice" && practiceFocused) || (["test-plans", "test-room"].includes(page) && testFocused) ? "focus-shell" : ""}`}
         >
           <aside className={`sidebar ${menu ? "open" : ""}`}>
             <button
@@ -428,7 +434,7 @@ export default function App() {
                           title={n.label}
                           aria-label={n.label}
                           className={
-                            page === n.id ||
+                            navigationPage === n.id ||
                             (["lesson", "map"].includes(page) &&
                               n.id === "subjects" &&
                               role === "STUDENT")
@@ -436,11 +442,15 @@ export default function App() {
                               : ""
                           }
                           onClick={() => navigate(n.id)}
-                          aria-current={page === n.id ? "page" : undefined}
+                          aria-current={
+                            navigationPage === n.id ? "page" : undefined
+                          }
                         >
                           <n.icon size={20} />
                           <span>{n.label}</span>
-                          {page === n.id && <span className="nav-dot" />}
+                          {navigationPage === n.id && (
+                            <span className="nav-dot" />
+                          )}
                         </button>
                       ))}
                   </Container>
@@ -477,14 +487,16 @@ export default function App() {
                       : "Không gian học tập"}{" "}
                 <ChevronRight size={14} />
                 <strong>
-                  {nav.find((n) => n.id === page)?.label ||
+                  {nav.find((n) => n.id === navigationPage)?.label ||
                     (["map", "lesson"].includes(page)
                       ? "Chương trình học"
                       : page === "sessions"
                         ? "Phòng kiểm tra"
-                        : page === "exam"
-                          ? "Đang kiểm tra"
-                          : "Tài khoản")}
+                        : page === "test-room"
+                          ? "Phòng kiểm tra"
+                          : page === "exam"
+                            ? "Đang kiểm tra"
+                            : "Tài khoản")}
                 </strong>
               </span>
               <div className="topbar-right">
@@ -674,31 +686,27 @@ export default function App() {
                     data.school?.name ||
                     "EduPath AI"}
                 </span>
-                {!activeTest &&
-                  !preview &&
-                  new Set(user.assignments.map((a) => a.role)).size > 1 && (
-                    <select
-                      aria-label="Chuyển không gian vai trò"
-                      value={role}
-                      onChange={(e) => {
-                        setSelectedRole(e.target.value);
-                        const next = user.assignments.find(
-                          (a) => a.role === e.target.value,
-                        );
-                        if (next)
-                          selectSubject(next.subject, next.grade || 6, "home");
-                        else navigate("home");
-                      }}
-                    >
-                      {[...new Set(user.assignments.map((a) => a.role))].map(
-                        (r) => (
-                          <option key={r} value={r}>
-                            {roleNames[r]}
-                          </option>
-                        ),
-                      )}
-                    </select>
-                  )}
+                {!activeTest && !preview && availableRoles.length > 1 && (
+                  <select
+                    aria-label="Chuyển không gian vai trò"
+                    value={role}
+                    onChange={(e) => {
+                      setSelectedRole(e.target.value);
+                      const next = user.assignments.find(
+                        (a) => a.role === e.target.value,
+                      );
+                      if (next)
+                        selectSubject(next.subject, next.grade || 6, "home");
+                      else navigate("home");
+                    }}
+                  >
+                    {availableRoles.map((r) => (
+                      <option key={r} value={r}>
+                        {roleNames[r]}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <button
                   className="mini-avatar"
                   onClick={() => navigate("account")}
@@ -853,10 +861,23 @@ export default function App() {
                 ) : (
                   <SchoolAdmin ctx={ctx} />
                 ))}
-              {page === "map" && <LearningMap ctx={ctx} />}
-              {page === "curriculum" && role === "SUBJECT_HEAD" && (
-                <Knowledge ctx={ctx} view="curriculum" />
-              )}
+              {page === "map" &&
+                (role !== "STUDENT" && !ctx.preview ? (
+                  <KnowledgeWorkspace
+                    key={`${data.subject?.code}:${data.subject?.grade}`}
+                    ctx={ctx}
+                  />
+                ) : (
+                  <LearningMap ctx={ctx} />
+                ))}
+              {page === "curriculum" &&
+                role === "SUBJECT_HEAD" &&
+                (
+                  <KnowledgeWorkspace
+                    key={`${data.subject?.code}:${data.subject?.grade}`}
+                    ctx={ctx}
+                  />
+                )}
               {page === "subjects" &&
                 role !== "ADMIN" &&
                 role !== "SUBJECT_HEAD" && (
@@ -874,10 +895,10 @@ export default function App() {
                   "parents",
                   "sources",
                   "settings",
-                  ...(isPrototype() ? ["cohorts", "accounts"] : []),
+                  "cohorts",
+                  ...(isPrototype() ? ["accounts"] : []),
                 ].includes(page) &&
-                (isPrototype() &&
-                [
+                ([
                   "years",
                   "classes",
                   "subjects",
@@ -916,25 +937,19 @@ export default function App() {
               {page === "sessions" && (
                 <Teacher ctx={ctx} sessionsOnly initialSessionId={entity} />
               )}
-              {page === "test-plans" && role === "TEACHER" && (
-                <TestWorkspace
-                  key={entity}
-                  ctx={ctx}
-                  sourceId={entity}
-                  onFocusChange={setTestFocused}
-                />
-              )}
-              {page === "intake" &&
-                role === "ADMIN" &&
-                (isPrototype() ? (
-                  <SchoolSetup ctx={ctx} view="intake" />
-                ) : (
-                  <StudentRegistry
+              {["test-plans", "test-room"].includes(page) &&
+                role === "TEACHER" && (
+                  <TestWorkspace
                     key={entity}
                     ctx={ctx}
-                    initialTab={entity || "profiles"}
+                    sourceId={page === "test-plans" ? entity : ""}
+                    initialSessionId={page === "test-room" ? entity : ""}
+                    onFocusChange={setTestFocused}
                   />
-                ))}
+                )}
+              {page === "intake" &&
+                role === "ADMIN" &&
+                (<SchoolSetup key={entity} ctx={ctx} view="intake" initialSection={entity} />)}
               {page === "bank" &&
                 role === "TEACHER" &&
                 (isPrototype() ? (
@@ -942,9 +957,9 @@ export default function App() {
                 ) : (
                   <QuestionBank ctx={ctx} />
                 ))}
-              {page === "practice" &&
-                role === "STUDENT" &&
-                <QuizWorkspace ctx={ctx} onFocusChange={setPracticeFocused} />}
+              {page === "practice" && role === "STUDENT" && (
+                <QuizWorkspace ctx={ctx} onFocusChange={setPracticeFocused} />
+              )}
               {page === "gradebook" &&
                 (isPrototype() && role !== "TEACHER" ? (
                   <SchoolReport ctx={ctx} />
@@ -962,7 +977,13 @@ export default function App() {
                 ) : (
                   <Teacher ctx={ctx} studentsOnly />
                 ))}
-              {page === "knowledge" && <Knowledge ctx={ctx} />}
+              {page === "knowledge" &&
+                (
+                  <KnowledgeWorkspace
+                    key={`${data.subject?.code}:${data.subject?.grade}`}
+                    ctx={ctx}
+                  />
+                )}
               {page === "account" && (
                 <>
                   <div className="page-heading">
@@ -1125,7 +1146,7 @@ export function StudentHome({ ctx }: { ctx: Context }) {
                   <LessonCard
                     key={l.id}
                     lesson={l}
-                    index={lessons.indexOf(l)}
+                    index={Number(l.position) > 0 ? Number(l.position) - 1 : lessons.indexOf(l)}
                     onClick={() => navigate("lesson", l.id)}
                   />
                 ))
@@ -1203,7 +1224,7 @@ function LearningMap({ ctx }: { ctx: Context }) {
                   <LessonCard
                     key={l.id}
                     lesson={l}
-                    index={lessons.indexOf(l)}
+                    index={Number(l.position) > 0 ? Number(l.position) - 1 : lessons.indexOf(l)}
                     onClick={() => ctx.navigate("lesson", l.id)}
                   />
                 ))}
@@ -1217,16 +1238,12 @@ function LearningMap({ ctx }: { ctx: Context }) {
   );
 }
 function Lesson({ ctx, id }: { ctx: Context; id: string }) {
+  useFocusMode(true);
+  const [sectionTitle, setSectionTitle] = useState("");
+  const [sectionId, setSectionId] = useState("");
   const [lesson, setLesson] = useState<Row | null>(null);
   useEffect(() => {
     setLesson(null);
-    if (ctx.preview) {
-      setLesson({
-        ...ctx.data.lessons.find((l: Row) => l.id === id),
-        chunks: [],
-      });
-      return;
-    }
     api(`/lessons/${id}`)
       .then(setLesson)
       .catch((e) => ctx.notify(e.message));
@@ -1237,21 +1254,26 @@ function Lesson({ ctx, id }: { ctx: Context; id: string }) {
         <ArrowLeft size={17} />
         Bản đồ học tập
       </button>
-      <div className="page-heading">
+      <div className="page-heading study-heading">
         <p className="eyebrow">{lesson?.chapter || "BÀI HỌC"}</p>
         <h1>{lesson?.title || "Đang mở bài học…"}</h1>
       </div>
-      <div className="reading-grid">
-        <article className="panel reading">
-          {lesson?.chunks?.length ? (
-            lesson.chunks.map((c: Row) => (
-              <section key={c.id}>
-                <Badge tone="blue">
-                  {c.source_title || c.title} · Trang {c.page}
-                </Badge>
-                <p className="book-text">{c.content}</p>
-              </section>
-            ))
+      {!!lesson?.sections?.length && <label className="study-mobile-section">Phần đang học
+        <select value={sectionId} onChange={(event) => {
+          const section = lesson.sections.find((part: Row) => part.id === event.target.value);
+          setSectionId(section?.id || ""); setSectionTitle(section?.title || "");
+        }}><option value="">Chọn phần học</option>{lesson.sections.map((part: Row) => <option key={part.id} value={part.id}>{part.title}</option>)}</select>
+      </label>}
+      <div className="reading-grid study-reading-grid">
+        <StudyBook>
+          {lesson?.sections?.length ||
+          lesson?.chunks?.length ||
+          lesson?.sectionPages?.length ? (
+            <PublishedLesson
+              lesson={lesson!}
+              activeSectionId={sectionId}
+              onSectionChange={(title, id) => { setSectionTitle(title); setSectionId(id); }}
+            />
           ) : (
             <Empty
               title={
@@ -1281,24 +1303,48 @@ function Lesson({ ctx, id }: { ctx: Context; id: string }) {
             <Check size={17} />
             Em đã đọc xong
           </button>
-        </article>
+        </StudyBook>
         <aside className="panel lesson-assistant-panel">
           <LessonAssistant
-            key={id}
+            key={`${id}:${sectionTitle}`}
+            sectionTitle={sectionTitle}
+            sectionId={sectionId}
             lessonId={id}
             title={lesson?.title || "Bài học"}
-            available={!ctx.preview}
+            available={!ctx.preview && !!lesson?.chunks?.length}
           />
         </aside>
       </div>
     </>
   );
 }
-function JoinTest({ ctx }: { ctx: Context }) {
+export function JoinTest({ ctx }: { ctx: Context }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [current, setCurrent] = useState<Row | null>(
+    ctx.data.mySession || null,
+  );
+  useEffect(() => {
+    if (ctx.preview || ctx.prototype) return;
+    let alive = true;
+    const refresh = () => {
+      void api<Row | null>("/sessions/current")
+        .then((value) => {
+          if (alive) setCurrent(value);
+        })
+        .catch(() => {});
+    };
+    refresh();
+    const timer = setInterval(refresh, 5000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [ctx.preview, ctx.prototype]);
   return (
-    <>
+    <div className="exam-state-page">
       <h1 className="sr-only">Vào phòng kiểm tra</h1>
       <div className="join-panel panel">
         <span className="join-icon">
@@ -1306,14 +1352,6 @@ function JoinTest({ ctx }: { ctx: Context }) {
         </span>
         <h2>Vào phòng kiểm tra</h2>
         <p>Nhập mã 6 chữ số giáo viên đã chia sẻ.</p>
-        {ctx.data.mySession && (
-          <button
-            className="button secondary full"
-            onClick={() => ctx.navigate("exam", ctx.data.mySession.id)}
-          >
-            Quay lại phòng đã tham gia
-          </button>
-        )}
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -1332,9 +1370,7 @@ function JoinTest({ ctx }: { ctx: Context }) {
             }
           }}
         >
-          <label htmlFor="join-code" className="sr-only">
-            Mã phòng kiểm tra
-          </label>
+          <label htmlFor="join-code">Mã phòng kiểm tra</label>
           <input
             id="join-code"
             className="code-input"
@@ -1348,16 +1384,33 @@ function JoinTest({ ctx }: { ctx: Context }) {
             autoComplete="off"
           />
           <button className="button primary full" disabled={busy}>
-            {busy ? "Đang vào phòng…" : "Vào phòng chờ"}
+            {busy ? "Đang kiểm tra mã…" : "Tham gia phòng kiểm tra"}
             <ArrowRight size={17} />
           </button>
         </form>
+        {current && (
+          <div className="join-current">
+            <span>
+              {current.admission_status === "PENDING"
+                ? "Đang chờ giáo viên duyệt"
+                : "Phòng em đang tham gia"}
+            </span>
+            <strong>{current.title}</strong>
+            <button
+              className="button secondary full"
+              onClick={() => ctx.navigate("exam", current.id)}
+            >
+              {current.admission_status === "PENDING"
+                ? "Xem yêu cầu vào phòng"
+                : "Tiếp tục phòng kiểm tra"}
+            </button>
+          </div>
+        )}
         <div className="join-note">
           <ShieldCheck size={18} />
           <span>
-            Câu hỏi chỉ mở khi giáo viên bắt đầu.
-            <br />
-            Em hãy giữ kết nối và chuẩn bị sẵn sàng.
+            Nếu đến trễ, em cần giáo viên duyệt trước khi vào làm. Thời gian kết
+            thúc vẫn theo cả lớp.
           </span>
         </div>
         {ctx.preview && (
@@ -1370,7 +1423,7 @@ function JoinTest({ ctx }: { ctx: Context }) {
           </button>
         )}
       </div>
-    </>
+    </div>
   );
 }
 export function ParentHome({ ctx }: { ctx: Context }) {

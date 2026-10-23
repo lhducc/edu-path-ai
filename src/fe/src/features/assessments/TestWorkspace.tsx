@@ -20,7 +20,12 @@ import {
 } from "lucide-react";
 import type { Context } from "../../app/App";
 import { api, isPrototype, type Row } from "../../shared/api/api";
-import { Badge, Empty, Modal, ResponsiveTable } from "../../shared/ui/components";
+import {
+  Badge,
+  Empty,
+  Modal,
+  ResponsiveTable,
+} from "../../shared/ui/components";
 import {
   QuestionBrowser,
   QuestionDetail,
@@ -83,10 +88,12 @@ function Avatar({ student }: { student: Participant }) {
 export function TestWorkspace({
   ctx,
   sourceId = "",
+  initialSessionId = "",
   onFocusChange,
 }: {
   ctx: Context;
   sourceId?: string;
+  initialSessionId?: string;
   onFocusChange?: (active: boolean) => void;
 }) {
   const [plans, setPlans] = useState<TestPlan[]>([]);
@@ -111,6 +118,19 @@ export function TestWorkspace({
       .then(([p, d]) => {
         if (active) {
           setPlans(p);
+          if (initialSessionId) {
+            const target = p.find((item) =>
+              item.rooms.some((r) => r.id === initialSessionId),
+            );
+            if (target) {
+              setPlanId(target.id);
+              setRoomId(initialSessionId);
+            } else {
+              setError(
+                "Không tìm thấy phòng kiểm tra trong môn học đang chọn.",
+              );
+            }
+          }
           setDecks(
             d.filter(
               (q) =>
@@ -132,10 +152,16 @@ export function TestWorkspace({
     return () => {
       active = false;
     };
-  }, [ctx.user.id, ctx.data.subject?.code, ctx.data.subject?.grade]);
+  }, [
+    ctx.user.id,
+    ctx.data.subject?.code,
+    ctx.data.subject?.grade,
+    initialSessionId,
+  ]);
   useEffect(() => {
     if (ctx.prototype || creating) return;
-    let alive = true, inFlight = false;
+    let alive = true,
+      inFlight = false;
     const refresh = async () => {
       if (inFlight) return;
       inFlight = true;
@@ -148,11 +174,15 @@ export function TestWorkspace({
         }
       } catch (e) {
         if (alive) setSyncError((e as Error).message);
+      } finally {
+        inFlight = false;
       }
-      finally { inFlight = false; }
     };
     const timer = window.setInterval(refresh, 2000);
-    return () => { alive = false; clearInterval(timer); };
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
   }, [ctx.prototype, creating]);
   const plan = plans.find((p) => p.id === planId);
   const room = plan?.rooms.find((r) => r.id === roomId);
@@ -620,7 +650,11 @@ function TestBuilder({
           <section className="panel test-section">
             <h2>Cách chuẩn bị đề</h2>
             <div className="test-mode-grid">
-              {((ctx.prototype ? ["COMMON", "RANDOM", "MANUAL"] : ["COMMON"]) as TestMode[]).map((mode) => (
+              {(
+                (ctx.prototype
+                  ? ["COMMON", "RANDOM", "MANUAL"]
+                  : ["COMMON"]) as TestMode[]
+              ).map((mode) => (
                 <button
                   className="test-mode"
                   aria-pressed={config.mode === mode}
@@ -863,7 +897,6 @@ function TestBuilder({
             <label className="confirmation-label">
               <input
                 type="checkbox"
-                disabled={!ctx.prototype}
                 checked={config.shuffleQuestions}
                 onChange={(e) =>
                   setConfig({ ...config, shuffleQuestions: e.target.checked })
@@ -874,7 +907,6 @@ function TestBuilder({
             <label className="confirmation-label">
               <input
                 type="checkbox"
-                disabled={!ctx.prototype}
                 checked={config.shuffleChoices}
                 onChange={(e) =>
                   setConfig({ ...config, shuffleChoices: e.target.checked })
@@ -936,7 +968,9 @@ function TestBuilder({
                   onChange={(e) =>
                     setClassIds(
                       e.target.checked
-                        ? ctx.prototype ? [...classIds, c.id] : [c.id]
+                        ? ctx.prototype
+                          ? [...classIds, c.id]
+                          : [c.id]
                         : classIds.filter((id) => id !== c.id),
                     )
                   }
@@ -951,36 +985,40 @@ function TestBuilder({
           {!classes.length && (
             <p>Không có lớp được phân công phù hợp với môn/khối hiện tại.</p>
           )}
-          {ctx.prototype && <label>
-            Phân mã đề
-            <select
-              value={config.allocation}
-              onChange={(e) =>
-                setConfig({
-                  ...config,
-                  allocation: e.target.value as TestConfig["allocation"],
-                })
-              }
-            >
-              <option value="BALANCED">
-                Ngẫu nhiên cân bằng trong từng lớp
-              </option>
-              <option value="MANUAL">
-                Giáo viên gán từng học sinh trong phòng chờ
-              </option>
-            </select>
-          </label>}
-          {ctx.prototype && <div className="test-demo-note">
-            <Users size={19} />
-            <label className="confirmation-label">
-              <input
-                type="checkbox"
-                checked={synthetic}
-                onChange={(e) => setSynthetic(e.target.checked)}
-              />{" "}
-              Dùng danh sách mẫu 40 học sinh mỗi lớp
+          {ctx.prototype && (
+            <label>
+              Phân mã đề
+              <select
+                value={config.allocation}
+                onChange={(e) =>
+                  setConfig({
+                    ...config,
+                    allocation: e.target.value as TestConfig["allocation"],
+                  })
+                }
+              >
+                <option value="BALANCED">
+                  Ngẫu nhiên cân bằng trong từng lớp
+                </option>
+                <option value="MANUAL">
+                  Giáo viên gán từng học sinh trong phòng chờ
+                </option>
+              </select>
             </label>
-          </div>}
+          )}
+          {ctx.prototype && (
+            <div className="test-demo-note">
+              <Users size={19} />
+              <label className="confirmation-label">
+                <input
+                  type="checkbox"
+                  checked={synthetic}
+                  onChange={(e) => setSynthetic(e.target.checked)}
+                />{" "}
+                Dùng danh sách mẫu 40 học sinh mỗi lớp
+              </label>
+            </div>
+          )}
         </section>
       )}
       {step === 3 && (
@@ -1036,15 +1074,17 @@ function TestBuilder({
             không thay đổi các mã đã duyệt.
           </p>
           <p>
-            Không nhận vào muộn · Đồng hồ bắt đầu cùng phiên lớp · Giáo viên
-            công bố kết quả.
+            Vào trễ cần giáo viên duyệt · Đồng hồ chung của lớp · Giáo viên công
+            bố kết quả.
           </p>
-          <Badge tone="blue">
-            {synthetic
-              ? "40 học sinh tổng hợp mỗi lớp"
-              : "Danh sách lớp trong bản xem thiết kế"}{" "}
-            · Chưa ghi điểm thật
-          </Badge>
+          {ctx.prototype && (
+            <Badge tone="blue">
+              {synthetic
+                ? "40 học sinh tổng hợp mỗi lớp"
+                : "Danh sách lớp trong bản xem thiết kế"}{" "}
+              · Chưa ghi điểm thật
+            </Badge>
+          )}
         </section>
       )}
       <div className="test-builder-actions">
@@ -1257,6 +1297,11 @@ function RoomDashboard({
   const [now, setNow] = useState(Date.now());
   const [confirm, setConfirm] = useState("");
   const [assigning, setAssigning] = useState(false);
+  const [admission, setAdmission] = useState<{
+    id: string;
+    name: string;
+    action: string;
+  } | null>(null);
   const tick = useRef(0);
   const actionRef = useRef(update);
   actionRef.current = update;
@@ -1363,15 +1408,6 @@ function RoomDashboard({
                 <Play size={17} /> Bắt đầu kiểm tra
               </button>
             )}
-            {room.state === "IN_PROGRESS" && (
-              <button
-                className="button danger"
-                disabled={busy}
-                onClick={() => setConfirm("CLOSE")}
-              >
-                Kết thúc và thu bài
-              </button>
-            )}
             {["CREATED", "WAITING_ROOM"].includes(room.state) && (
               <button
                 className="button secondary"
@@ -1410,18 +1446,29 @@ function RoomDashboard({
             </Badge>
           </p>
         </div>
-        {room.state === "IN_PROGRESS" && (
-          <div className="test-clock">
-            <Clock3 size={20} />
-            <strong>{clock(remaining)}</strong>
-            <small>Thời gian còn lại</small>
-          </div>
-        )}
-        {room.state === "WAITING_ROOM" && (
+        {["WAITING_ROOM", "IN_PROGRESS"].includes(room.state) && (
           <div className="test-join">
             <small>Mã tham gia</small>
             <strong>{room.joinCode}</strong>
             <span>Đăng nhập tài khoản học sinh để vào phòng</span>
+          </div>
+        )}
+        {room.state === "IN_PROGRESS" && (
+          <div className="test-timing-actions" aria-label="Thời gian và thu bài">
+            <div className="test-clock">
+              <Clock3 size={20} />
+              <strong>{clock(remaining)}</strong>
+              <small>Thời gian còn lại</small>
+            </div>
+            {!project && (
+              <button
+                className="button danger"
+                disabled={busy}
+                onClick={() => setConfirm("CLOSE")}
+              >
+                Kết thúc và thu bài
+              </button>
+            )}
           </div>
         )}
       </header>
@@ -1429,6 +1476,103 @@ function RoomDashboard({
         <p role="alert" className="test-error">
           {error}
         </p>
+      )}
+      {!project &&
+        room.state === "IN_PROGRESS" &&
+        !!room.lateRequests?.length && (
+          <section
+            className="panel test-late-requests"
+            aria-label="Yêu cầu vào trễ"
+          >
+            <h2>Yêu cầu vào trễ · {room.lateRequests.length}</h2>
+            <p>Học sinh được duyệt sẽ làm theo thời gian còn lại của lớp.</p>
+            {room.lateRequests.map((request) => (
+              <div className="late-request-row" key={request.student_id}>
+                <div>
+                  <strong>{request.name}</strong>
+                  <span>
+                    {request.username} ·{" "}
+                    {new Date(request.requested_at).toLocaleTimeString(
+                      "vi-VN",
+                      { hour: "2-digit", minute: "2-digit" },
+                    )}
+                  </span>
+                </div>
+                <div className="toolbar">
+                  <button
+                    className="button secondary"
+                    disabled={busy || expired}
+                    onClick={() =>
+                      setAdmission({
+                        id: request.student_id,
+                        name: request.name,
+                        action: "REJECT_LATE",
+                      })
+                    }
+                  >
+                    Từ chối
+                  </button>
+                  <button
+                    className="button primary"
+                    disabled={busy || expired}
+                    onClick={() =>
+                      setAdmission({
+                        id: request.student_id,
+                        name: request.name,
+                        action: "APPROVE_LATE",
+                      })
+                    }
+                  >
+                    Duyệt vào làm
+                  </button>
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
+      {admission && (
+        <Modal
+          title={
+            admission.action === "APPROVE_LATE"
+              ? "Duyệt học sinh vào trễ?"
+              : "Từ chối yêu cầu vào trễ?"
+          }
+          busy={busy}
+          close={() => setAdmission(null)}
+        >
+          <p>
+            {admission.name}
+            {admission.action === "APPROVE_LATE"
+              ? ` được vào làm với ${clock(remaining)} còn lại. Giờ kết thúc không thay đổi.`
+              : " sẽ chưa được vào làm bài trong phiên này."}
+          </p>
+          {(error || expired) && (
+            <p className="test-error" role="alert">
+              {expired
+                ? "Đã hết thời gian làm bài. Không thể duyệt yêu cầu này."
+                : error}
+            </p>
+          )}
+          <div className="toolbar practice-confirm-actions">
+            <button
+              className="button secondary"
+              disabled={busy}
+              onClick={() => setAdmission(null)}
+            >
+              Quay lại
+            </button>
+            <button
+              className="button primary"
+              disabled={busy || expired}
+              onClick={async () => {
+                if (await update(admission.action, admission.id))
+                  setAdmission(null);
+              }}
+            >
+              Xác nhận
+            </button>
+          </div>
+        </Modal>
       )}
       <div className="test-stats">
         <div>
@@ -1457,97 +1601,106 @@ function RoomDashboard({
         </div>
       </div>
 
-      {!project && preview && ["WAITING_ROOM", "IN_PROGRESS"].includes(room.state) && (
-        <details className="test-demo-controls">
-          <summary>
-            <Play size={16} /> Công cụ mô phỏng trạng thái{" "}
-            {playing && "· Đang chạy"}
-          </summary>
-          <div className="test-demo-actions">
-            <button
-              className="button secondary"
-              disabled={busy}
-              onClick={() => setPlaying(!playing)}
-            >
-              {playing ? <Pause size={16} /> : <Play size={16} />}
-              {playing ? "Tạm dừng kịch bản" : "Chạy kịch bản"}
-            </button>
-            {room.state === "WAITING_ROOM" ? (
+      {!project &&
+        preview &&
+        ["WAITING_ROOM", "IN_PROGRESS"].includes(room.state) && (
+          <details className="test-demo-controls">
+            <summary>
+              <Play size={16} /> Công cụ mô phỏng trạng thái{" "}
+              {playing && "· Đang chạy"}
+            </summary>
+            <div className="test-demo-actions">
               <button
                 className="button secondary"
                 disabled={busy}
-                onClick={() => update("JOIN_ALL")}
+                onClick={() => setPlaying(!playing)}
               >
-                Cho cả lớp vào phòng
+                {playing ? <Pause size={16} /> : <Play size={16} />}
+                {playing ? "Tạm dừng kịch bản" : "Chạy kịch bản"}
               </button>
-            ) : (
-              <button
-                className="button secondary"
-                disabled={busy || expired}
-                onClick={() => update("PROGRESS")}
-              >
-                Tăng tiến độ đã lưu
-              </button>
-            )}
-          </div>
-          <div className="test-demo-fields">
-            <label>
-              Học sinh
-              <select
-                value={candidate?.id || ""}
-                onChange={(e) => setSelected(e.target.value)}
-              >
-                {room.participants.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                    {p.submitted ? " · Đã nộp" : !p.joined ? " · Chưa vào" : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {room.state === "WAITING_ROOM" ? (
-              <button
-                className="button secondary"
-                disabled={busy || !candidate || candidate.joined}
-                onClick={() => update("JOIN", candidate?.id)}
-              >
-                Vào phòng
-              </button>
-            ) : (
-              <>
-                <label>
-                  Sự kiện
-                  <select
-                    value={event}
-                    onChange={(e) => setEvent(e.target.value)}
-                  >
-                    {Object.entries(eventNames).map(([key, name]) => (
-                      <option key={key} value={key}>
-                        {name}
-                      </option>
-                    ))}
-                    <option value="SUBMIT">Nộp bài</option>
-                  </select>
-                </label>
+              {room.state === "WAITING_ROOM" ? (
                 <button
                   className="button secondary"
-                  disabled={
-                    busy || expired || !candidate?.joined || candidate.submitted
-                  }
-                  onClick={() => update(event, candidate?.id)}
+                  disabled={busy}
+                  onClick={() => update("JOIN_ALL")}
                 >
-                  Mô phỏng
+                  Cho cả lớp vào phòng
                 </button>
-              </>
-            )}
-          </div>
-          <small>
-            Kịch bản đang làm bài: tăng tiến độ → rời màn hình → mất mạng → quay
-            lại → thoát toàn màn hình → nộp bài. Có thể tạm dừng và thử từng sự
-            kiện.
-          </small>
-        </details>
-      )}
+              ) : (
+                <button
+                  className="button secondary"
+                  disabled={busy || expired}
+                  onClick={() => update("PROGRESS")}
+                >
+                  Tăng tiến độ đã lưu
+                </button>
+              )}
+            </div>
+            <div className="test-demo-fields">
+              <label>
+                Học sinh
+                <select
+                  value={candidate?.id || ""}
+                  onChange={(e) => setSelected(e.target.value)}
+                >
+                  {room.participants.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                      {p.submitted
+                        ? " · Đã nộp"
+                        : !p.joined
+                          ? " · Chưa vào"
+                          : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {room.state === "WAITING_ROOM" ? (
+                <button
+                  className="button secondary"
+                  disabled={busy || !candidate || candidate.joined}
+                  onClick={() => update("JOIN", candidate?.id)}
+                >
+                  Vào phòng
+                </button>
+              ) : (
+                <>
+                  <label>
+                    Sự kiện
+                    <select
+                      value={event}
+                      onChange={(e) => setEvent(e.target.value)}
+                    >
+                      {Object.entries(eventNames).map(([key, name]) => (
+                        <option key={key} value={key}>
+                          {name}
+                        </option>
+                      ))}
+                      <option value="SUBMIT">Nộp bài</option>
+                    </select>
+                  </label>
+                  <button
+                    className="button secondary"
+                    disabled={
+                      busy ||
+                      expired ||
+                      !candidate?.joined ||
+                      candidate.submitted
+                    }
+                    onClick={() => update(event, candidate?.id)}
+                  >
+                    Mô phỏng
+                  </button>
+                </>
+              )}
+            </div>
+            <small>
+              Kịch bản đang làm bài: tăng tiến độ → rời màn hình → mất mạng →
+              quay lại → thoát toàn màn hình → nộp bài. Có thể tạm dừng và thử
+              từng sự kiện.
+            </small>
+          </details>
+        )}
       {!project &&
         room.state === "WAITING_ROOM" &&
         plan.allocation === "MANUAL" && (
@@ -1597,7 +1750,18 @@ function RoomDashboard({
             {visible.map((p) => {
               const alert = !project && needsAttention(p);
               const last = p.events.at(-1);
-              const recent = !project && !!last && now - last.at < 5000;
+              const recorded = p.events.filter((e) =>
+                ["TAB_BLUR", "FULLSCREEN_EXIT", "DISCONNECTED"].includes(
+                  e.type,
+                ),
+              ).length;
+              const recent =
+                !project &&
+                !!last &&
+                now - last.at < 5000 &&
+                ["TAB_BLUR", "FULLSCREEN_EXIT", "DISCONNECTED"].includes(
+                  last.type,
+                );
               return (
                 <button
                   key={p.id}
@@ -1651,7 +1815,7 @@ function RoomDashboard({
                   {!project && (
                     <span
                       key={last?.at || "initial"}
-                      className={`test-student-signal ${alert ? "signal-warning" : ""}`}
+                      className={`test-student-signal ${alert ? "signal-warning" : ""} ${recorded ? "has-recorded-events" : ""}`}
                       aria-live={recent ? "polite" : "off"}
                     >
                       {alert ? (
@@ -1668,8 +1832,11 @@ function RoomDashboard({
                           <Check size={15} />
                           {eventNames[last.type]}
                         </>
-                      ) : p.events.length ? (
-                        `${p.events.filter((e) => ["TAB_BLUR", "FULLSCREEN_EXIT", "DISCONNECTED"].includes(e.type)).length} sự kiện đã ghi nhận`
+                      ) : recorded ? (
+                        <>
+                          <TriangleAlert size={16} />
+                          {recorded} sự kiện đã ghi nhận
+                        </>
                       ) : (
                         ""
                       )}
@@ -1747,36 +1914,78 @@ function RoomDashboard({
       )}
       {student && !project && (
         <Modal title="Chi tiết học sinh" close={() => setDetail("")}>
-          <div className="test-student-identity">
-            <Avatar student={student} />
-            <div>
-              <h3>{student.name}</h3>
+          <div className="test-student-detail">
+            <section
+              className="test-student-summary"
+              aria-label="Thông tin học sinh"
+            >
+              <div className="test-student-identity">
+                <Avatar student={student} />
+                <div>
+                  <h3>{student.name}</h3>
+                  <p>
+                    {student.code} ·{" "}
+                    {student.variant ? `Mã ${student.variant}` : "Chưa gán mã"}
+                  </p>
+                </div>
+              </div>
+              <div className="test-student-badges">
+                <Badge
+                  tone={
+                    student.submitted
+                      ? "green"
+                      : needsAttention(student)
+                        ? "amber"
+                        : "blue"
+                  }
+                >
+                  {student.submitted && <Check size={15} aria-hidden="true" />}
+                  {student.submitted
+                    ? "Đã nộp bài"
+                    : !student.joined
+                      ? "Chưa vào phòng"
+                      : attentionText(student)}
+                </Badge>
+                <Badge tone="blue">
+                  <ClipboardCheck size={15} aria-hidden="true" />
+                  Đã lưu {Object.keys(student.answers).length}/
+                  {plan.questionCount} câu
+                </Badge>
+              </div>
+            </section>
+            <section
+              className="test-student-history"
+              aria-label="Lịch sử sự kiện"
+            >
+              <h3>Lịch sử sự kiện</h3>
               <p>
-                {student.code} ·{" "}
-                {student.variant ? `Mã ${student.variant}` : "Chưa gán mã"}
+                Sự kiện không tự xác định nguyên nhân hoặc kết luận vi phạm.
               </p>
-            </div>
+              <ol className="test-event-list">
+                {student.events.map((e, i) => (
+                  <li
+                    key={i}
+                    className={
+                      ["TAB_BLUR", "FULLSCREEN_EXIT", "DISCONNECTED"].includes(
+                        e.type,
+                      )
+                        ? "event-attention"
+                        : ""
+                    }
+                  >
+                    <time>{time(e.at)}</time>
+                    <span>
+                      {["TAB_BLUR", "FULLSCREEN_EXIT", "DISCONNECTED"].includes(
+                        e.type,
+                      ) && <TriangleAlert size={14} aria-label="Cần xem xét" />}
+                      {eventNames[e.type]}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              {!student.events.length && <p>Chưa ghi nhận sự kiện.</p>}
+            </section>
           </div>
-          <p>
-            {student.submitted
-              ? "Đã nộp bài"
-              : !student.joined
-                ? "Chưa vào phòng"
-                : attentionText(student)}{" "}
-            · Đã lưu {Object.keys(student.answers).length}/{plan.questionCount}{" "}
-            câu
-          </p>
-          <h3>Lịch sử sự kiện</h3>
-          <p>Sự kiện không tự xác định nguyên nhân hoặc kết luận vi phạm.</p>
-          <ol className="test-event-list">
-            {student.events.map((e, i) => (
-              <li key={i}>
-                <time>{time(e.at)}</time>
-                <span>{eventNames[e.type]}</span>
-              </li>
-            ))}
-          </ol>
-          {!student.events.length && <p>Chưa ghi nhận sự kiện.</p>}
         </Modal>
       )}
       {confirm && !project && (
@@ -1799,7 +2008,7 @@ function RoomDashboard({
             {confirm === "RESET_DEMO"
               ? "Xóa tiến độ, mã đã phân và lịch sử mô phỏng của riêng lớp này để thử lại. Nội dung mã đề và các lớp khác được giữ nguyên."
               : confirm === "START"
-                ? `${joined.length}/${room.participants.length} học sinh đã vào. Đồng hồ ${plan.duration} phút bắt đầu cùng lúc; không nhận học sinh vào muộn. Mã đề được giữ nguyên khi kết nối lại.`
+                ? `${joined.length}/${room.participants.length} học sinh đã vào. Đồng hồ ${plan.duration} phút bắt đầu cùng lúc; học sinh vào trễ cần được duyệt và dùng thời gian còn lại. Mã đề được giữ nguyên khi kết nối lại.`
                 : confirm === "CLOSE"
                   ? `Còn ${joined.length - submitted.length} học sinh đã vào nhưng chưa nộp. Thu các đáp án đã lưu, câu chưa trả lời không có điểm. Chưa tự công bố kết quả.`
                   : confirm === "CANCEL"
@@ -2012,7 +2221,9 @@ function TestReport({
     <section className="panel test-section test-report">
       <div className="test-card-top">
         <h2>{onlyRoom ? "Kết quả lớp" : "Báo cáo tổng hợp"}</h2>
-        <Badge tone="blue">{isPrototype() ? "Kết quả mô phỏng · Thang 10" : "Thang điểm 10"}</Badge>
+        <Badge tone="blue">
+          {isPrototype() ? "Kết quả mô phỏng · Thang 10" : "Thang điểm 10"}
+        </Badge>
       </div>
       <p>
         {completed.length}/{rooms.length} lớp đã kết thúc. Trung bình chỉ tính

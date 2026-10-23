@@ -8,6 +8,12 @@ import (
 )
 
 func (s Server) classroomRoutes(route func(string, Handler)) {
+	route("GET /api/sessions/current", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.CurrentSession(r.Context(), u)
+	})
+	route("POST /api/sessions/{id}/admissions/{student}/{decision}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return ok(s.App.DecideAdmission(r.Context(), u, r.PathValue("id"), r.PathValue("student"), r.PathValue("decision")))
+	})
 	route("DELETE /api/sessions/{id}/answers/{question}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		var in struct {
 			Revision int64 `json:"revision"`
@@ -75,7 +81,7 @@ func (s Server) classroomRoutes(route func(string, Handler)) {
 		if err := body(r, &in); err != nil {
 			return nil, err
 		}
-		return s.App.ClassroomAction(r.Context(), u, r.PathValue("id"), r.PathValue("room"), in.Action)
+		return s.App.ClassroomAction(r.Context(), u, r.PathValue("id"), r.PathValue("room"), in.Action, in.StudentID)
 	})
 }
 

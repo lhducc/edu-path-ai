@@ -22,7 +22,9 @@ func TestSubjectIsolationAcrossKnowledgeAssessmentAndProfile(t *testing.T) {
 	mathStudent.ActiveSubject = "TOAN6"
 	mathHead := head
 	mathHead.ActiveSubject = "TOAN6"
-	lesson, err := a.CreateLesson(ctx, mathHead, LessonInput{Title: "Math fixture", Chapter: "Fixture", Position: 1, Units: []string{"Math unit"}})
+	mathAdmin := budgetAdmin(t, a)
+	mathAdmin.ActiveSubject = "TOAN6"
+	lesson, err := a.CreateLesson(ctx, mathAdmin, LessonInput{Title: "Math fixture", Chapter: "Fixture", Position: 1, Units: []string{"Math unit"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +50,10 @@ func TestSubjectIsolationAcrossKnowledgeAssessmentAndProfile(t *testing.T) {
 	if err = a.BookAction(ctx, head, "math-source", "publish"); err == nil {
 		t.Fatal("published source from wrong context")
 	}
-	if err = a.BookAction(ctx, mathHead, "math-source", "publish"); err != nil {
+	if err = a.BookAction(ctx, mathHead, "math-source", "submit"); err != nil {
+		t.Fatal(err)
+	}
+	if err = a.BookAction(ctx, mathAdmin, "math-source", "publish"); err != nil {
 		t.Fatal(err)
 	}
 	var tinActive bool

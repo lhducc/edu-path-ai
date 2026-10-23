@@ -1,3 +1,4 @@
+import { knowledgeWorkspaceRequest } from "./knowledgeWorkspace";
 import { yearReadOnly } from "../features/school/setup/setupAdmission";
 import { setLocalTransport, type Row, type User } from "../shared/api/api";
 import { previewOverview, previewUser } from "./preview";
@@ -610,6 +611,9 @@ export function createPrototype() {
         ? Object.fromEntries(input.entries())
         : ((input || {}) as Row);
     const parts = path.split("/").filter(Boolean);
+    if(path === "/knowledge-workspace" || path === "/knowledge-permissions" || parts[0] === "curriculum-chapters" || parts[0] === "curriculum-lessons" || parts[0] === "lesson-sections" || parts[0] === "knowledge") {
+      return knowledgeWorkspaceRequest(data,actor,scope,path,method,v,id);
+    }
     if (parts[0] === "test-plans") {
       requireRole("TEACHER");
       const authorized = (classId: string, subject: string, grade: number) =>
@@ -1112,14 +1116,10 @@ export function createPrototype() {
       }
       return {
         ...copy(lesson),
-        chunks: [
-          {
-            content: "Máy tính nhận dữ liệu, xử lí và đưa ra thông tin.",
-            page: 1,
-            id: "sample",
-            title: "Nguồn minh họa",
-          },
-        ],
+        sections:(data.knowledgeWorkspace?.sections||[]).filter((s:Row)=>s.lesson_id===lesson.id),
+        sectionPages:(data.knowledgeWorkspace?.links||[]).filter((p:Row)=>data.knowledge.some((b:Row)=>b.id===p.version_id&&b.lesson_id===lesson.id&&b.status==='PUBLISHED')),
+        chunks:data.knowledge.filter((b:Row)=>b.lesson_id===lesson.id&&b.status==='PUBLISHED').flatMap((b:Row)=>b.chunks||[]),
+
       };
     }
     if (path === "/assistant")

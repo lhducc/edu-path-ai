@@ -1,5 +1,9 @@
 # 03 — Knowledge Governance and RAG Source Management
 
+23/10 update: [49_SECTION_CARDS_AND_LESSON_ASSIGNMENTS.md](49_SECTION_CARDS_AND_LESSON_ASSIGNMENTS.md) now grants Subject Head publication in assigned scope and lesson-level teacher delegation. This supersedes the no-implicit-publication clause in document 48 below.
+
+**Current decision (22/10/2026):** [48_SUBJECT_KNOWLEDGE_WORKSPACE.md](48_SUBJECT_KNOWLEDGE_WORKSPACE.md) supersedes legacy implicit Subject Head publication below. Individual editors author within subject/grade scope; Admin or explicitly granted reviewers approve. Multiple independent lesson documents and shared glossary sources use document-level versioning.
+
 ## 1. Business decision
 
 EduPath should have a dedicated **Knowledge Management** area in the product.

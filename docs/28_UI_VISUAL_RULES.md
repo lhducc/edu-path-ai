@@ -4,6 +4,8 @@ Quy ước theo phản hồi người dùng ngày20/10/2026. Áp dụng cho mọ
 
 ## 1. Giữ thiết kế đã được duyệt
 
+- Xác nhận 23/10 cho bản dự thi: chân trang đăng nhập có dòng thương hiệu bên trái, hai dòng thông tin giáo viên/trường bên phải, căn giữa theo chiều dọc. Nội dung: “Giáo viên Tin Học: Phan Thanh Thuỳ” và “Trường: Tiểu Học Và Trung Học Cơ Sở Cái Dầu”. Mobile xếp dọc, căn giữa, cho phép xuống dòng; không đổi tên trường trong dữ liệu quản trị chỉ từ thay đổi trình bày này.
+
 - Giữ bản sắc xanh lam/cyan, nền sáng nhẹ của EduPath. Không sao chép gradient hồng/tím hoặc toàn bộ bố cục của sản phẩm tham khảo.
 - Tham khảo nguyên tắc bố cục, không tự thêm mô tả, menu, chức năng hay đổi nghiệp vụ để lấp chỗ trống.
 - Sửa UI đang được yêu cầu; giữ các phần đã được người dùng chấp nhận. Ghi quyết định mới vào tài liệu khi nó thay quy ước cũ.
@@ -29,6 +31,9 @@ Quy ước theo phản hồi người dùng ngày20/10/2026. Áp dụng cho mọ
 
 ## 4. Chữ, màu và trạng thái
 
+- Trang chi tiết nguồn học liệu (23/10): dùng header nền trắng, viền nhấn cyan và icon tài liệu có nền để nổi trên nền trang; gom trạng thái/người biên soạn/thao tác vào header. Tên file upload tự gắn vào tiêu đề được tách xuống metadata khi khớp chính xác filename, không thay dữ liệu gốc. Nút biên soạn là hành động chính ở bản nháp, gửi duyệt/xuất bản vẫn ưu tiên theo trạng thái. Vùng nội dung có header riêng; empty state không lồng khung nét đứt, không tăng khoảng trống để tạo cảm giác đầy.
+  Kiểm chứng local: desktop 1440×900 và mobile 390×844, đã cuộn tới nội dung/lịch sử. Các nút mobile xếp dọc cùng chiều rộng, reset margin dùng chung chỉ trong header nguồn. Build qua và 107 FE tests qua tại đợt sửa; không đổi trạng thái duyệt hay gọi AI. Ảnh QA ở `data/review/knowledge-source-desktop.png` và `knowledge-source-mobile.png` (Git ignore).
+
 - Ưu tiên nội dung chính16px, bảng15–16px, nhãn14–16px, chip/thông tin phụ13–14px; không thu nhỏ hành động quan trọng thành chữ phụ.
 - Các thành phần cùng cấp có cùng cỡ chữ/độ đậm; tiêu đề phải tạo thứ bậc rõ mà không lấn nội dung.
 - Màu thương hiệu dùng cho điều hướng/hành động; xanh lá/cam/đỏ chỉ dùng đúng ý nghĩa trạng thái. Trạng thái cần nhãn/icon, không chỉ dựa vào màu.
@@ -46,6 +51,8 @@ Quy ước theo phản hồi người dùng ngày20/10/2026. Áp dụng cho mọ
 - Xác nhận nộp bài luôn có nút quay lại rõ ràng, không buộc người dùng tìm dấu X: **[Quay lại làm bài] [Xác nhận nộp bài]**, căn phải. Hủy chỉ đóng modal và giữ đáp án; khóa hành động khi đang nộp để tránh gửi lặp.
 
 ## 6. Viewport và cuộn
+
+- Xác nhận 23/10: màn học bài tự ôn cũng dùng chế độ tập trung toàn viewport như các màn làm quiz/ôn/thi. Desktop trang sách ở trái, AI ở phải; mobile đọc trước, AI dưới. Các phần học là card có thể mở tự do. Câu gợi ý AI chỉ gửi khi học sinh chủ động bấm; bài thi chính thức vẫn khóa AI. Không bắt buộc học theo thứ tự.
 
 - Các màn làm quiz dùng chung `QuizTakingTemplate`: `practice`, `exam`, `mini`, `path`, `self-study`. Không sao chép layout riêng cho từng module. Timer, lưu đáp án, chấm điểm, hoàn thành bài/lộ trình do module gọi quản lý; dùng chung giao diện không đồng nghĩa dùng chung cách đánh giá. Các module chưa có workflow quiz không được coi là đã triển khai chỉ vì template hỗ trợ biến thể đó.
 - Biến thể `exam` chỉ hiện mascot, lời động viên cố định và trạng thái AI tạm khóa; không mount ô nhập/nút gửi, không gọi AI để tạo lời động viên trong lúc kiểm tra. API vẫn phải chặn trợ lí khi có bài kiểm tra đang diễn ra; khóa UI không thay thế quyền server.
@@ -98,3 +105,18 @@ Lưới card lớp giữ các cột cố định theo breakpoint (auto-fill), kh
 Khi breadcrumb đã định danh feature, bỏ heading hiển thị trùng tên feature, giữ H1 sr-only. Hành động vẫn có toolbar riêng, không ẩn cả nút theo heading. Giữ lời chào cá nhân (ví dụ Chào Minh An), tên đối tượng đang xem (lớp, năm học, bài học, bài kiểm tra) và heading phân nhóm nội dung có ích.
 
 Empty state không tự thêm một mô tả chung khi caller không cung cấp nội dung. Mặc định chỉ icon + tên trạng thái; giữ hướng dẫn hoặc hành động cụ thể nếu caller có cung cấp.
+
+## 12. Vị trí thao tác làm bài — xác nhận 22/10/2026
+
+Footer của `QuizTakingTemplate` đặt nút nộp bên trái, cặp Câu trước/Câu tiếp bên phải. Thứ tự DOM trùng thứ tự hiển thị; không đảo vị trí chỉ bằng CSS. Mobile thiếu chỗ thì cặp chuyển câu xuống hàng và vẫn căn phải, không tách hai nút chuyển câu. Áp dụng chung các biến thể làm bài; quy tắc nộp/chấm/lưu vẫn ở caller.
+
+
+## 13. Điều hướng thống nhất — xác nhận 23/10/2026
+
+Áp dụng cho mọi lần sửa tiếp theo: thay màn hình, cách biểu diễn role/không gian hoặc workflow phải rà và cập nhật cả preview lẫn bản đăng nhập thật. Lấy quyết định mới nhất đã được người dùng duyệt làm chuẩn, không mặc định mọi phần preview đều mới hơn bản thật. Ưu tiên dùng chung cấu hình/component. Kiểm tra chuyển không gian, sidebar, breadcrumb, link từ tổng quan, màn con và trạng thái trống; bỏ màn cũ phải bỏ cả lối vào cũ ở hai chế độ. Không báo hoàn tất workflow nếu mới sửa một chế độ hoặc chỉ đổi tên menu; ghi rõ phần chưa tích hợp backend.
+
+Giáo viên kiêm tổ trưởng dùng chung không gian giáo viên theo docs49, vẫn giữ các phân công và quyền môn/khối/bài trên server. Gộp không gian UI không tự gộp role, xóa phân công hay mở rộng quyền. Dữ liệu thật không đi qua adapter giả lập để làm giao diện trông giống preview.
+
+Sidebar Admin lấy bản preview đã duyệt làm chuẩn và dùng chung `adminNavigation` cho preview/đăng nhập thật. Giữ Quản lý học sinh, Khóa học sinh, Cán bộ nhà trường; Tài khoản & quyền/Phân công là tab bên trong Cán bộ nhà trường. Mục Học liệu & chương trình tiếp tục mở KnowledgeWorkspace đã cập nhật theo docs49 ở bản thật; không thay lại bằng màn quản trị nguồn cũ. Đổi menu không cho phép bật thao tác chỉ có trong adapter giả lập trên dữ liệu thật.
+
+Mobile tự ôn bài: Trợ lí AI là vùng chính, SGK mặc định thu gọn với nút mở khi cần và lời nhắc học cùng sách. Chọn phần học vẫn truy cập được khi sách đóng. Mở/đóng sách giữ hội thoại và nội dung đang nhập. Desktop giữ sách bên trái, AI bên phải; quy tắc này không đổi thứ tự câu hỏi/AI trong màn làm quiz.

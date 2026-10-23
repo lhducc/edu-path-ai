@@ -269,6 +269,9 @@ func TestSecurityAcademicYearClosure(t *testing.T) {
 	if _, err := a.SaveGrade(ctx, teacher, "", in); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := a.SetupChange(ctx, admin, "year-report", setupMap{"yearId": "fixture-year", "reviewed": true}); err != nil {
+		t.Fatal(err)
+	}
 	if err := a.YearAction(ctx, admin, "fixture-year", "close"); err != nil {
 		t.Fatal(err)
 	}
@@ -312,6 +315,9 @@ func TestSecurityPreparingYearOpenAndPendingExamClosure(t *testing.T) {
 	if _, err = a.SaveAssessment(ctx, teacher, "", in); err == nil {
 		t.Fatal("preparing year accepted academic work")
 	}
+	if _, err = a.DB.Exec(ctx, `UPDATE academic_years SET status='PREPARING' WHERE id='fixture-year'`); err != nil {
+		t.Fatal(err)
+	}
 	if err = a.YearAction(ctx, admin, year, "open"); err != nil {
 		t.Fatal(err)
 	}
@@ -324,6 +330,9 @@ func TestSecurityPreparingYearOpenAndPendingExamClosure(t *testing.T) {
 	}
 	sid, err := a.OpenSession(ctx, teacher, aid)
 	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = a.SetupChange(ctx, admin, "year-report", setupMap{"yearId": year, "reviewed": true}); err != nil {
 		t.Fatal(err)
 	}
 	if err = a.YearAction(ctx, admin, year, "close"); err == nil {

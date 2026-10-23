@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 
@@ -82,7 +83,54 @@ func (a *App) User(ctx context.Context, id string) (domain.User, error) {
 		}
 		u.Assignments = append(u.Assignments, v)
 	}
-	return u, rows.Err()
+	if err = rows.Err(); err != nil {
+		return u, err
+	}
+	rows.Close()
+	metadata, e := Rows(ctx, a.DB, `SELECT value FROM school_setup_metadata WHERE school_id=$1`, u.SchoolID)
+	if e != nil {
+		return u, e
+	}
+	meta := setupMap{}
+	if len(metadata) > 0 {
+		meta = setupObject(metadata[0]["value"])
+	}
+	for _, assignment := range u.Assignments {
+		if assignment.Role == "SUBJECT_HEAD" {
+			scopes := setupObjects(meta["heads"])
+			expanded := []domain.Assignment{}
+			for _, as := range u.Assignments {
+				matched := false
+				if as.Role == "SUBJECT_HEAD" {
+					for _, scope := range scopes {
+						if scope["userId"] == u.ID && scope["subject"] == as.Subject {
+							matched = true
+							for _, grade := range setupStrings(scope["grades"]) {
+								g, e := strconv.Atoi(grade)
+								if e != nil {
+									return u, e
+								}
+								copy := as
+								copy.Grade = g
+								expanded = append(expanded, copy)
+							}
+						}
+					}
+				}
+				if !matched {
+					expanded = append(expanded, as)
+				}
+			}
+			u.Assignments = expanded
+			break
+		}
+	}
+	if !u.Can("TEACHER", "", "") {
+		if stringValue(setupObject(setupObject(meta["staff"])[u.ID]), "role") == "TEACHER" {
+			u.Assignments = append(u.Assignments, domain.Assignment{Role: "TEACHER"})
+		}
+	}
+	return u, nil
 }
 func (a *App) Login(ctx context.Context, username, password, ip string) (domain.User, error) {
 	var zero domain.User
@@ -131,6 +179,15 @@ func (a *App) Login(ctx context.Context, username, password, ip string) (domain.
 	return u, nil
 }
 func (a *App) Bootstrap(ctx context.Context, username, password string) error {
+	return a.bootstrap(ctx, username, password, false)
+}
+
+// BootstrapEmpty starts owner-led setup without sample classes or subjects.
+func (a *App) BootstrapEmpty(ctx context.Context, username, password string) error {
+	return a.bootstrap(ctx, username, password, true)
+}
+
+func (a *App) bootstrap(ctx context.Context, username, password string, empty bool) error {
 	if len(password) < 12 || len(password) > 72 || username == "" {
 		return errors.New("bootstrap requires username and password of 12–72 bytes")
 	}
@@ -150,7 +207,11 @@ func (a *App) Bootstrap(ctx context.Context, username, password string) error {
 	if count != 0 {
 		return errors.New("bootstrap only allowed on an empty installation")
 	}
-	_, err = tx.Exec(ctx, "INSERT INTO schools VALUES('school-demo','THCS EduPath'); INSERT INTO subjects VALUES('school-demo','TIN6','Tin học'); INSERT INTO classes(id,school_id,name,grade) VALUES('class-6a','school-demo','6A',6)")
+	if empty {
+		_, err = tx.Exec(ctx, "INSERT INTO schools VALUES('school-demo','Nhà trường mới')")
+	} else {
+		_, err = tx.Exec(ctx, "INSERT INTO schools VALUES('school-demo','THCS EduPath'); INSERT INTO subjects VALUES('school-demo','TIN6','Tin học'); INSERT INTO classes(id,school_id,name,grade) VALUES('class-6a','school-demo','6A',6)")
+	}
 	if err != nil {
 		return err
 	}
@@ -162,7 +223,7 @@ func (a *App) Bootstrap(ctx context.Context, username, password string) error {
 		return err
 	}
 	u := domain.User{ID: id, SchoolID: "school-demo"}
-	if err = a.Audit(ctx, tx, u, "INSTALLATION_BOOTSTRAPPED", id, map[string]any{}); err != nil {
+	if err = a.Audit(ctx, tx, u, "INSTALLATION_BOOTSTRAPPED", id, map[string]any{"emptySchool": empty}); err != nil {
 		return err
 	}
 	return tx.Commit(ctx)

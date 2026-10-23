@@ -1,0 +1,82 @@
+# Local review of the release build. Separate volumes; no public exposure or AI.
+name: edupath-review
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: edupath
+      POSTGRES_DB: edupath
+      POSTGRES_PASSWORD: ${REVIEW_DB_PASSWORD:?Run scripts/review-local.ps1}
+      POSTGRES_RUNTIME_PASSWORD: ${REVIEW_RUNTIME_PASSWORD:?Run scripts/review-local.ps1}
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edupath -d edupath"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  api:
+    image: edupath-app:review
+    environment:
+      APP_ENV: development
+      PUBLIC_URL: http://127.0.0.1:5177
+      HTTP_ADDR: :8080
+      DATABASE_URL: postgres://edupath_runtime:${REVIEW_RUNTIME_PASSWORD}@db:5432/edupath?sslmode=disable
+      JWT_SECRET: ${REVIEW_JWT_SECRET:?Run scripts/review-local.ps1}
+      DATA_DIR: /data
+      WEB_DIR: /app/web
+      DEEPSEEK_API_KEY: ""
+      GEMINI_API_KEY: ""
+      AI_BUDGET_MICRO_USD: "0"
+    ports: ["127.0.0.1:5177:8080"]
+    volumes: ["uploads:/data"]
+    depends_on:
+      db: {condition: service_healthy}
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "/app/edupath", "health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    image: edupath-app:review
+    profiles: ["ops"]
+    command: ["migrate"]
+    environment: &operations
+      APP_ENV: development
+      PUBLIC_URL: http://127.0.0.1:5177
+      DATABASE_URL: postgres://edupath:${REVIEW_DB_PASSWORD}@db:5432/edupath?sslmode=disable
+      JWT_SECRET: ${REVIEW_JWT_SECRET}
+      AI_BUDGET_MICRO_USD: "0"
+    read_only: true
+    tmpfs: ["/tmp"]
+  bootstrap:
+    image: edupath-app:review
+    profiles: ["ops"]
+    command: ["bootstrap"]
+    environment:
+      <<: *operations
+      BOOTSTRAP_USERNAME: review.admin
+      BOOTSTRAP_PASSWORD: ${REVIEW_ADMIN_PASSWORD}
+    read_only: true
+    tmpfs: ["/tmp"]
+  seed:
+    image: edupath-app:review
+    profiles: ["ops"]
+    command: ["seed-classroom"]
+    # The demo command deliberately accepts only localhost development DBs.
+    network_mode: service:db
+    environment:
+      <<: *operations
+      DATABASE_URL: postgres://edupath:${REVIEW_DB_PASSWORD}@127.0.0.1:5432/edupath?sslmode=disable
+      DEMO_PASSWORD: ${REVIEW_DEMO_PASSWORD}
+    read_only: true
+    tmpfs: ["/tmp"]
+volumes:
+  postgres:
+  uploads:

@@ -66,6 +66,8 @@ func run() error {
 		return a.InitBudget(ctx)
 	case "bootstrap":
 		return a.Bootstrap(ctx, os.Getenv("BOOTSTRAP_USERNAME"), os.Getenv("BOOTSTRAP_PASSWORD"))
+	case "bootstrap-empty":
+		return a.BootstrapEmpty(ctx, os.Getenv("BOOTSTRAP_USERNAME"), os.Getenv("BOOTSTRAP_PASSWORD"))
 	case "seed-classroom":
 		host := poolConfig.ConnConfig.Host
 		if config.Production || (host != "localhost" && host != "127.0.0.1" && host != "::1") {

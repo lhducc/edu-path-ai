@@ -3,7 +3,13 @@ import { ArrowRight, BookOpen, Monitor } from "lucide-react";
 import { api, type User } from "../../shared/api/api";
 import { Logo } from "../../shared/ui/components";
 
-export function Login({ onLogin, notice = "" }: { onLogin: (u: User) => Promise<void>; notice?: string }) {
+export function Login({
+  onLogin,
+  notice = "",
+}: {
+  onLogin: (u: User) => Promise<void>;
+  notice?: string;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -43,9 +49,6 @@ export function Login({ onLogin, notice = "" }: { onLogin: (u: User) => Promise<
           src="/assets/edupath-robot-cutout.png"
           alt="Robot AI đồng hành cùng hai bạn học sinh đọc sách và khám phá kiến thức"
         />
-        <span className="login-foot">
-          EduPath AI · Hành trình học tập thông minh
-        </span>
       </div>
       <div className="login-form-wrap">
         <div className="mobile-login-logo">
@@ -102,6 +105,19 @@ export function Login({ onLogin, notice = "" }: { onLogin: (u: User) => Promise<
           </a>
         </div>
       </div>
+      <footer className="login-footer">
+        <span className="login-foot">
+          EduPath AI · Hành trình học tập thông minh
+        </span>
+        <div className="login-attribution">
+          <span>
+            Giáo viên Tin Học: <strong>Phan Thanh Thuỳ</strong>
+          </span>
+          <span>
+            Trường: <strong>Tiểu Học Và Trung Học Cơ Sở Cái Dầu</strong>
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }

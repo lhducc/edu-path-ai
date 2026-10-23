@@ -14,8 +14,8 @@ RUN go mod download
 COPY src/be/ ./
 RUN CGO_ENABLED=0 go build -trimpath -o /edupath ./cmd/edupath
 
-FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates poppler-utils && rm -rf /var/lib/apt/lists/* && useradd -u 10001 -m edupath && mkdir /data && chown edupath /data
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends ca-certificates poppler-utils && rm -rf /var/lib/apt/lists/* && useradd -u 10001 -m edupath && mkdir /data && chown edupath /data
 WORKDIR /app
 COPY --from=backend /edupath /app/edupath
 COPY --from=frontend /web/dist /app/web

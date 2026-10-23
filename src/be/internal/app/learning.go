@@ -39,11 +39,26 @@ func (a *App) Lesson(ctx context.Context, u domain.User, id string) (map[string]
 	if err != nil {
 		return nil, err
 	}
-	chunks, err := Rows(ctx, a.DB, `SELECT c.id,c.page,c.content,v.title source_title,v.version_label FROM chunks c JOIN knowledge_versions v ON v.id=c.version_id WHERE c.lesson_id=$1 AND v.school_id=$2 AND v.subject=$3 AND v.grade=$4 AND v.active AND v.status='PUBLISHED' ORDER BY c.position`, id, u.SchoolID, u.SubjectCode(), u.GradeLevel())
+	chunks, err := Rows(ctx, a.DB, `SELECT c.id,c.page,c.printed_page,c.section_id,c.content,v.title source_title,v.version_label,author.name author,reviewer.name reviewer FROM chunks c JOIN knowledge_versions v ON v.id=c.version_id JOIN users author ON author.id=v.uploaded_by LEFT JOIN users reviewer ON reviewer.id=v.published_by WHERE c.lesson_id=$1 AND v.school_id=$2 AND v.subject=$3 AND v.grade=$4 AND v.active AND v.status='PUBLISHED' ORDER BY c.position`, id, u.SchoolID, u.SubjectCode(), u.GradeLevel())
 	if err != nil {
 		return nil, err
 	}
 	lesson["chunks"] = chunks
+	sections, err := Rows(ctx, a.DB, `SELECT id,title,position FROM lesson_sections WHERE lesson_id=$1 ORDER BY position,id`, id)
+	if err != nil {
+		return nil, err
+	}
+	lesson["sections"] = sections
+	sectionPages, err := Rows(ctx, a.DB, `SELECT p.section_id,p.version_id,p.page,p.printed_page,v.title FROM knowledge_section_pages p JOIN knowledge_versions v ON v.id=p.version_id JOIN knowledge_documents d ON d.id=v.document_id WHERE d.lesson_id=$1 AND v.school_id=$2 AND v.subject=$3 AND v.grade=$4 AND v.active AND v.status='PUBLISHED' ORDER BY p.section_id,p.printed_page,p.page`, id, u.SchoolID, u.SubjectCode(), u.GradeLevel())
+	if err != nil {
+		return nil, err
+	}
+	lesson["sectionPages"] = sectionPages
+	shared, err := Rows(ctx, a.DB, `SELECT c.id,c.content,c.page,c.printed_page,v.title source_title,v.version_label FROM chunks c JOIN knowledge_versions v ON v.id=c.version_id JOIN knowledge_documents d ON d.id=v.document_id WHERE d.shared AND v.school_id=$2 AND v.subject=$3 AND v.grade=$4 AND v.active AND v.status='PUBLISHED' AND `+lessonKnowledgeScope+` ORDER BY v.title,c.position LIMIT 30`, id, u.SchoolID, u.SubjectCode(), u.GradeLevel())
+	if err != nil {
+		return nil, err
+	}
+	lesson["sharedSources"] = shared
 	return lesson, nil
 }
 
@@ -55,7 +70,7 @@ type LessonInput struct {
 }
 
 func (a *App) CreateLesson(ctx context.Context, u domain.User, in LessonInput) (string, error) {
-	if !u.Can("SUBJECT_HEAD", u.SubjectCode(), "") {
+	if !u.Can("ADMIN", "", "") {
 		return "", Forbidden
 	}
 	if in.Title == "" || in.Chapter == "" || in.Position < 1 || len(in.Units) == 0 || len(in.Units) > 20 {
@@ -63,7 +78,11 @@ func (a *App) CreateLesson(ctx context.Context, u domain.User, in LessonInput) (
 	}
 	id := ID()
 	err := a.Change(ctx, u, "CURRICULUM_CREATED", id, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, "INSERT INTO lessons(id,school_id,chapter,title,position,subject,grade) VALUES($1,$2,$3,$4,$5,$6,$7)", id, u.SchoolID, in.Chapter, in.Title, in.Position, u.SubjectCode(), u.GradeLevel()); err != nil {
+		var chapter string
+		if err := tx.QueryRow(ctx, `INSERT INTO curriculum_chapters(id,school_id,subject,grade,title,position) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(school_id,subject,grade,title) DO UPDATE SET title=EXCLUDED.title RETURNING id`, ID(), u.SchoolID, u.SubjectCode(), u.GradeLevel(), in.Chapter, in.Position).Scan(&chapter); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, "INSERT INTO lessons(id,school_id,chapter,title,position,subject,grade,chapter_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)", id, u.SchoolID, in.Chapter, in.Title, in.Position, u.SubjectCode(), u.GradeLevel(), chapter); err != nil {
 			return err
 		}
 		for _, title := range in.Units {
@@ -338,6 +357,7 @@ func (a *App) CompleteItem(ctx context.Context, u domain.User, id string) error 
 }
 
 type CommentInput struct {
+	ArtifactID string `json:"artifactId"`
 	StudentID  string `json:"studentId"`
 	Body       string `json:"body"`
 	Visibility string `json:"visibility"`
@@ -360,7 +380,16 @@ func (a *App) Comment(ctx context.Context, u domain.User, in CommentInput) error
 	}
 	id := ID()
 	return a.Change(ctx, u, "COMMENT_CREATED", id, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, "INSERT INTO teacher_comments(id,teacher_id,student_id,body,visibility,subject,grade) VALUES($1,$2,$3,$4,$5,$6,$7)", id, u.ID, in.StudentID, in.Body, in.Visibility, u.SubjectCode(), u.GradeLevel())
+		if in.ArtifactID != "" {
+			var allowed bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM ai_artifacts f JOIN ai_calls c ON c.id=f.id WHERE f.id=$1 AND c.user_id=$2 AND c.task='LEARNING_FEEDBACK' AND c.subject=$3 AND c.grade=$4 AND c.state='SETTLED' AND f.entity_ids @> $5::jsonb)`, in.ArtifactID, u.ID, u.SubjectCode(), u.GradeLevel(), string(JSON([]string{in.StudentID}))).Scan(&allowed); err != nil {
+				return err
+			}
+			if !allowed {
+				return Forbidden
+			}
+		}
+		_, err := tx.Exec(ctx, "INSERT INTO teacher_comments(id,teacher_id,student_id,body,visibility,subject,grade,ai_artifact_id) VALUES($1,$2,$3,$4,$5,$6,$7,NULLIF($8,''))", id, u.ID, in.StudentID, in.Body, in.Visibility, u.SubjectCode(), u.GradeLevel(), in.ArtifactID)
 		return err
 	})
 }

@@ -1,5 +1,23 @@
 # 14 — Open Decisions / Do Not Assume
 
+Confirmed23/10 after real generation test: owner accepts the current demo temporarily and requests **plan only** for self-contained text questions that do not rely on absent figures/tables or arbitrary memorized bit strings. Implementation, any automatic checks and quality evaluation are deferred; do not change current generation policy or existing drafts or call paid regeneration based on this feedback. Details in docs53.
+
+Confirmed 23/10 assessment demo setup: owner authorized the three areas in docs53, including real DeepSeek for owner-operated generation and temporary same-username student passwords/no first-login for both agreed classes. Local5180 is now populated; the earlier owner-guided stop has been superseded only for these three areas. No automatic paid generation, wider setup redesign, AI class-summary feature or public deployment is authorized by this step.
+
+Confirmed 23/10 ongoing parity requirement: future screen, navigation and role/workspace changes must be synchronized across preview and authenticated FE against the latest approved decisions, including removal of obsolete entry points. Preserve newer knowledge changes. Shared workspaces do not imply merged backend roles or expanded permissions. Document remaining backend gaps and verify both modes before claiming full completion; see AGENTS section8 and docs28 section13. This is a working rule, not a claim that all existing discrepancies have been repaired.
+
+Confirmed 23/10 navigation: the approved preview school sidebar is the shared menu for preview and authenticated Admin. Student cohorts have their own entry; staff permissions and assignments belong inside Cán bộ nhà trường. Preserve the newer KnowledgeWorkspace (docs49) in the authenticated app. Sidebar parity does not certify full school-setup workflow parity; prototype profile-first enrollment/account handover remains an integration gap in docs31–32.
+
+Confirmed 23/10 fresh setup: [52_CLEAN_PILOT_SETUP_AND_RELEASE_DATA.md](52_CLEAN_PILOT_SETUP_AND_RELEASE_DATA.md). Owner guides a new empty local school at localhost:5180. Keep previous 5177 data, paid AI disabled, later promote the approved data snapshot rather than reseeding/reprocessing on production. Load-test synthetic records belong only to a clone; no automatic roster import or public deployment is authorized by this initialization.
+
+Confirmed 23/10: [49_SECTION_CARDS_AND_LESSON_ASSIGNMENTS.md](49_SECTION_CARDS_AND_LESSON_ASSIGNMENTS.md) supersedes document 48's restriction on Subject Head publication. Heads manage authoring/review/publication within assigned subject scope and delegate per lesson. School Admin owns structure. Upload multiple PDFs at lesson level, then reuse pages across section cards. Student study uses focused viewport with book left/AI right and explicit starter questions; no auto paid calls.
+
+Confirmed knowledge workspace: [48_SUBJECT_KNOWLEDGE_WORKSPACE.md](48_SUBJECT_KNOWLEDGE_WORKSPACE.md) replaces implicit Subject Head publication. Use individual editor/reviewer grants, Admin-owned curriculum structure, independent document versions and approved shared glossary. Upload does not authorize paid OCR/vision. No shared subject account; no automatic extra grants to existing teachers.
+
+Confirmed 22/10 AI/self-study scope: [46_AI_PILOT_AND_STRUCTURED_SELF_STUDY_PLAN.md](46_AI_PILOT_AND_STRUCTURED_SELF_STUDY_PLAN.md). No section prerequisite locks; prioritize Lesson 3 assessment/revision and Lesson 4 self-study. Total AI budget 200,000 VND across providers/document processing. Exact solution-reveal thresholds, document reader and cloud setup remain open; no paid AI or public deployment performed.
+
+Confirmed 22/10: late entry now requires teacher approval and shares the existing exam deadline; location remains proposal-only, not collected. See [45_LATE_ADMISSION_AND_STUDENT_EXAM_UX.md](45_LATE_ADMISSION_AND_STUDENT_EXAM_UX.md), which supersedes earlier blanket late-entry denial.
+
 Security remediation decisions and verification now live in 41_SECURITY_REMEDIATION.md: restricted runtime DB, explicit trusted proxy, fail-closed secrets/money configuration, atomic AI request quota and authoritative year closure. This does not enable paid AI or authorize public deployment.
 
 School setup clarification20/10: [31_SCHOOL_SETUP_IMPLEMENTATION_PLAN.md](31_SCHOOL_SETUP_IMPLEMENTATION_PLAN.md) records confirmed requirements, open proposals, FE/BE tasks, dependencies and acceptance criteria. Code remains FE-first; do not treat the proposed code format, year lifecycle or parent/reset policy as finalized backend decisions.
@@ -169,6 +187,8 @@ Need follow repository:
 Product requirement is live enough for waiting room/session monitoring.
 
 ## 18. Deployment and production SLA
+
+23/10 pilot decisions are recorded in [51_PILOT_SCHOOL_SETUP.md](51_PILOT_SCHOOL_SETUP.md): 2026–2027, separate admin/teaching accounts, two classes and homeroom assignment. Owner explicitly requested skipping first-login for the 70 pilot accounts and student passwords equal to usernames, including the public demo. This is a scoped data exception; it does not remove the global first-login policy or establish readiness for regular production.
 
 Not defined.
 

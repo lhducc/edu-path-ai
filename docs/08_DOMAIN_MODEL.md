@@ -1,5 +1,11 @@
 # 08 — Domain Model and Data Design
 
+Migration 018 adds `knowledge_lesson_editors`, many-to-many `knowledge_section_pages`, derived physical PDF page counts and source-selection revision counters. Reusing page 15 in two sections stores two references to one private PDF; it does not duplicate/crop the file. Source-version publication remains the approval boundary. See [49](49_SECTION_CARDS_AND_LESSON_ASSIGNMENTS.md).
+
+Migration 017 adds scoped `knowledge_permissions`, `curriculum_chapters`, `lesson_sections`, `knowledge_documents`, document-scoped pending/published version constraints, revision counters, editor/submission/review attribution and chunk section/printed-page provenance. Published revisions remain active until replacement publication; other documents stay active. See [48_SUBJECT_KNOWLEDGE_WORKSPACE.md](48_SUBJECT_KNOWLEDGE_WORKSPACE.md).
+
+Migration 014 adds `session_admissions` (one request per session/student; PENDING/APPROVED/REJECTED with decision actor/times). Pending applicants are not participants; approved applicants use the existing session clock. See [45_LATE_ADMISSION_AND_STUDENT_EXAM_UX.md](45_LATE_ADMISSION_AND_STUDENT_EXAM_UX.md). No location data is collected.
+
 Security migration 012 adds persistent AI request slots and preserved campaign quota; 013 adds academic-year PREPARING/ACTIVE/CLOSED plus server/DB write guards. Historical reads remain allowed; global identity/knowledge is independent. See 41_SECURITY_REMEDIATION.md.
 
 21/10/2026 implementation in progress: migration 011 adds `quiz_decks` (authoring/revision), `quiz_deliveries` (class-specific practice snapshot), `quiz_attempts` (student-owned submission with retry key), `classroom_tests` (one-class common-test record linked to existing Assessment/TestSession), and `classroom_roster` (eligible roster snapshot). Cleared answers retain a null-choice revision tombstone; participants gain a last-seen timestamp. CREATED/CANCELLED states extend the existing session constraints. Migration 011 is now applied to the local database and its integration tests pass; see documents 37 and 38. Broader multi-variant modeling remains deferred.
@@ -509,3 +515,9 @@ High-value:
 See `19_LIFELONG_LMS_WORKFLOWS.md` for the confirmed Cohort/StudentProfile/Enrollment, first-login gate, question-bank versions, isolated practice attempts and published gradebook. RoleAssignment represents current course authorization; Enrollment preserves class history independently. A cohort is not an academic year or a grade. GradeEntry is an explicit teacher-controlled record, separate from the objective attempt result and mastery evidence. No practice-to-formal-mastery weighting or term-average formula is decided.
 
 Latest correction: `20_CLASS_CURRICULUM_AND_STAFF_SCOPE.md`. Student course authorization is projected from enrollment + ClassSubject, not granted one subject at intake. SubjectHead scope is per subject without class; Admin/Parent identities have school scope. The effective_assignments view centralizes those scopes while preserving legacy compatibility.
+
+
+## AI integration checkpoint (22/10/2026)
+Migration 015 adds assistant_turns scoped by user/school/course/lesson/conversation/activity. Migration 016 adds optional teacher_comments.ai_artifact_id for attributable AI-assisted drafts. See [47_AI_FEATURE_INTEGRATION.md](47_AI_FEATURE_INTEGRATION.md).
+
+Migration 019: a class optionally references a same-school `homeroom_teacher_id`; a year is required and a teacher can have one homeroom per year. This responsibility grants no additional authentication role. See [51_PILOT_SCHOOL_SETUP.md](51_PILOT_SCHOOL_SETUP.md).

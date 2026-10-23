@@ -1,0 +1,10 @@
+# Opt-in local AI only. See scripts/start-ai-review.ps1; never use for public hosting.
+services:
+  api:
+    environment:
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:?Local DeepSeek key is required}
+      DEEPSEEK_MODEL: deepseek-flash
+      GEMINI_API_KEY: ""
+      AI_BUDGET_MICRO_USD: "50000"
+      AI_INPUT_PRICE: "300000"
+      AI_OUTPUT_PRICE: "1200000"

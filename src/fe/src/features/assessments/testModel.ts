@@ -38,6 +38,12 @@ export type TestRoom = {
   startedAt?: number;
   endAt?: number;
   released: boolean;
+  lateRequests?: {
+    student_id: string;
+    name: string;
+    username: string;
+    requested_at: string;
+  }[];
 };
 export type TestPlan = TestConfig & {
   id: string;
@@ -361,7 +367,7 @@ export function updateTestRoom(
       }
       if (next.shuffleChoices)
         p.questions = p.questions.map((q) => {
-          if (!q.shuffleSafe || q.groupId) return q;
+          if (!q.shuffleSafe || q.groupId || [q.stem, q.explanation || "", ...q.choices].some(text => /(đáp án|phương án|cả|câu)\s+[ABCD](\b|\s)|[ABCD]\s+(và|hoặc)\s+[ABCD]|tất cả.*trên|các.*trên.*đúng/i.test(text))) return q;
           const choices = shuffled<{ text: string; index: number }>(
             q.choices.map((text: string, index: number) => ({ text, index })),
           );

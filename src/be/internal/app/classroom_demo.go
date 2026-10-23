@@ -89,6 +89,8 @@ func (a *App) SeedClassroomDemo(ctx context.Context, password string) error {
    INSERT INTO classes(id,school_id,name,grade,academic_year_id) VALUES('classroom-demo-6a1','classroom-demo','6A1',6,'classroom-demo-year') ON CONFLICT DO NOTHING;
    INSERT INTO class_subjects VALUES('classroom-demo-6a1','classroom-demo','TIN6') ON CONFLICT DO NOTHING;
    INSERT INTO lessons(id,school_id,chapter,title,position,subject,grade) VALUES('classroom-demo-lesson','classroom-demo','Tin học cơ bản','Thiết bị, thông tin và an toàn tài khoản',1,'TIN6',6) ON CONFLICT DO NOTHING;
+   INSERT INTO curriculum_chapters(id,school_id,subject,grade,title,position) VALUES('classroom-demo-chapter','classroom-demo','TIN6',6,'Tin học cơ bản',1) ON CONFLICT DO NOTHING;
+   UPDATE lessons SET chapter_id=(SELECT id FROM curriculum_chapters WHERE school_id='classroom-demo' AND subject='TIN6' AND grade=6 AND title='Tin học cơ bản') WHERE id='classroom-demo-lesson' AND chapter_id IS NULL;
    INSERT INTO knowledge_units VALUES('classroom-demo-devices','classroom-demo-lesson','Thiết bị máy tính'),('classroom-demo-data','classroom-demo-lesson','Thông tin và dữ liệu'),('classroom-demo-safety','classroom-demo-lesson','An toàn tài khoản') ON CONFLICT DO NOTHING`); err != nil {
 			return err
 		}

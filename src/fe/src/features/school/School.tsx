@@ -38,7 +38,9 @@ const sourceStates: Record<string, string> = {
   UPLOADED: "Đã tải lên",
   PROCESSING: "Đang xử lý",
   PROCESSING_FAILED: "Xử lý thất bại",
-  READY_FOR_REVIEW: "Chờ tổ trưởng kiểm tra",
+  DRAFT: "Bản nháp",
+  READY_FOR_REVIEW: "Đang biên soạn",
+  SUBMITTED: "Chờ duyệt",
   PUBLISHED: "Đã xuất bản",
   ARCHIVED: "Đã lưu trữ",
 };
@@ -103,6 +105,7 @@ const actionLabels: Record<string, string> = {
   USER_STATUS_CHANGED: "Đổi trạng thái tài khoản",
   SCHOOL_YEARS_SAVED: "Cập nhật năm học",
   SCHOOL_CLASSES_SAVED: "Cập nhật lớp học",
+  CLASS_HOMEROOM_ASSIGNED: "Phân công chủ nhiệm",
   SCHOOL_SUBJECTS_SAVED: "Cập nhật môn học",
   INSTALLATION_BOOTSTRAPPED: "Khởi tạo nhà trường",
 };
@@ -841,6 +844,13 @@ export function SchoolAdmin({
                         <>
                           <td>
                             <strong>{r.name}</strong>
+                            {view === "classes" && (
+                              <small className="muted">
+                                {" "}
+                                · Chủ nhiệm:{" "}
+                                {r.homeroom_teacher_name || "Chưa phân công"}
+                              </small>
+                            )}
                           </td>
                           {view === "years" ? (
                             <>
@@ -883,6 +893,17 @@ export function SchoolAdmin({
                             >
                               Chỉnh sửa
                             </button>
+                            {view === "classes" && (
+                              <button
+                                className="text-button"
+                                onClick={() => {
+                                  setError("");
+                                  setEditing({ ...r, mode: "homeroom" });
+                                }}
+                              >
+                                Chủ nhiệm
+                              </button>
+                            )}
                             {view === "classes" && (
                               <button
                                 className="text-button"
@@ -944,13 +965,15 @@ export function SchoolAdmin({
           title={
             editing.mode === "users"
               ? "Thêm tài khoản nhân sự"
-              : editing.mode === "curriculum"
-                ? `Chương trình · ${editing.name}`
-                : editing.mode === "detail"
-                  ? "Hồ sơ tài khoản"
-                  : ["remove", "unlink"].includes(editing.mode)
-                    ? "Xác nhận gỡ phân công"
-                    : `${editing.id || editing.code ? "Chỉnh sửa" : "Thêm"} ${names[editing.mode]?.toLowerCase() || "phân công"}`
+              : editing.mode === "homeroom"
+                ? `Chủ nhiệm · ${editing.name}`
+                : editing.mode === "curriculum"
+                  ? `Chương trình · ${editing.name}`
+                  : editing.mode === "detail"
+                    ? "Hồ sơ tài khoản"
+                    : ["remove", "unlink"].includes(editing.mode)
+                      ? "Xác nhận gỡ phân công"
+                      : `${editing.id || editing.code ? "Chỉnh sửa" : "Thêm"} ${names[editing.mode]?.toLowerCase() || "phân công"}`
           }
           close={() => setEditing(null)}
         >
@@ -959,7 +982,50 @@ export function SchoolAdmin({
               {error}
             </p>
           )}
-          {selectedUser ? (
+          {editing.mode === "homeroom" ? (
+            <form
+              onSubmit={(e) =>
+                submit(e, async (f) => {
+                  await api(`/admin/classes/${editing.id}/homeroom`, "PUT", {
+                    teacherId: f.get("teacherId"),
+                  });
+                })
+              }
+            >
+              <label>
+                Giáo viên chủ nhiệm
+                <select
+                  name="teacherId"
+                  defaultValue={editing.homeroom_teacher_id || ""}
+                >
+                  <option value="">Chưa phân công</option>
+                  {users
+                    .filter(
+                      (u) =>
+                        u.active &&
+                        assignments.some(
+                          (a) =>
+                            a.user_id === u.id &&
+                            a.role === "TEACHER" &&
+                            a.class_id === editing.id,
+                        ),
+                    )
+                    .map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name} · @{u.username}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <p className="muted">
+                Chọn giáo viên đang dạy lớp. Mỗi giáo viên chủ nhiệm một lớp
+                trong cùng năm học.
+              </p>
+              <button className="button primary" disabled={busy}>
+                Lưu phân công
+              </button>
+            </form>
+          ) : selectedUser ? (
             <div className="stack">
               <div className="person-cell">
                 <span className="avatar">{selectedUser.name.slice(0, 1)}</span>
@@ -1616,7 +1682,7 @@ export function StaffOverview({
     };
   }, [head, ctx.preview]);
   const pending = (sources || []).filter((s) =>
-    ["READY_FOR_REVIEW", "PROCESSING_FAILED"].includes(s.status),
+    ["SUBMITTED", "READY_FOR_REVIEW", "PROCESSING_FAILED"].includes(s.status),
   );
   const sessions = (d.sessions || []).filter((s: Row) =>
     ["WAITING_ROOM", "IN_PROGRESS"].includes(s.state),
@@ -1629,7 +1695,7 @@ export function StaffOverview({
         action={
           <button
             className="button primary"
-            onClick={() => ctx.navigate(head ? "knowledge" : "teacher")}
+            onClick={() => ctx.navigate(head ? "knowledge" : "test-plans")}
           >
             {head ? "Mở quản lý nguồn" : "Quản lý kiểm tra"}
             <ArrowRight size={16} />
@@ -1679,7 +1745,7 @@ export function StaffOverview({
                   </div>
                   <button
                     className="text-button"
-                    onClick={() => ctx.navigate("teacher", s.id)}
+                    onClick={() => ctx.navigate("test-room", s.id)}
                   >
                     Mở phòng <ChevronRight size={16} />
                   </button>

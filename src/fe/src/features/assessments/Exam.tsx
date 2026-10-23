@@ -4,9 +4,7 @@ import {
   Check,
   CheckCheck,
   Clock3,
-  LoaderCircle,
   ShieldCheck,
-  WifiOff,
   Users,
 } from "lucide-react";
 import {
@@ -21,6 +19,7 @@ import { Badge, Empty, Modal } from "../../shared/ui/components";
 import type { Context } from "../../app/App";
 import { useFocusMode } from "../../app/useFocusMode";
 import { QuizTakingTemplate } from "../../shared/quiz/QuizTakingTemplate";
+import { ExamSaveStatus } from "./ExamSaveStatus";
 const previewQuestions = [
   {
     id: "pq1",
@@ -52,7 +51,11 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
       : null,
   );
   const [index, setIndex] = useState(0);
-  useFocusMode(session?.state === "IN_PROGRESS");
+  useFocusMode(
+    session?.state === "IN_PROGRESS" &&
+      !session?.admission_status &&
+      !session?.submitted_at,
+  );
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [flags, setFlags] = useState<Record<string, boolean>>({});
   const [clearing, setClearing] = useState(false);
@@ -151,7 +154,13 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   }, []);
   const sendEvent = useCallback(
     (type: string) => {
-      if (ctx.preview || session?.state !== "IN_PROGRESS") return;
+      if (
+        ctx.preview ||
+        session?.state !== "IN_PROGRESS" ||
+        session.admission_status ||
+        session.submitted_at
+      )
+        return;
       const eventId = crypto.randomUUID().replaceAll("-", "");
       void api(`/sessions/${id}/events`, "POST", {
         id: eventId,
@@ -159,7 +168,13 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
         clientAt: new Date().toISOString(),
       }).catch(() => {});
     },
-    [id, ctx.preview, session?.state],
+    [
+      id,
+      ctx.preview,
+      session?.state,
+      session?.admission_status,
+      session?.submitted_at,
+    ],
   );
   useEffect(() => {
     const reportAway = (value: boolean) => {
@@ -169,8 +184,13 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
     };
     const visibility = () => reportAway(document.hidden);
     const blur = () => reportAway(true);
-    const focus = () => { if (!document.hidden) reportAway(false); };
-    const fullscreen = () => sendEvent(document.fullscreenElement ? "FULLSCREEN_RETURN" : "FULLSCREEN_EXIT");
+    const focus = () => {
+      if (!document.hidden) reportAway(false);
+    };
+    const fullscreen = () =>
+      sendEvent(
+        document.fullscreenElement ? "FULLSCREEN_RETURN" : "FULLSCREEN_EXIT",
+      );
     const online = () => sendEvent("RECONNECTED");
     const unload = (e: BeforeUnloadEvent) => {
       if (Object.keys(pendingRef.current).length) {
@@ -215,18 +235,22 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
       pendingRef.current = next;
       return next;
     });
+    savePending();
+  }
+  function savePending(retry = false) {
     setSaving(true);
-    serial.current = serial.current
-      .catch(() => {})
-      .then(async () => {
-        try {
-          await flush();
-        } catch {
-          // Pending status and retry remain visible in the quiz until sync succeeds.
-        } finally {
-          setSaving(false);
-        }
-      });
+    const operation: Promise<void> = serial.current.catch(() => {}).then(async () => {
+      try {
+        await flush();
+        if (retry) ctx.notify("Đã lưu các đáp án còn chờ.", "success");
+      } catch (error) {
+        if (retry) ctx.notify((error as Error).message);
+      } finally {
+        // A queued save still owns the busy state until its own request finishes.
+        if (serial.current === operation) setSaving(false);
+      }
+    });
+    serial.current = operation;
   }
   async function submit(expired = false) {
     if (submitting || session?.submitted_at) return;
@@ -254,6 +278,7 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   useEffect(() => {
     if (
       session?.state === "IN_PROGRESS" &&
+      !session.admission_status &&
       seconds === 0 &&
       session.end_at &&
       !session.submitted_at &&
@@ -262,56 +287,99 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
       expiredSent.current = true;
       void submit(true);
     }
-  }, [seconds, session?.state, session?.submitted_at]);
+  }, [
+    seconds,
+    session?.state,
+    session?.submitted_at,
+    session?.admission_status,
+  ]);
   if (!session) return <Empty title="Đang kết nối phòng kiểm tra…" />;
-  if (session.state === "CANCELLED") return <Empty title="Phòng kiểm tra đã được hủy" />;
+  if (session.admission_status && session.admission_status !== "APPROVED") {
+    const pending = session.admission_status === "PENDING";
+    return (
+      <div className="exam-state-page">
+        <section className="panel waiting-room" aria-live="polite">
+          <Users size={45} />
+          <h2>
+            {pending
+              ? "Đang chờ giáo viên duyệt"
+              : session.admission_status === "REJECTED"
+                ? "Yêu cầu chưa được chấp thuận"
+                : "Phòng kiểm tra đã kết thúc"}
+          </h2>
+          <strong>{session.title}</strong>
+          <p>
+            {pending
+              ? "Em sẽ được vào làm khi giáo viên chấp thuận. Thời gian kết thúc vẫn theo cả lớp."
+              : session.admission_status === "REJECTED"
+                ? "Em hãy liên hệ giáo viên để được hướng dẫn."
+                : "Yêu cầu vào trễ không còn hiệu lực."}
+          </p>
+          <button
+            className="button secondary"
+            onClick={() => ctx.navigate("tests")}
+          >
+            Quay lại nhập mã
+          </button>
+        </section>
+      </div>
+    );
+  }
+  if (session.state === "CANCELLED")
+    return <Empty title="Phòng kiểm tra đã được hủy" />;
   if (session.state === "WAITING_ROOM")
     return (
-      <div className="panel waiting-room">
-        <Users size={45} color="#76a57b" />
-        <Badge>Đã vào phòng</Badge>
-        <h2>{session.title}</h2>
-        <p>
-          Giáo viên chưa bắt đầu bài kiểm tra.
-          <br />
-          Em hãy giữ trang này mở và chuẩn bị sẵn sàng.
-        </p>
-        <span className="spinner" />
-        <div className="join-note">
-          <ShieldCheck size={20} />
-          Câu hỏi chỉ được gửi khi giáo viên bắt đầu.
-        </div>
+      <div className="exam-state-page">
+        <section className="panel waiting-room">
+          <Users size={45} color="#76a57b" />
+          <Badge>Đã vào phòng</Badge>
+          <h2>{session.title}</h2>
+          <p>
+            Giáo viên chưa bắt đầu bài kiểm tra.
+            <br />
+            Em hãy giữ trang này mở và chuẩn bị sẵn sàng.
+          </p>
+          <span className="spinner" />
+          <div className="join-note">
+            <ShieldCheck size={20} />
+            Câu hỏi chỉ được gửi khi giáo viên bắt đầu.
+          </div>
+        </section>
       </div>
     );
   if (session.submitted_at || session.state === "COMPLETED")
     return (
-      <div className="panel waiting-room">
-        <CheckCheck size={50} color="#57996e" />
-        <h2>
-          {ctx.preview
-            ? "Đã kết thúc lượt thử giao diện"
-            : "Bài làm đã được nộp"}
-        </h2>
-        <p>
-          {ctx.preview
-            ? "Các lựa chọn vừa rồi chỉ dùng để thử thiết kế, không tạo kết quả học tập."
-            : session.released_at
-              ? "Giáo viên đã công bố kết quả. Em có thể xem trong mục Tiến bộ."
-              : "Giáo viên sẽ công bố kết quả sau khi xem xét bài làm."}
-        </p>
-        {Object.keys(pending).length > 0 && (
-          <p className="danger-note">
-            Có đáp án chưa được xác nhận lưu trước khi hết giờ. Kết quả chỉ dùng
-            đáp án server đã nhận.
+      <div className="exam-state-page">
+        <section className="panel waiting-room">
+          <div className="exam-submitted-icon" aria-hidden="true">
+            <CheckCheck size={40} />
+          </div>
+          <h2>
+            {ctx.preview
+              ? "Đã kết thúc lượt thử giao diện"
+              : "Bài làm đã được nộp"}
+          </h2>
+          <p>
+            {ctx.preview
+              ? "Các lựa chọn vừa rồi chỉ dùng để thử thiết kế, không tạo kết quả học tập."
+              : session.released_at
+                ? "Giáo viên đã công bố kết quả. Em có thể xem trong mục Tiến bộ."
+                : "Giáo viên sẽ công bố kết quả sau khi xem xét bài làm."}
           </p>
-        )}
-        <button
-          className="button primary"
-          onClick={() => ctx.navigate("profile")}
-        >
-          Xem tiến bộ
-          <ArrowRight size={16} />
-        </button>
+          {Object.keys(pending).length > 0 && (
+            <p className="danger-note">
+              Có đáp án chưa kịp lưu trước khi hết giờ. Bài làm chỉ tính các đáp
+              án đã lưu thành công.
+            </p>
+          )}
+          <button
+            className="button primary"
+            onClick={() => ctx.navigate("profile")}
+          >
+            Xem tiến bộ
+            <ArrowRight size={16} />
+          </button>
+        </section>
       </div>
     );
   const questions: Row[] = session.questions || [];
@@ -324,8 +392,15 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
     try {
       if (!ctx.preview) {
         await serial.current;
-        await api(`/sessions/${id}/answers/${qid}`, "DELETE", { revision: ++latestRevision.current });
-        setPending((old) => { const next = { ...old }; delete next[qid]; pendingRef.current = next; return next; });
+        await api(`/sessions/${id}/answers/${qid}`, "DELETE", {
+          revision: ++latestRevision.current,
+        });
+        setPending((old) => {
+          const next = { ...old };
+          delete next[qid];
+          pendingRef.current = next;
+          return next;
+        });
       }
       setAnswers((previous) => {
         const next = { ...previous };
@@ -340,13 +415,6 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   }
   return (
     <div className="practice-workspace exam-workspace">
-      {offline && (
-        <div className="connection-banner" role="status">
-          <WifiOff size={17} />
-          Kết nối đang gián đoạn. Giữ trang mở, kiểm tra trạng thái lưu trước
-          khi nộp.
-        </div>
-      )}
       <div className="exam-heading">
         <div>
           <h1>{session.title}</h1>
@@ -393,47 +461,18 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
             <Check size={17} />
           </button>
         }
-        assistantStatus={
-          <>
-            <div
-              className={`save-status ${Object.keys(pending).length ? "unsaved" : ""}`}
-              aria-live="polite"
-            >
-              {saving ? <LoaderCircle size={15} /> : <CheckCheck size={15} />}
-              <span>
-                {ctx.preview
-                  ? "Lựa chọn minh họa, không lưu server"
-                  : saving
-                    ? "Đang lưu…"
-                    : Object.keys(pending).length
-                      ? `${Object.keys(pending).length} đáp án chưa lưu`
-                      : ctx.prototype
-                        ? "Đáp án đã lưu trong phiên minh họa"
-                        : "Đáp án đã được server xác nhận"}
-              </span>
-            </div>
-            {Object.keys(pending).length > 0 && (
-              <button
-                className="text-button"
-                onClick={async () => {
-                  try {
-                    await flush();
-                    ctx.notify("Đã lưu các đáp án còn chờ.", "success");
-                  } catch (error) {
-                    ctx.notify((error as Error).message);
-                  }
-                }}
-              >
-                Thử lưu lại
-              </button>
-            )}
-            <div className="exam-warning">
-              {ctx.prototype
-                ? "Bản thiết kế chưa ghi sự kiện giám sát thật."
-                : "Hệ thống ghi nhận chuyển tab và mất kết nối để giáo viên xem xét. Sự kiện không phải kết luận gian lận."}
-            </div>
-          </>
+        saveStatus={
+          <ExamSaveStatus
+            answered={answered}
+            total={questions.length}
+            pending={Object.keys(pending).length}
+            saving={saving || clearing}
+            offline={offline}
+            preview={!!(ctx.preview || ctx.prototype)}
+            onRetry={() => savePending(true)}
+          />
         }
+        monitoringEnabled={!ctx.preview && !ctx.prototype}
       />
       {confirm && (
         <Modal

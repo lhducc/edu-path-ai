@@ -1,0 +1,11 @@
+# Read-only acceptance copy; never use this override with the owner pilot project.
+services:
+  api:
+    image: edupath-app:release-candidate
+    environment:
+      PUBLIC_URL: http://localhost:5181
+    ports: !override ["127.0.0.1:5181:8080"]
+  migrate:
+    image: edupath-app:release-candidate
+  bootstrap:
+    image: edupath-app:release-candidate

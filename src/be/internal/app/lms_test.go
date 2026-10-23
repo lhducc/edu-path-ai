@@ -46,7 +46,7 @@ func TestIntakeActivationResetAndEnrollmentHistory(t *testing.T) {
 	if c[0]["temporaryPassword"] == c[1]["temporaryPassword"] {
 		t.Fatal("shared password")
 	}
-	if c[0]["username"] != "hs.k01.000123" {
+	if c[0]["username"] != "annm000123" {
 		t.Fatal("leading zero lost")
 	}
 	if _, err = a.Intake(ctx, admin, in); err == nil {

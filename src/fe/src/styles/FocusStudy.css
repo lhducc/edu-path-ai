@@ -1,4 +1,27 @@
 /* Focused study uses the available viewport; scrolling never grows the chat or question map. */
+.focus-shell .study-heading {margin: 0 0 16px}
+.focus-shell .study-heading h1 {font-size:26px;margin:4px 0}
+.focus-shell .study-reading-grid {grid-template-columns:minmax(0,1fr) clamp(340px,30vw,440px);gap:20px;align-items:start}
+.focus-shell .study-reading-grid .reading {max-height:calc(100dvh - 155px);overflow:auto;min-width:0;padding:20px}
+.focus-shell .study-reading-grid .lesson-assistant-panel {top:0;height:calc(100dvh - 155px);max-height:none;min-height:400px}
+.reading .knowledge-page-grid {grid-template-columns:1fr}
+.reading .knowledge-page-card img {height:auto;max-height:none;background:white}
+.reading .knowledge-parts-grid {grid-template-columns:1fr}
+.study-mobile-section,.study-book > summary,.study-book-close {display:none}
+@media(max-width:900px){
+  .study-mobile-section {display:grid;gap:6px;margin-bottom:12px;font-size:14px;font-weight:600}
+  .study-mobile-section select {width:100%;min-height:44px}
+  .focus-shell .study-reading-grid {gap:12px}
+  .focus-shell .study-reading-grid .study-book {padding:12px 16px}
+  .study-book > summary {display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;color:#0879ac;font-weight:700;list-style:none}
+  .study-book > summary::-webkit-details-marker {display:none}
+  .study-book summary small {display:block;font-size:12px;font-weight:400;color:#537184;margin-top:3px}
+  .study-book[open] .study-book-content {margin-top:16px}
+  .study-book-close {display:flex;margin-top:16px;min-height:44px}
+  .focus-shell .study-reading-grid .lesson-assistant-panel {height:max(440px,calc(100dvh - 310px))}
+}
+.practice-chat .chat-suggestion {display:block;text-align:left;margin-top:8px;max-width:100%;white-space:normal}
+@media(max-width:900px){.focus-shell .study-reading-grid {grid-template-columns:1fr}.focus-shell .study-reading-grid .reading{max-height:none}.focus-shell .study-reading-grid .lesson-assistant-panel{position:static;min-height:0}.focus-shell .study-heading h1{font-size:22px}}
 .app-shell.focus-shell .sidebar,
 .app-shell.focus-shell .topbar,
 .app-shell.focus-shell .course-context,
@@ -10,6 +33,7 @@
 .app-shell.focus-shell .main-shell,
 .app-shell.focus-shell:not(.exam-shell) .main-shell {
   margin-left: 0;
+  padding-bottom: 0;
   height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -276,7 +300,7 @@
   }
 }
 .practice-question-actions .question-navigation {
-  margin: 0;
+  margin: 0 0 0 auto;
 }
 .practice-question-actions .button {
   white-space: nowrap;
@@ -415,15 +439,37 @@
   font-size: 15px;
   line-height: 1.7;
 }
-.assistant-session-status {
-  font-size: 13px;
-  line-height: 1.6;
-  overflow: auto;
-  min-height: 0;
-  flex: 1;
-}
-.assistant-session-status .save-status {
-  font-size: 13px;
+.quiz-save-region {flex-shrink: 0;}
+.exam-save-status {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border: 1px solid var(--line); background: #f4f8fb; border-radius: 12px; padding: 12px 16px; color: #496879;}
+.exam-save-message {display: flex; align-items: center; gap: 12px; min-width: 0;}
+.exam-save-message > svg {flex-shrink: 0;}
+.exam-save-message > div {display: grid; gap: 4px;}
+.exam-save-message strong {font-size: 15px;}
+.exam-save-message span {font-size: 14px; line-height: 1.5;}
+.exam-save-status[data-save-state="saved"] {color: #226848; border-color: #c5e4d4; background: #f0faf4;}
+.exam-save-status[data-save-state="saving"] {color: #08698d; border-color: #bce5f4; background: #effaff;}
+.exam-save-status[data-save-state="offline"],.exam-save-status[data-save-state="unsaved"] {color: #86540c; border-color: #efd39a; background: #fff8e9;}
+.exam-save-status[data-save-state="saving"] .exam-save-message > svg {animation: exam-save-spin 1s linear infinite;}
+@keyframes exam-save-spin {to {transform: rotate(360deg);}}
+@media (prefers-reduced-motion: reduce) {.exam-save-status[data-save-state="saving"] .exam-save-message > svg {animation: none;}}
+.quiz-helper .exam-monitoring-info {flex-shrink: 0; border: 1px solid #cfe4f0; background: #f2f9fd; border-radius: 12px; padding: 12px 14px; color: #35596d;}
+.exam-monitoring-info > summary {display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; min-height: 44px;}
+.exam-monitoring-info > summary::-webkit-details-marker {display: none;}
+.exam-monitoring-info > summary > svg {flex-shrink: 0;}
+.exam-monitoring-info > summary > svg:last-child {margin-left: auto;}
+.exam-monitoring-info[open] > summary > svg:last-child {transform: rotate(180deg);}
+.exam-monitoring-info summary span {display: grid; gap: 4px; min-width: 0;}
+.exam-monitoring-info summary strong {font-size: 15px;}
+.exam-monitoring-info summary small {font-size: 13px; line-height: 1.5;}
+.exam-monitoring-info p {font-size: 14px; line-height: 1.65; margin: 12px 0 0;}
+.assistant-locked .assistant-encouragement {overflow: auto; min-height: 0;}
+.quiz-taking-template[data-quiz-kind="exam"] .quiz-helper {overflow: auto;}
+.quiz-taking-template[data-quiz-kind="exam"] .assistant-locked {flex: none; height: auto;}
+.quiz-taking-template[data-quiz-kind="exam"] .assistant-encouragement {overflow: visible; margin-bottom: 0;}
+@media (max-width: 900px) {
+  .quiz-save-region {padding-block: 8px; margin: 0;}
+  .focus-shell .quiz-questions,
+  .focus-shell .practice-chat {scroll-margin-top: 152px;}
 }
 .locked-composer {
   display: flex;
@@ -498,3 +544,15 @@
     scroll-behavior: auto;
   }
 }
+
+.learning-text { line-height: 1.75; overflow-wrap: anywhere; word-break: normal; }
+.learning-text p { white-space: normal; margin: 0 0 .85em; }
+.learning-text p:last-child { margin-bottom: 0; }
+.learning-text ol, .learning-text ul { margin: .5em 0 1em; padding-left: 1.65em; }
+.learning-text li { margin: .5em 0; padding-left: .2em; }
+.learning-text code { font: .95em ui-monospace, monospace; padding: .12em .3em; background: #e7f3fa; border-radius: 4px; white-space: pre-wrap; }
+.learning-text strong { font-weight: 700; }
+
+.knowledge-workspace textarea { line-height: 1.75; letter-spacing: normal; tab-size: 4; white-space: pre-wrap; }
+
+.learning-text.source-extract p { white-space: pre-wrap; tab-size: 4; }

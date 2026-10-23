@@ -16,10 +16,15 @@ import (
 )
 
 type BookInput struct {
-	Title     string `json:"title"`
-	Publisher string `json:"publisher"`
-	Version   string `json:"version"`
-	Series    string `json:"series"`
+	Revision   int    `json:"revision"`
+	LessonID   string `json:"lessonId"`
+	SectionID  string `json:"sectionId"`
+	DocumentID string `json:"documentId"`
+	Shared     bool   `json:"shared"`
+	Title      string `json:"title"`
+	Publisher  string `json:"publisher"`
+	Version    string `json:"version"`
+	Series     string `json:"series"`
 }
 
 func validateBookInput(u domain.User, in BookInput) (BookInput, error) {
@@ -37,14 +42,17 @@ func validateBookInput(u domain.User, in BookInput) (BookInput, error) {
 }
 
 func (a *App) UploadBook(ctx context.Context, u domain.User, in BookInput, filename string, reader io.Reader) (string, error) {
-	if !u.Can("SUBJECT_HEAD", u.SubjectCode(), "") {
-		return "", Forbidden
+	if err := a.requireLessonEditor(ctx, u, in.LessonID); err != nil {
+		return "", err
 	}
 	validated, validationErr := validateBookInput(u, in)
 	if validationErr != nil {
 		return "", validationErr
 	}
 	in = validated
+	if err := a.validateDocumentScope(ctx, u, in); err != nil {
+		return "", err
+	}
 	if err := os.MkdirAll(a.Config.DataDir, 0700); err != nil {
 		return "", err
 	}
@@ -76,7 +84,14 @@ func (a *App) UploadBook(ctx context.Context, u domain.User, in BookInput, filen
 		return "", Fail(400, "UPLOAD_INVALID", "Chỉ nhận tệp PDF hợp lệ.")
 	}
 	err = a.Change(ctx, u, "KNOWLEDGE_UPLOADED", id, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `INSERT INTO knowledge_versions(id,school_id,title,book_series,publisher,version_label,filename,checksum,status,uploaded_by,subject,grade,processing_requested_by) VALUES($1,$2,$3,$9,$4,$5,$6,$7,'UPLOADED',$8,$10,$11,$8)`, id, u.SchoolID, in.Title, in.Publisher, in.Version, filepath.Base(filename), hex.EncodeToString(hash.Sum(nil)), u.ID, in.Series, u.SubjectCode(), u.GradeLevel())
+		document := in.DocumentID
+		if document == "" {
+			document = ID()
+			if _, err := tx.Exec(ctx, `INSERT INTO knowledge_documents(id,school_id,subject,grade,lesson_id,section_id,title,shared,created_by) VALUES($1,$2,$3,$4,NULLIF($5,''),NULLIF($6,''),$7,$8,$9)`, document, u.SchoolID, u.SubjectCode(), u.GradeLevel(), in.LessonID, in.SectionID, in.Title, in.Shared, u.ID); err != nil {
+				return err
+			}
+		}
+		_, err := tx.Exec(ctx, `INSERT INTO knowledge_versions(id,school_id,title,book_series,publisher,version_label,filename,checksum,status,uploaded_by,subject,grade,processing_requested_by,document_id,updated_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'DRAFT',$9,$10,$11,$9,$12,$9)`, id, u.SchoolID, in.Title, in.Series, in.Publisher, in.Version, filepath.Base(filename), hex.EncodeToString(hash.Sum(nil)), u.ID, u.SubjectCode(), u.GradeLevel(), document)
 		return err
 	})
 	if err != nil {
@@ -85,26 +100,39 @@ func (a *App) UploadBook(ctx context.Context, u domain.User, in BookInput, filen
 	return id, err
 }
 func (a *App) Books(ctx context.Context, u domain.User) ([]map[string]any, error) {
-	if !u.Can("SUBJECT_HEAD", u.SubjectCode(), "") && !u.Can("ADMIN", "", "") {
-		return nil, Forbidden
-	}
-	return Rows(ctx, a.DB, "SELECT id,title,book_series,publisher,version_label,status,active,error,created_at,(SELECT count(*) FROM chunks c WHERE c.version_id=v.id) chunk_count FROM knowledge_versions v WHERE school_id=$1 AND subject=$2 AND grade=$3 ORDER BY created_at DESC", u.SchoolID, u.SubjectCode(), u.GradeLevel())
-}
-func (a *App) Book(ctx context.Context, u domain.User, id string) (map[string]any, error) {
-	if !u.Can("SUBJECT_HEAD", u.SubjectCode(), "") {
-		return nil, Forbidden
-	}
-	m, err := One(ctx, a.DB, "SELECT id,title,publisher,version_label,book_series,status,error FROM knowledge_versions WHERE id=$1 AND school_id=$2 AND subject=$3 AND grade=$4", id, u.SchoolID, u.SubjectCode(), u.GradeLevel())
+	r, err := a.KnowledgeRights(ctx, u)
 	if err != nil {
 		return nil, err
 	}
-	c, err := Rows(ctx, a.DB, "SELECT id,lesson_id,page,position,content FROM chunks WHERE version_id=$1 ORDER BY position", id)
+	if !r.View {
+		return nil, Forbidden
+	}
+	return Rows(ctx, a.DB, `SELECT v.id,v.revision,v.document_id,v.title,v.filename,v.book_series,v.publisher,v.version_label,v.status,v.active,v.error,v.created_at,v.updated_at,d.lesson_id,d.section_id,COALESCE(d.shared,false) shared,author.name author,editor.name editor,reviewer.name reviewer,(SELECT count(*) FROM chunks c WHERE c.version_id=v.id) chunk_count FROM knowledge_versions v LEFT JOIN knowledge_documents d ON d.id=v.document_id JOIN users author ON author.id=v.uploaded_by LEFT JOIN users editor ON editor.id=v.updated_by LEFT JOIN users reviewer ON reviewer.id=v.published_by WHERE v.school_id=$1 AND v.subject=$2 AND v.grade=$3 AND ($4 OR (v.active AND v.status='PUBLISHED') OR EXISTS(SELECT 1 FROM knowledge_permissions k WHERE k.school_id=v.school_id AND k.user_id=$5 AND k.subject=v.subject AND k.grade=v.grade AND k.can_edit) OR EXISTS(SELECT 1 FROM knowledge_lesson_editors e WHERE e.lesson_id=d.lesson_id AND e.user_id=$5)) ORDER BY v.updated_at DESC,v.id`, u.SchoolID, u.SubjectCode(), u.GradeLevel(), r.Review, u.ID)
+}
+func (a *App) Book(ctx context.Context, u domain.User, id string) (map[string]any, error) {
+	r, err := a.KnowledgeRights(ctx, u)
+	if err != nil {
+		return nil, err
+	}
+	if !r.View {
+		return nil, Forbidden
+	}
+	m, err := One(ctx, a.DB, `SELECT v.id,v.revision,v.document_id,v.title,v.filename,v.book_series,v.publisher,v.version_label,v.status,v.error,v.review_note,v.submitted_at,d.lesson_id,d.section_id,COALESCE(d.shared,false) shared,author.name author,editor.name editor,reviewer.name reviewer FROM knowledge_versions v LEFT JOIN knowledge_documents d ON d.id=v.document_id JOIN users author ON author.id=v.uploaded_by LEFT JOIN users editor ON editor.id=v.updated_by LEFT JOIN users reviewer ON reviewer.id=v.published_by WHERE v.id=$1 AND v.school_id=$2 AND v.subject=$3 AND v.grade=$4 AND ($5 OR (v.active AND v.status='PUBLISHED') OR EXISTS(SELECT 1 FROM knowledge_permissions k WHERE k.school_id=v.school_id AND k.user_id=$6 AND k.subject=v.subject AND k.grade=v.grade AND k.can_edit) OR EXISTS(SELECT 1 FROM knowledge_lesson_editors e WHERE e.lesson_id=d.lesson_id AND e.user_id=$6))`, id, u.SchoolID, u.SubjectCode(), u.GradeLevel(), r.Review, u.ID)
+	if err != nil {
+		return nil, Forbidden
+	}
+	c, err := Rows(ctx, a.DB, `SELECT id,lesson_id,section_id,page,printed_page,position,content FROM chunks WHERE version_id=$1 ORDER BY position`, id)
+	if err != nil {
+		return nil, err
+	}
 	m["chunks"] = c
+	history, err := Rows(ctx, a.DB, `SELECT a.action,a.created_at,actor.name actor FROM audit_logs a LEFT JOIN users actor ON actor.id=a.actor_id WHERE a.school_id=$1 AND a.entity_id=$2 AND a.action LIKE 'KNOWLEDGE_%' ORDER BY a.created_at DESC LIMIT 30`, u.SchoolID, id)
+	m["history"] = history
 	return m, err
 }
 func (a *App) EditBookMetadata(ctx context.Context, u domain.User, id string, in BookInput) error {
-	if !u.Can("SUBJECT_HEAD", u.SubjectCode(), "") {
-		return Forbidden
+	if err := a.requireSourceEditor(ctx, u, id); err != nil {
+		return err
 	}
 	validated, err := validateBookInput(u, in)
 	if err != nil {
@@ -113,74 +141,38 @@ func (a *App) EditBookMetadata(ctx context.Context, u domain.User, id string, in
 	in = validated
 	details := map[string]any{"after": in}
 	return a.Change(ctx, u, "KNOWLEDGE_METADATA_EDITED", id, func(tx pgx.Tx) error {
-		prior, err := One(ctx, tx, "SELECT title,publisher,version_label,book_series,status FROM knowledge_versions WHERE id=$1 AND school_id=$2 AND subject=$3 AND grade=$4 FOR UPDATE", id, u.SchoolID, u.SubjectCode(), u.GradeLevel())
+		prior, err := One(ctx, tx, "SELECT title,publisher,version_label,book_series,status,revision FROM knowledge_versions WHERE id=$1 AND school_id=$2 AND subject=$3 AND grade=$4 FOR UPDATE", id, u.SchoolID, u.SubjectCode(), u.GradeLevel())
 		if err != nil {
 			return err
 		}
 		state := stringValue(prior, "status")
-		if state != "UPLOADED" && state != "PROCESSING_FAILED" && state != "READY_FOR_REVIEW" {
+		if in.Revision != 0 && in.Revision != intValue(prior, "revision") {
+			return Fail(409, "STALE_REVISION", "Tài liệu đã được người khác cập nhật. Tải lại trước khi sửa thông tin.")
+		}
+		if state != "DRAFT" && state != "PROCESSING_FAILED" && state != "READY_FOR_REVIEW" {
 			return InvalidState
 		}
 		details["before"] = prior
-		return checkChanged(tx.Exec(ctx, "UPDATE knowledge_versions SET title=$2,publisher=$3,version_label=$4,book_series=$5 WHERE id=$1", id, in.Title, in.Publisher, in.Version, in.Series))
+		return checkChanged(tx.Exec(ctx, "UPDATE knowledge_versions SET title=$2,publisher=$3,version_label=$4,book_series=$5,updated_by=$6,updated_at=now(),revision=revision+1 WHERE id=$1", id, in.Title, in.Publisher, in.Version, in.Series, u.ID))
 	}, details)
 }
 func (a *App) MapChunk(ctx context.Context, u domain.User, id, lesson string) error {
-	if !u.Can("SUBJECT_HEAD", u.SubjectCode(), "") {
+	if err := a.requireKnowledge(ctx, u, "edit"); err != nil {
+		return err
+	}
+	m, err := One(ctx, a.DB, `SELECT version_id FROM chunks WHERE id=$1`, id)
+	if err != nil {
 		return Forbidden
 	}
+	if err = a.requireSourceEditor(ctx, u, stringValue(m, "version_id")); err != nil {
+		return err
+	}
 	return a.Change(ctx, u, "KNOWLEDGE_CHUNK_MAPPED", id, func(tx pgx.Tx) error {
-		return checkChanged(tx.Exec(ctx, `UPDATE chunks c SET lesson_id=l.id FROM knowledge_versions v,lessons l WHERE c.id=$1 AND c.version_id=v.id AND v.school_id=$3 AND v.subject=$4 AND v.grade=$5 AND v.status='READY_FOR_REVIEW' AND l.id=$2 AND l.school_id=v.school_id AND l.subject=v.subject AND l.grade=v.grade`, id, lesson, u.SchoolID, u.SubjectCode(), u.GradeLevel()))
+		return checkChanged(tx.Exec(ctx, `UPDATE chunks c SET lesson_id=l.id FROM knowledge_versions v,lessons l WHERE c.id=$1 AND c.version_id=v.id AND v.school_id=$3 AND v.subject=$4 AND v.grade=$5 AND v.status='READY_FOR_REVIEW' AND (v.document_id IS NULL OR EXISTS(SELECT 1 FROM knowledge_documents d WHERE d.id=v.document_id AND d.lesson_id=l.id)) AND l.id=$2 AND l.school_id=v.school_id AND l.subject=v.subject AND l.grade=v.grade`, id, lesson, u.SchoolID, u.SubjectCode(), u.GradeLevel()))
 	})
 }
 func (a *App) BookAction(ctx context.Context, u domain.User, id, action string) error {
-	if !u.Can("SUBJECT_HEAD", u.SubjectCode(), "") {
-		return Forbidden
-	}
-	return a.Change(ctx, u, "KNOWLEDGE_"+action, id, func(tx pgx.Tx) error {
-		m, err := One(ctx, tx, "SELECT status FROM knowledge_versions WHERE id=$1 AND school_id=$2 AND subject=$3 AND grade=$4 FOR UPDATE", id, u.SchoolID, u.SubjectCode(), u.GradeLevel())
-		if err != nil {
-			return err
-		}
-		state := stringValue(m, "status")
-		switch action {
-		case "retry":
-			if state != "PROCESSING_FAILED" {
-				return InvalidState
-			}
-			_, err = tx.Exec(ctx, "UPDATE knowledge_versions SET status='UPLOADED',error='',processing_requested_by=$2 WHERE id=$1", id, u.ID)
-			return err
-		case "publish":
-			if state != "READY_FOR_REVIEW" {
-				return InvalidState
-			}
-			var total, invalid int
-			if err = tx.QueryRow(ctx, "SELECT count(*),count(*) FILTER(WHERE lesson_id IS NULL OR embedding IS NULL OR embedding_model<>$2) FROM chunks WHERE version_id=$1", id, a.Config.EmbeddingModel).Scan(&total, &invalid); err != nil {
-				return err
-			}
-			if total == 0 || invalid > 0 {
-				return Fail(409, "KNOWLEDGE_NOT_READY", "Gán bài học cho tất cả đoạn và hoàn thành embedding trước khi xuất bản.")
-			}
-			old, err := Rows(ctx, tx, "UPDATE knowledge_versions SET status='ARCHIVED',active=false WHERE school_id=$1 AND subject=$2 AND grade=$3 AND active RETURNING id", u.SchoolID, u.SubjectCode(), u.GradeLevel())
-			if err != nil {
-				return err
-			}
-			for _, v := range old {
-				if err = a.Audit(ctx, tx, u, "KNOWLEDGE_ARCHIVED", stringValue(v, "id"), map[string]any{"replacedBy": id}); err != nil {
-					return err
-				}
-			}
-			_, err = tx.Exec(ctx, "UPDATE knowledge_versions SET status='PUBLISHED',active=true,reviewed_by=$2,published_by=$2 WHERE id=$1", id, u.ID)
-			return err
-		case "archive":
-			if state != "PUBLISHED" {
-				return InvalidState
-			}
-			_, err = tx.Exec(ctx, "UPDATE knowledge_versions SET status='ARCHIVED',active=false WHERE id=$1", id)
-			return err
-		}
-		return InvalidState
-	})
+	return a.ReviewKnowledge(ctx, u, id, action, "")
 }
 
 // SplitPages preserves page provenance and never rewrites academic wording.
@@ -241,7 +233,7 @@ func (a *App) ProcessOne(ctx context.Context) error {
 	u, authErr := a.User(ctx, stringValue(rows[0], "requested_by"))
 	u.ActiveSubject = stringValue(rows[0], "subject")
 	u.ActiveGrade = intValue(rows[0], "grade")
-	if authErr != nil || !u.Can("SUBJECT_HEAD", u.SubjectCode(), "") {
+	if authErr != nil || a.requireSourceEditor(ctx, u, id) != nil {
 		if _, err = tx.Exec(ctx, "UPDATE knowledge_versions SET status='PROCESSING_FAILED',error='Người yêu cầu xử lý không còn quyền. Tổ trưởng hợp lệ cần kiểm tra và thử lại.' WHERE id=$1", id); err != nil {
 			return err
 		}
@@ -251,7 +243,7 @@ func (a *App) ProcessOne(ctx context.Context) error {
 		}
 		return tx.Commit(ctx)
 	}
-	if _, err = tx.Exec(ctx, "UPDATE knowledge_versions SET status='PROCESSING',processing_updated_at=now() WHERE id=$1", id); err != nil {
+	if _, err = tx.Exec(ctx, "UPDATE knowledge_versions SET status='PROCESSING',processing_updated_at=now(),revision=revision+1 WHERE id=$1", id); err != nil {
 		return err
 	}
 	if err = a.Audit(ctx, tx, u, "KNOWLEDGE_PROCESSING_STARTED", id, map[string]any{}); err != nil {
@@ -297,6 +289,12 @@ func (a *App) process(ctx context.Context, u domain.User, id string) error {
 		return Fail(422, "EXTRACTION_FAILED", "Không có văn bản phù hợp hoặc số đoạn quá lớn. Cần kiểm tra PDF/OCR.")
 	}
 	for i, p := range parts {
+		if a.Config.GeminiKey == "" {
+			if _, err = a.DB.Exec(ctx, `INSERT INTO chunks(id,version_id,page,position,content) VALUES($1,$2,$3,$4,$5) ON CONFLICT(version_id,position) DO UPDATE SET content=EXCLUDED.content,embedding=NULL,embedding_model=''`, ID(), id, p.Page, i, p.Content); err != nil {
+				return err
+			}
+			continue
+		}
 		var already bool
 		if err = a.DB.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM chunks WHERE version_id=$1 AND position=$2 AND content=$3 AND embedding_model=$4 AND embedding IS NOT NULL)", id, i, p.Content, a.Config.EmbeddingModel).Scan(&already); err != nil {
 			return err
@@ -311,9 +309,12 @@ func (a *App) process(ctx context.Context, u domain.User, id string) error {
 		if _, err = a.DB.Exec(ctx, "INSERT INTO chunks(id,version_id,page,position,content,embedding,embedding_model) VALUES($1,$2,$3,$4,$5,$6::vector,$7) ON CONFLICT(version_id,position) DO UPDATE SET content=EXCLUDED.content,embedding=EXCLUDED.embedding,embedding_model=EXCLUDED.embedding_model", ID(), id, p.Page, i, p.Content, Vector(v), a.Config.EmbeddingModel); err != nil {
 			return err
 		}
-		if _, err = a.DB.Exec(ctx, "UPDATE knowledge_versions SET processing_updated_at=now() WHERE id=$1", id); err != nil {
+		if _, err = a.DB.Exec(ctx, "UPDATE knowledge_versions SET processing_updated_at=now(),revision=revision+1 WHERE id=$1", id); err != nil {
 			return err
 		}
+	}
+	if _, err = a.DB.Exec(ctx, `UPDATE chunks c SET lesson_id=d.lesson_id,section_id=d.section_id FROM knowledge_versions v JOIN knowledge_documents d ON d.id=v.document_id WHERE c.version_id=v.id AND v.id=$1`, id); err != nil {
+		return err
 	}
 	return a.Change(ctx, u, "KNOWLEDGE_READY_FOR_REVIEW", id, func(tx pgx.Tx) error {
 		_, err := tx.Exec(ctx, "UPDATE knowledge_versions SET status='READY_FOR_REVIEW',error='' WHERE id=$1", id)

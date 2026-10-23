@@ -1,0 +1,25 @@
+.school-dialog:has(.ai-question-source) {
+  width: min(640px, calc(100vw - 32px));
+}
+.ai-question-source {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.ai-question-source > p {
+  margin: 0;
+}
+.ai-question-source > .button {
+  justify-self: end;
+}
+.ai-feedback {
+  display: grid;
+  gap: 12px;
+  margin-block: 16px;
+}
+.ai-feedback > p {
+  margin: 0;
+}
+.ai-feedback > .button {
+  justify-self: start;
+}

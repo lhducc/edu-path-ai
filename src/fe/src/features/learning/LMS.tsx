@@ -11,7 +11,6 @@ import {
 } from "../../shared/ui/components";
 import { PageTitle } from "../school/School";
 
-
 export function CredentialSlip({
   rows,
   onClose,
@@ -133,9 +132,11 @@ export function ParentProvision({
 export function Intake({
   ctx,
   embedded = false,
+  view = "all",
 }: {
   ctx: Context;
   embedded?: boolean;
+  view?: "all" | "cohorts" | "students";
 }) {
   const [catalog, setCatalog] = useState<Row>({ cohorts: [], students: [] }),
     [cohort, setCohort] = useState(""),
@@ -183,48 +184,65 @@ export function Intake({
       {!embedded && (
         <>
           <PageTitle
-            title="Khóa & nhập học"
-            description="Một hồ sơ học sinh, nhiều năm học. Mã và tên đăng nhập được giữ ổn định."
+            title={view === "cohorts" ? "Khóa học sinh" : "Khóa & nhập học"}
+            showTitle={false}
           />
         </>
       )}
       <div className="page-actions">
-        <button className="button secondary" onClick={() => setForm("cohort")}>
-          Tạo khóa
-        </button>
-        <button className="button primary" onClick={() => setForm("intake")}>
-          Nhập danh sách học sinh
-        </button>
+        {view !== "students" && (
+          <button
+            className="button secondary"
+            onClick={() => setForm("cohort")}
+          >
+            Tạo khóa
+          </button>
+        )}
+        {view === "students" && !catalog.cohorts.length && (
+          <button
+            className="button secondary"
+            onClick={() => ctx.navigate("cohorts")}
+          >
+            Tạo khóa học sinh
+          </button>
+        )}
+        {view !== "cohorts" && (
+          <button className="button primary" onClick={() => setForm("intake")}>
+            Nhập danh sách học sinh
+          </button>
+        )}
       </div>
-      <Section title="Danh mục khóa">
-        <div className="table-scroll">
-          <ResponsiveTable className="data-table">
-            <thead>
-              <tr>
-                <th>Khóa</th>
-                <th>Mã khóa</th>
-                <th>Năm nhập học</th>
-              </tr>
-            </thead>
-            <tbody>
-              {catalog.cohorts.map((c: Row) => (
-                <tr key={c.id}>
-                  <td>{c.name}</td>
-                  <td>{c.code}</td>
-                  <td>{c.entry_year}</td>
-                </tr>
-              ))}
-              {!catalog.cohorts.length && (
+      {view !== "students" && (
+        <Section title="Danh mục khóa">
+          <div className="table-scroll">
+            <ResponsiveTable className="data-table">
+              <thead>
                 <tr>
-                  <td colSpan={3}>
-                    Chưa có khóa. Tạo khóa trước khi nhập học.
-                  </td>
+                  <th>Khóa</th>
+                  <th>Mã khóa</th>
+                  <th>Năm nhập học</th>
                 </tr>
-              )}
-            </tbody>
-          </ResponsiveTable>
-        </div>
-      </Section>
+              </thead>
+              <tbody>
+                {catalog.cohorts.map((c: Row) => (
+                  <tr key={c.id}>
+                    <td>{c.name}</td>
+                    <td>{c.code}</td>
+                    <td>{c.entry_year}</td>
+                  </tr>
+                ))}
+                {!catalog.cohorts.length && (
+                  <tr>
+                    <td colSpan={3}>
+                      Chưa có khóa. Tạo khóa trước khi nhập học.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </ResponsiveTable>
+          </div>
+        </Section>
+      )}
       {credentials.length > 0 ? (
         <CredentialSlip rows={credentials} onClose={() => setCredentials([])} />
       ) : (
@@ -251,7 +269,7 @@ export function Intake({
                     Mã khóa
                     <input
                       name="code"
-                      placeholder="k01"
+                      placeholder="k1"
                       pattern="[a-z][a-z0-9]{1,11}"
                       maxLength={12}
                       required
@@ -418,69 +436,71 @@ export function Intake({
           )}
         </>
       )}
-      <Section title="Học sinh đã có mã">
-        <input
-          type="search"
-          aria-label="Tìm hồ sơ học sinh"
-          placeholder="Mã, họ tên hoặc khóa…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <div className="table-scroll">
-          <ResponsiveTable>
-            <thead>
-              <tr>
-                <th>Học sinh</th>
-                <th>Khóa</th>
-                <th>Lớp hiện tại</th>
-                <th>Kích hoạt</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {catalog.students
-                .filter((s: Row) =>
-                  `${s.name} ${s.student_code} ${s.cohort_name}`
-                    .toLocaleLowerCase("vi")
-                    .includes(search.toLocaleLowerCase("vi")),
-                )
-                .map((s: Row) => (
-                  <tr key={s.id}>
-                    <td>
-                      <strong>{s.name}</strong>
-                      <br />
-                      {s.student_code} · @{s.username}
-                    </td>
-                    <td>{s.cohort_name}</td>
-                    <td>
-                      {s.class_name || "Chưa xếp lớp"} · {s.year_name}
-                    </td>
-                    <td>
-                      {s.must_change_password
-                        ? "Chưa đổi mật khẩu"
-                        : "Đã kích hoạt"}
-                    </td>
-                    <td>
-                      <button
-                        className="text-button"
-                        onClick={() =>
-                          run(async () => {
-                            setHistory(
-                              await api(`/students/${s.id}/enrollments`),
-                            );
-                            setStudent(s);
-                          })
-                        }
-                      >
-                        Lịch sử & chuyển lớp
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </ResponsiveTable>
-        </div>
-      </Section>
+      {view !== "cohorts" && (
+        <Section title="Học sinh đã có mã">
+          <input
+            type="search"
+            aria-label="Tìm hồ sơ học sinh"
+            placeholder="Mã, họ tên hoặc khóa…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <div className="table-scroll">
+            <ResponsiveTable>
+              <thead>
+                <tr>
+                  <th>Học sinh</th>
+                  <th>Khóa</th>
+                  <th>Lớp hiện tại</th>
+                  <th>Kích hoạt</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {catalog.students
+                  .filter((s: Row) =>
+                    `${s.name} ${s.student_code} ${s.cohort_name}`
+                      .toLocaleLowerCase("vi")
+                      .includes(search.toLocaleLowerCase("vi")),
+                  )
+                  .map((s: Row) => (
+                    <tr key={s.id}>
+                      <td>
+                        <strong>{s.name}</strong>
+                        <br />
+                        {s.student_code} · @{s.username}
+                      </td>
+                      <td>{s.cohort_name}</td>
+                      <td>
+                        {s.class_name || "Chưa xếp lớp"} · {s.year_name}
+                      </td>
+                      <td>
+                        {s.must_change_password
+                          ? "Chưa đổi mật khẩu"
+                          : "Đã kích hoạt"}
+                      </td>
+                      <td>
+                        <button
+                          className="text-button"
+                          onClick={() =>
+                            run(async () => {
+                              setHistory(
+                                await api(`/students/${s.id}/enrollments`),
+                              );
+                              setStudent(s);
+                            })
+                          }
+                        >
+                          Lịch sử & chuyển lớp
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </ResponsiveTable>
+          </div>
+        </Section>
+      )}
       {student && (
         <Modal
           title={`Lịch sử · ${student.name} (${student.student_code})`}

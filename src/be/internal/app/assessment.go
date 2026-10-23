@@ -81,14 +81,14 @@ func (a *App) SaveAssessment(ctx context.Context, u domain.User, id string, in A
 			}
 			for _, source := range q.SourceIDs {
 				var scoped bool
-				if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM chunks c JOIN knowledge_versions v ON v.id=c.version_id JOIN knowledge_units k ON k.lesson_id=c.lesson_id WHERE c.id=$1 AND k.id=$2 AND v.school_id=$3 AND v.subject=$4 AND v.grade=$5 AND v.status='PUBLISHED' AND v.active)`, source, q.UnitID, u.SchoolID, u.SubjectCode(), u.GradeLevel()).Scan(&scoped); err != nil {
+				if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM chunks c JOIN knowledge_versions v ON v.id=c.version_id LEFT JOIN knowledge_documents sd ON sd.id=v.document_id JOIN knowledge_units k ON (k.lesson_id=c.lesson_id OR (sd.shared AND EXISTS(SELECT 1 FROM chunks lc JOIN knowledge_versions lv ON lv.id=lc.version_id WHERE lc.lesson_id=k.lesson_id AND lv.school_id=v.school_id AND lv.subject=v.subject AND lv.grade=v.grade AND lv.book_series=v.book_series AND lv.active AND lv.status='PUBLISHED'))) WHERE c.id=$1 AND k.id=$2 AND v.school_id=$3 AND v.subject=$4 AND v.grade=$5 AND v.status='PUBLISHED' AND v.active)`, source, q.UnitID, u.SchoolID, u.SubjectCode(), u.GradeLevel()).Scan(&scoped); err != nil {
 					return err
 				}
 				if !scoped {
 					return Fail(400, "VALIDATION", "Nguồn câu hỏi không thuộc bài học đã được xuất bản.")
 				}
 			}
-			if _, err := tx.Exec(ctx, "INSERT INTO questions(id,assessment_id,unit_id,stem,choices,correct,explanation,weight,difficulty,origin,source_ids,position,bank_version_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NULLIF($13,''))", ID(), id, q.UnitID, q.Stem, JSON(q.Choices), q.Correct, q.Explanation, q.Weight, q.Difficulty, q.Origin, JSON(q.SourceIDs), i, q.BankVersionID); err != nil {
+			if _, err := tx.Exec(ctx, "INSERT INTO questions(id,assessment_id,unit_id,stem,choices,correct,explanation,weight,difficulty,origin,source_ids,position,bank_version_id,shuffle_safe,group_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NULLIF($13,''),$14,$15)", ID(), id, q.UnitID, q.Stem, JSON(q.Choices), q.Correct, q.Explanation, q.Weight, q.Difficulty, q.Origin, JSON(q.SourceIDs), i, q.BankVersionID, q.ShuffleSafe, q.GroupID); err != nil {
 				return err
 			}
 		}
@@ -97,7 +97,7 @@ func (a *App) SaveAssessment(ctx context.Context, u domain.User, id string, in A
 	return id, err
 }
 func questions(ctx context.Context, q Queryer, id string) ([]domain.Question, error) {
-	rows, err := q.Query(ctx, "SELECT id,unit_id,stem,choices,correct,explanation,weight,difficulty,source_ids,position,origin,COALESCE(bank_version_id,'') FROM questions WHERE assessment_id=$1 ORDER BY position", id)
+	rows, err := q.Query(ctx, "SELECT id,unit_id,stem,choices,correct,explanation,weight,difficulty,source_ids,position,origin,COALESCE(bank_version_id,''),shuffle_safe,group_id FROM questions WHERE assessment_id=$1 ORDER BY position", id)
 	if err != nil {
 		return nil, err
 	}
@@ -106,7 +106,7 @@ func questions(ctx context.Context, q Queryer, id string) ([]domain.Question, er
 	for rows.Next() {
 		var v domain.Question
 		var choices, sources []byte
-		if err = rows.Scan(&v.ID, &v.UnitID, &v.Stem, &choices, &v.Correct, &v.Explanation, &v.Weight, &v.Difficulty, &sources, &v.Position, &v.Origin, &v.BankVersionID); err != nil {
+		if err = rows.Scan(&v.ID, &v.UnitID, &v.Stem, &choices, &v.Correct, &v.Explanation, &v.Weight, &v.Difficulty, &sources, &v.Position, &v.Origin, &v.BankVersionID, &v.ShuffleSafe, &v.GroupID); err != nil {
 			return nil, err
 		}
 		if err = json.Unmarshal(choices, &v.Choices); err != nil {
@@ -197,8 +197,8 @@ func formatCode(n int64) string {
 }
 func (a *App) Join(ctx context.Context, u domain.User, code string) (string, error) {
 	var session string
-	err := a.Change(ctx, u, "SESSION_JOINED", code, func(tx pgx.Tx) error {
-		m, err := One(ctx, tx, `SELECT s.id,s.state,a.class_id FROM test_sessions s JOIN assessments a ON a.id=s.assessment_id WHERE s.join_code=$1 AND a.school_id=$2 AND a.subject=$3 AND a.grade=$4 FOR UPDATE OF s`, code, u.SchoolID, u.SubjectCode(), u.GradeLevel())
+	err := a.Change(ctx, u, "SESSION_ENTRY_REQUESTED", code, func(tx pgx.Tx) error {
+		m, err := One(ctx, tx, `SELECT s.id,s.state,s.end_at,a.class_id FROM test_sessions s JOIN assessments a ON a.id=s.assessment_id WHERE s.join_code=$1 AND a.school_id=$2 AND a.subject=$3 AND a.grade=$4 FOR UPDATE OF s`, code, u.SchoolID, u.SubjectCode(), u.GradeLevel())
 		if err != nil {
 			return err
 		}
@@ -231,8 +231,12 @@ func (a *App) Join(ctx context.Context, u domain.User, code string) (string, err
 		if joined {
 			return nil
 		}
+		if stringValue(m, "state") == "IN_PROGRESS" && time.Now().Before(asTime(m["end_at"])) {
+			_, err = tx.Exec(ctx, "INSERT INTO session_admissions(session_id,student_id) VALUES($1,$2) ON CONFLICT DO NOTHING", session, u.ID)
+			return err
+		}
 		if stringValue(m, "state") != "WAITING_ROOM" {
-			return Fail(409, "LATE_JOIN_DENIED", "Phòng thi đã bắt đầu hoặc kết thúc. Không thể vào muộn.")
+			return Fail(409, "ROOM_UNAVAILABLE", "Phòng chưa mở hoặc đã kết thúc. Em không thể tham gia lúc này.")
 		}
 		_, err = tx.Exec(ctx, "INSERT INTO participants(session_id,student_id) VALUES($1,$2) ON CONFLICT DO NOTHING", session, u.ID)
 		return err
@@ -267,7 +271,7 @@ func (a *App) sessionScope(ctx context.Context, q Queryer, u domain.User, id str
 func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string]any, error) {
 	m, teacher, err := a.sessionScope(ctx, a.DB, u, id, false)
 	if err != nil {
-		return nil, err
+		return a.admissionStatus(ctx, u, id, err)
 	}
 	m["server_now"] = time.Now().UTC()
 	if teacher {
@@ -276,6 +280,11 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 			return nil, err
 		}
 		m["participants"] = p
+		requests, err := Rows(ctx, a.DB, `SELECT r.student_id,u.name,u.username,r.requested_at FROM session_admissions r JOIN users u ON u.id=r.student_id WHERE r.session_id=$1 AND r.status='PENDING' ORDER BY r.requested_at,r.student_id`, id)
+		if err != nil {
+			return nil, err
+		}
+		m["late_requests"] = requests
 		return m, nil
 	}
 	if _, err = a.DB.Exec(ctx, "UPDATE participants SET last_seen=now() WHERE session_id=$1 AND student_id=$2", id, u.ID); err != nil {
@@ -294,7 +303,7 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 	if stringValue(m, "state") == "WAITING_ROOM" || stringValue(m, "state") == "CANCELLED" {
 		return m, nil
 	}
-	q, err := questions(ctx, a.DB, stringValue(m, "assessment_id"))
+	q, err := a.deliveredQuestions(ctx, a.DB, m, u.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -309,6 +318,22 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 	}
 	m["questions"] = safe
 	ans, err := Rows(ctx, a.DB, "SELECT question_id,choice,revision,saved_at FROM answers WHERE session_id=$1 AND student_id=$2", id, u.ID)
+	if err != nil {
+		return nil, err
+	}
+	canonical, err := questions(ctx, a.DB, stringValue(m, "assessment_id"))
+	if err != nil {
+		return nil, err
+	}
+	for _, v := range ans {
+		if v["choice"] != nil {
+			choice, e := translateChoice(canonical, q, stringValue(v, "question_id"), intValue(v, "choice"))
+			if e != nil {
+				return nil, e
+			}
+			v["choice"] = choice
+		}
+	}
 	m["answers"] = ans
 	return m, err
 }
@@ -384,6 +409,18 @@ func (a *App) SaveAnswer(ctx context.Context, u domain.User, id, qid string, in 
 	}
 	if !belongs {
 		return Forbidden
+	}
+	delivered, err := a.deliveredQuestions(ctx, tx, m, u.ID)
+	if err != nil {
+		return err
+	}
+	canonical, err := questions(ctx, tx, stringValue(m, "assessment_id"))
+	if err != nil {
+		return err
+	}
+	in.Choice, err = translateChoice(delivered, canonical, qid, in.Choice)
+	if err != nil {
+		return err
 	}
 	_, err = tx.Exec(ctx, `INSERT INTO answers(session_id,student_id,question_id,choice,revision) VALUES($1,$2,$3,$4,$5) ON CONFLICT(session_id,student_id,question_id) DO UPDATE SET choice=EXCLUDED.choice,revision=EXCLUDED.revision,saved_at=now() WHERE answers.revision<EXCLUDED.revision`, id, u.ID, qid, in.Choice, in.Revision)
 	if err != nil {

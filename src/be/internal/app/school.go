@@ -100,7 +100,7 @@ func (a *App) SaveSchoolResource(ctx context.Context, u domain.User, kind, id st
 			}
 			if oldGrade != in.Grade || (oldYear != nil && *oldYear != in.YearID) {
 				var used bool
-				if err := tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM effective_assignments WHERE class_id=$1 UNION ALL SELECT 1 FROM assessments WHERE class_id=$1)", id).Scan(&used); err != nil {
+				if err := tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM effective_assignments WHERE class_id=$1 UNION ALL SELECT 1 FROM assessments WHERE class_id=$1 UNION ALL SELECT 1 FROM classes WHERE id=$1 AND homeroom_teacher_id IS NOT NULL)", id).Scan(&used); err != nil {
 					return err
 				}
 				if used {
@@ -214,7 +214,7 @@ func (a *App) SchoolAdmin(ctx context.Context, u domain.User) (map[string]any, e
 		"parent_links":   `SELECT p.parent_id,p.student_id,u.name parent_name,u.username parent_username,s.name student_name,s.username student_username,f.student_code FROM parent_links p JOIN users u ON u.id=p.parent_id JOIN users s ON s.id=p.student_id LEFT JOIN student_profiles f ON f.user_id=s.id WHERE u.school_id=$1 AND s.school_id=$1 ORDER BY u.name,s.name`,
 		"sources":        `SELECT id,title,subject,grade,status,error,created_at FROM knowledge_versions WHERE school_id=$1 ORDER BY created_at DESC`,
 		"years":          "SELECT id,name,start_date,end_date,status FROM academic_years WHERE school_id=$1 ORDER BY start_date DESC",
-		"classes":        `SELECT c.*,y.name year_name,(SELECT count(DISTINCT a.user_id) FROM effective_assignments a JOIN users u ON u.id=a.user_id WHERE a.class_id=c.id AND a.role='STUDENT' AND u.active) student_count FROM classes c LEFT JOIN academic_years y ON y.id=c.academic_year_id WHERE c.school_id=$1 ORDER BY c.grade,c.name`,
+		"classes":        `SELECT c.*,y.name year_name,h.name homeroom_teacher_name,(SELECT count(DISTINCT a.user_id) FROM effective_assignments a JOIN users u ON u.id=a.user_id WHERE a.class_id=c.id AND a.role='STUDENT' AND u.active) student_count FROM classes c LEFT JOIN academic_years y ON y.id=c.academic_year_id LEFT JOIN users h ON h.id=c.homeroom_teacher_id WHERE c.school_id=$1 ORDER BY c.grade,c.name`,
 		"subjects":       `SELECT s.*,(SELECT count(*) FROM lessons l WHERE l.school_id=s.school_id AND l.subject=s.code) lesson_count,(SELECT count(*) FROM knowledge_versions v WHERE v.school_id=s.school_id AND v.subject=s.code AND v.active AND v.status='PUBLISHED') published_count FROM subjects s WHERE s.school_id=$1 ORDER BY s.name`,
 		"assignments":    `SELECT a.*,u.name user_name,c.name class_name,s.name subject_name FROM effective_assignments a JOIN users u ON u.id=a.user_id LEFT JOIN classes c ON c.id=a.class_id LEFT JOIN subjects s ON s.school_id=u.school_id AND s.code=a.subject WHERE u.school_id=$1 ORDER BY u.name,a.role`,
 		"audit":          `SELECT l.id,l.action,l.entity_id,l.created_at,u.name actor FROM audit_logs l LEFT JOIN users u ON u.id=l.actor_id AND u.school_id=l.school_id WHERE l.school_id=$1 ORDER BY l.id DESC LIMIT 100`,

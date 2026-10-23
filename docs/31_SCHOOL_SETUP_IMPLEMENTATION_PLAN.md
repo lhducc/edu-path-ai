@@ -1,5 +1,7 @@
 # Setup nhà trường từ dữ liệu trống — kế hoạch 20/10/2026
 
+**Chốt format 23/10:** [51_PILOT_SCHOOL_SETUP.md](51_PILOT_SCHOOL_SETUP.md) thay các ví dụ K01/năm chữ số phía dưới bằng K1 + 001–999, username tên + viết tắt + mã. 68 tài khoản pilot đã chuẩn hóa, tài khoản giữ ID/enrollment; onboarding BE đầy đủ vẫn là công việc riêng.
+
 ## Phạm vi và trạng thái
 
 Người dùng yêu cầu kế hoạch có đủ task FE/BE, thứ tự, nghiệm thu và edge case. Khi triển khai code: **FE-first**, dữ liệu tổng hợp, chưa làm BE/migration hoặc dùng dữ liệu học sinh thật. Tài liệu này là kế hoạch, không chứng nhận các chức năng đã hoàn thành.

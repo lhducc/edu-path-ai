@@ -59,7 +59,7 @@ func (u User) CanCourse(role, class string) bool {
 
 func (u User) Can(role, subject, class string) bool {
 	for _, a := range u.Assignments {
-		if a.Role == role && (subject == "" || a.Subject == subject) && (class == "" || a.ClassID == class) {
+		if a.Role == role && (role != "SUBJECT_HEAD" || a.Grade == 0 || a.Grade == u.GradeLevel()) && (subject == "" || a.Subject == subject) && (class == "" || a.ClassID == class) {
 			return true
 		}
 	}
@@ -67,6 +67,8 @@ func (u User) Can(role, subject, class string) bool {
 }
 
 type Question struct {
+	ShuffleSafe   bool     `json:"shuffleSafe,omitempty"`
+	GroupID       string   `json:"groupId,omitempty"`
 	BankVersionID string   `json:"bankVersionId,omitempty"`
 	Origin        string   `json:"origin,omitempty"`
 	ID            string   `json:"id"`

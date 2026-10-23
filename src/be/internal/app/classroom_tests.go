@@ -42,8 +42,8 @@ func (a *App) CreateClassroomTest(ctx context.Context, u domain.User, in Classro
 	if !u.CanCourse("TEACHER", "") || in.Subject != u.SubjectCode() || in.Grade != u.GradeLevel() {
 		return nil, Forbidden
 	}
-	if c.Mode != "COMMON" || c.ShuffleQuestions || c.ShuffleChoices || c.Allocation != "BALANCED" || in.Synthetic || len(in.ClassIDs) != 1 || len(in.SourceIDs) != 1 || len(in.Variants) != 1 {
-		return nil, Fail(400, "UNSUPPORTED_CONFIGURATION", "Chọn một đề chung, một lớp và giữ thứ tự câu, phương án.")
+	if c.Mode != "COMMON" || c.Allocation != "BALANCED" || in.Synthetic || len(in.ClassIDs) != 1 || len(in.SourceIDs) != 1 || len(in.Variants) != 1 {
+		return nil, Fail(400, "UNSUPPORTED_CONFIGURATION", "Chọn một đề chung và một lớp.")
 	}
 	if len(c.Title) < 3 || len(c.Title) > 200 || c.Duration < 1 || c.Duration > 180 || c.QuestionCount < 1 || c.QuestionCount > 50 || in.Variants[0].Code != "101" {
 		return nil, Fail(400, "VALIDATION", "Kiểm tra tên, thời lượng, số câu và mã đề 101.")
@@ -64,6 +64,9 @@ func (a *App) CreateClassroomTest(ctx context.Context, u domain.User, in Classro
 		if err = json.Unmarshal(JSON(d["questions"]), &qs); err != nil {
 			return err
 		}
+		if err = a.validateDeckSources(ctx, tx, u, qs); err != nil {
+			return err
+		}
 		// A changed source requires a fresh review; client snapshots never supply scoring truth.
 		if len(qs) != c.QuestionCount || !reflect.DeepEqual(qs, in.Variants[0].Questions) {
 			return Fail(409, "SOURCE_CHANGED", "Bộ nguồn đã thay đổi. Mở lại bước duyệt đề.")
@@ -71,11 +74,18 @@ func (a *App) CreateClassroomTest(ctx context.Context, u domain.User, in Classro
 		if _, err = tx.Exec(ctx, `INSERT INTO assessments(id,school_id,teacher_id,class_id,subject,grade,title,duration_seconds,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'PUBLISHED')`, aid, u.SchoolID, u.ID, in.ClassIDs[0], u.SubjectCode(), u.GradeLevel(), c.Title, c.Duration*60); err != nil {
 			return err
 		}
+		if c.ShuffleQuestions {
+			for _, q := range qs {
+				if q.GroupID != "" {
+					return Fail(400, "GROUP_ORDER", "Tắt đảo câu để giữ ngữ liệu nhóm.")
+				}
+			}
+		}
 		for i, q := range qs {
 			if err = q.Validate(); err != nil {
 				return Fail(400, "VALIDATION", err.Error())
 			}
-			if _, err = tx.Exec(ctx, `INSERT INTO questions(id,assessment_id,unit_id,stem,choices,correct,explanation,weight,difficulty,origin,source_ids,position) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'MANUAL','[]',$10)`, ID(), aid, q.UnitID, q.Stem, JSON(q.Choices), q.Correct, q.Explanation, q.Weight, q.Difficulty, i); err != nil {
+			if _, err = tx.Exec(ctx, `INSERT INTO questions(id,assessment_id,unit_id,stem,choices,correct,explanation,weight,difficulty,origin,source_ids,position,shuffle_safe,group_id,bank_version_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$11,$12,$10,$13,$14,NULLIF($15,''))`, ID(), aid, q.UnitID, q.Stem, JSON(q.Choices), q.Correct, q.Explanation, q.Weight, q.Difficulty, i, q.Origin, JSON(q.SourceIDs), q.ShuffleSafe, q.GroupID, q.BankVersionID); err != nil {
 				return err
 			}
 		}
@@ -96,7 +106,7 @@ func (a *App) CreateClassroomTest(ctx context.Context, u domain.User, in Classro
 				return Fail(503, "ROOM_CODE_BUSY", "Chưa tạo được mã phòng. Vui lòng thử lại.")
 			}
 		}
-		if _, err = tx.Exec(ctx, `INSERT INTO classroom_tests(id,school_id,teacher_id,subject,grade,deck_id,assessment_id,session_id,variant_code) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'101')`, id, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel(), in.SourceIDs[0], aid, sid); err != nil {
+		if _, err = tx.Exec(ctx, `INSERT INTO classroom_tests(id,school_id,teacher_id,subject,grade,deck_id,assessment_id,session_id,variant_code,shuffle_questions,shuffle_choices) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'101',$9,$10)`, id, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel(), in.SourceIDs[0], aid, sid, c.ShuffleQuestions, c.ShuffleChoices); err != nil {
 			return err
 		}
 		// Retain the eligible roster even if later enrollment changes.
@@ -192,15 +202,16 @@ func (a *App) ClassroomTest(ctx context.Context, u domain.User, id string) (map[
 		people = append(people, map[string]any{"id": pid, "name": p["name"], "code": p["code"], "joined": p["joined_at"] != nil, "submitted": p["submitted_at"] != nil, "variant": m["variant_code"], "questions": qs, "answers": selected, "connection": connection, "away": away, "fullscreenExit": fullscreen, "events": history})
 	}
 	r := map[string]any{"id": sid, "classId": m["class_id"], "name": m["class_name"], "joinCode": room["join_code"], "state": room["state"], "participants": people, "released": room["released_at"] != nil}
+	r["lateRequests"] = room["late_requests"]
 	if room["started_at"] != nil {
 		r["startedAt"] = asTime(room["started_at"]).UnixMilli()
 	}
 	if room["end_at"] != nil {
 		r["endAt"] = asTime(room["end_at"]).UnixMilli()
 	}
-	return map[string]any{"id": id, "owner": u.ID, "subject": u.SubjectCode(), "grade": u.GradeLevel(), "title": m["title"], "mode": "COMMON", "duration": intValue(m, "duration_seconds") / 60, "questionCount": len(qs), "allocation": "BALANCED", "shuffleQuestions": false, "shuffleChoices": false, "synthetic": false, "createdAt": asTime(m["created_at"]).UnixMilli(), "variants": []ClassroomVariant{{Code: stringValue(m, "variant_code"), Questions: qs}}, "rooms": []map[string]any{r}}, nil
+	return map[string]any{"id": id, "owner": u.ID, "subject": u.SubjectCode(), "grade": u.GradeLevel(), "title": m["title"], "mode": "COMMON", "duration": intValue(m, "duration_seconds") / 60, "questionCount": len(qs), "allocation": "BALANCED", "shuffleQuestions": m["shuffle_questions"], "shuffleChoices": m["shuffle_choices"], "synthetic": false, "createdAt": asTime(m["created_at"]).UnixMilli(), "variants": []ClassroomVariant{{Code: stringValue(m, "variant_code"), Questions: qs}}, "rooms": []map[string]any{r}}, nil
 }
-func (a *App) ClassroomAction(ctx context.Context, u domain.User, id, sid, action string) (map[string]any, error) {
+func (a *App) ClassroomAction(ctx context.Context, u domain.User, id, sid, action string, students ...string) (map[string]any, error) {
 	m, err := One(ctx, a.DB, `SELECT a.class_id FROM classroom_tests t JOIN assessments a ON a.id=t.assessment_id WHERE t.id=$1 AND t.session_id=$2 AND t.school_id=$3 AND t.teacher_id=$4 AND t.subject=$5 AND t.grade=$6`, id, sid, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel())
 	if err != nil {
 		return nil, err
@@ -239,6 +250,15 @@ func (a *App) ClassroomAction(ctx context.Context, u domain.User, id, sid, actio
 		switch action {
 		case "START", "CLOSE", "RELEASE":
 			err = a.SessionAction(ctx, u, sid, strings.ToLower(action))
+		case "APPROVE_LATE", "REJECT_LATE":
+			if len(students) != 1 || students[0] == "" {
+				return nil, Fail(400, "VALIDATION", "Chọn học sinh cần xét yêu cầu.")
+			}
+			decision := "approve"
+			if action == "REJECT_LATE" {
+				decision = "reject"
+			}
+			err = a.DecideAdmission(ctx, u, sid, students[0], decision)
 		default:
 			err = Fail(400, "INVALID_ACTION", "Thao tác phòng kiểm tra không hợp lệ.")
 		}

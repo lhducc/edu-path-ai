@@ -28,6 +28,13 @@ export function loginName(name: string, code: string) {
     .map((w) => w[0])
     .join("")}${code.toLowerCase()}`;
 }
+export function studentCode(cohort: string, sequence: number) {
+  if (!Number.isInteger(sequence) || sequence < 1 || sequence > 999)
+    throw Error(
+      "Mỗi khóa dùng mã từ 001 đến 999; cần mở rộng quy tắc trước khi cấp thêm.",
+    );
+  return `${cohort}${String(sequence).padStart(3, "0")}`;
+}
 export function setupState(data: Row) {
   if (!data.setup) {
     const grades = [
@@ -54,7 +61,7 @@ export function setupState(data: Row) {
       cohorts: data.cohorts.map((c: Row, i: number) => ({
         ...c,
         name: `Khóa ${i + 1}`,
-        code: `K${String(i + 1).padStart(2, "0")}`,
+        code: `K${i + 1}`,
         next: 1,
       })),
       profiles: data.students.map((s: Row, i: number) => ({
@@ -128,6 +135,13 @@ export function setupRequest(
         status: k.status,
       })),
     });
+  if(path === "/setup/subjects") {
+    const code=nonempty(v.code).toUpperCase(), name=nonempty(v.name), grades:string[]=v.grades||[];
+    if(!/^[A-Z][A-Z0-9_]{1,19}$/.test(code)||!grades.length) throw Error("Kiểm tra mã môn và chọn khối.");
+    if(data.subjects.some((subject:Row)=>subject.code===code))throw Error("Mã môn đã tồn tại.");
+    grades.forEach(g=>find(s.grades,g));data.subjects.push({code,name});
+    grades.forEach(g=>{s.curriculum[g]=[...(s.curriculum[g]||[]),code]});return {};
+  }
   if (path === "/setup/template-range") {
     const grades: string[] = [...new Set<string>(v.grades || [])];
     const start = Number(v.start),
@@ -337,7 +351,7 @@ export function setupRequest(
       const candidate = { ...row, cohortId: cohort.id };
       const error = profileError(candidate, seen);
       seen.push(candidate);
-      const code = `${cohort.code}${String(cohort.next + index).padStart(5, "0")}`;
+      const code = studentCode(cohort.code, cohort.next + index);
       return { ...candidate, error, code, username: loginName(row.name, code) };
     });
     if (!v.confirm) return { rows: preview };
@@ -445,7 +459,8 @@ export function setupRequest(
       yearReadOnly(find(data.management.years, v.entryYearId))
     )
       throw Error("Năm học đã kết thúc, chỉ được xem dữ liệu.");
-    const code = `${cohort.code}${String(cohort.next++).padStart(5, "0")}`;
+    const code = studentCode(cohort.code, cohort.next);
+    cohort.next++;
     const profile = {
       id: id(),
       name,
@@ -514,6 +529,7 @@ export function setupRequest(
       id: id(),
       name,
       status: "PLANNING",
+      start_date: v.startDate, end_date: v.endDate,
       active: false,
       previousYearId: v.previousYearId || "",
     };

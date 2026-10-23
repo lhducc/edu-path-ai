@@ -133,6 +133,7 @@ jobs:
           push: false
           load: true
           tags: edupath:security-pr
+          no-cache-filters: runtime
           cache-from: type=gha
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -150,7 +151,7 @@ jobs:
       packages: write
     outputs:
       name: ${{ steps.image.outputs.name }}
-      digest: ${{ steps.build.outputs.digest }}
+      digest: ${{ steps.publish.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,53 +172,68 @@ jobs:
           context: .
           file: deploy/Dockerfile
           platforms: linux/amd64
-          push: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+          push: false
+          load: true
           tags: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
+          no-cache-filters: runtime
           build-args: |
             VCS_REF=${{ github.sha }}
             SOURCE_URL=https://github.com/${{ github.repository }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-          provenance: mode=max
-          sbom: true
+          # The Docker exporter loads the artifact for scanning before publication.
+          provenance: false
+          sbom: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: '1.26.10'
+      - name: Scan the built artifact before publication
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
+        run: bash deploy/security-image.sh "$IMAGE" "$RUNNER_TEMP/security-image"
+      - name: Require a private repository and package
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = private
+          status=$(curl -sS -o "$RUNNER_TEMP/package.json" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/users/$GITHUB_REPOSITORY_OWNER/packages/container/${GITHUB_REPOSITORY#*/}")
+          case "$status" in
+            200) test "$(jq -r .visibility "$RUNNER_TEMP/package.json")" = private ;;
+            404) ;; # A new GHCR package is private by default; verify after first push.
+            *) echo 'Cannot verify package visibility'; exit 1 ;;
+          esac
+      - id: publish
+        name: Publish the scanned artifact
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          docker push "$IMAGE"
+          reference=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
+          digest="${reference##*@}"
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          test "$(gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/${GITHUB_REPOSITORY#*/}" --jq .visibility)" = private
       - name: Record release digest
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           IMAGE: ${{ steps.image.outputs.name }}
-          DIGEST: ${{ steps.build.outputs.digest }}
+          DIGEST: ${{ steps.publish.outputs.digest }}
         run: printf 'Image `%s@%s`\n\nCommit `%s`\n' "$IMAGE" "$DIGEST" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
 
-  image-security:
-    needs: image
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      packages: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
-        with:
-          go-version: '1.26.10'
-      - name: Scan the exact release digest before allowing deploy
-        env:
-          IMAGE: ${{ needs.image.outputs.name }}@${{ needs.image.outputs.digest }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$TRIVY_USERNAME" --password-stdin
-          docker pull "$IMAGE"
-          bash deploy/security-image.sh "$IMAGE" "$RUNNER_TEMP/security-image"
-
   deploy:
-    needs: [image, image-security]
+    needs: image
     if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production
+    permissions:
+      contents: read
+      packages: read
     concurrency:
       group: edupath-production
       cancel-in-progress: false
@@ -233,7 +249,9 @@ jobs:
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
           IMAGE: ${{ needs.image.outputs.name }}@${{ needs.image.outputs.digest }}
-          DEPLOY_ROOT: /opt/edupath
+          DEPLOY_ROOT: /home/deploy/edupath
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           umask 077
@@ -244,6 +262,7 @@ jobs:
           [[ "$GITHUB_SHA" =~ ^[a-f0-9]{40}$ ]]
           [[ "$IMAGE" =~ ^ghcr\.io/[a-z0-9][a-z0-9._/-]*@sha256:[a-f0-9]{64}$ ]]
           [[ -n "$VPS_SSH_KEY" && -n "$VPS_KNOWN_HOSTS" ]]
+          [[ "$GHCR_USER" =~ ^[A-Za-z0-9-]+$ ]]
           printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/deploy_key"
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
           test -s "$RUNNER_TEMP/deploy_key" && test -s "$RUNNER_TEMP/known_hosts"
@@ -254,4 +273,5 @@ jobs:
           tar -czf "$RUNNER_TEMP/release.tar.gz" compose.yml deploy
           ssh "${ssh_opts[@]}" -p "$VPS_PORT" "$destination" "mkdir -p '$release' && test -s '$DEPLOY_ROOT/.env'"
           scp "${ssh_opts[@]}" -P "$VPS_PORT" "$RUNNER_TEMP/release.tar.gz" "$destination:$release/bundle.tar.gz"
-          ssh "${ssh_opts[@]}" -p "$VPS_PORT" "$destination" "tar -xzf '$release/bundle.tar.gz' -C '$release' && ln -sfn '$DEPLOY_ROOT/.env' '$release/.env' && EDUPATH_DEPLOY_ROOT='$DEPLOY_ROOT' bash '$release/deploy/release.sh' '$IMAGE' '$GITHUB_SHA'"
+          printf '%s' "$GHCR_TOKEN" | ssh "${ssh_opts[@]}" -p "$VPS_PORT" "$destination" \
+            "set -eu; export DOCKER_CONFIG=\$(mktemp -d); trap 'rm -rf \"\$DOCKER_CONFIG\"' EXIT; docker login ghcr.io -u '$GHCR_USER' --password-stdin >/dev/null; tar -xzf '$release/bundle.tar.gz' -C '$release'; ln -sfn '$DEPLOY_ROOT/.env' '$release/.env'; EDUPATH_DEPLOY_ROOT='$DEPLOY_ROOT' bash '$release/deploy/release.sh' '$IMAGE' '$GITHUB_SHA'"

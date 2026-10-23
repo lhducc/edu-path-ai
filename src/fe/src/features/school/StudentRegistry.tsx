@@ -19,19 +19,19 @@ export function StudentRegistry({
           aria-pressed={tab === "profiles"}
           onClick={() => setTab("profiles")}
         >
-          Hồ sơ & nhập học
+          Học sinh
         </button>
         <button
           aria-pressed={tab === "parents"}
           onClick={() => setTab("parents")}
         >
-          Phụ huynh liên kết
+          Phụ huynh
         </button>
       </div>
       {tab === "parents" ? (
         <SchoolAdmin ctx={ctx} view="parents" embedded />
       ) : (
-        <Intake ctx={ctx} embedded />
+        <Intake ctx={ctx} embedded view="students" />
       )}
     </>
   );

@@ -47,7 +47,10 @@ func TestSchoolStructureScopeAndHistory(t *testing.T) {
 	head := testUser(t, a, "head")
 	head.ActiveSubject = "TOAN7"
 	head.ActiveGrade = 7
-	lesson, err := a.CreateLesson(ctx, head, LessonInput{Title: "Grade seven fixture", Chapter: "Fixture", Position: 1, Units: []string{"Fixture unit"}})
+	curriculumAdmin := admin
+	curriculumAdmin.ActiveSubject = head.ActiveSubject
+	curriculumAdmin.ActiveGrade = 7
+	lesson, err := a.CreateLesson(ctx, curriculumAdmin, LessonInput{Title: "Grade seven fixture", Chapter: "Fixture", Position: 1, Units: []string{"Fixture unit"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +62,8 @@ func TestSchoolStructureScopeAndHistory(t *testing.T) {
 		t.Fatal("database accepted invalid grade")
 	}
 	head.ActiveGrade = 6
-	if _, err = a.CreateLesson(ctx, head, LessonInput{Title: "Same subject at another grade", Chapter: "Fixture", Position: 1, Units: []string{"Grade six unit"}}); err != nil {
+	curriculumAdmin.ActiveGrade = 6
+	if _, err = a.CreateLesson(ctx, curriculumAdmin, LessonInput{Title: "Same subject at another grade", Chapter: "Fixture", Position: 1, Units: []string{"Grade six unit"}}); err != nil {
 		t.Fatal("subject incorrectly bound to one grade", err)
 	}
 	if _, err = a.SaveSchoolResource(ctx, admin, "classes", "other-class", SchoolInput{Name: "7B", Grade: 7, YearID: year}); err == nil {

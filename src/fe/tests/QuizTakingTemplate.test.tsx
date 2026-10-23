@@ -58,3 +58,14 @@ it("does not show the local chat when a practice caller has no assistant connect
   expect(html).toContain("Trợ lí AI chưa được kết nối");
   expect(html).not.toContain("<textarea");
 });
+
+it('places persistence feedback outside question scrolling and keeps monitoring rules separate from AI',()=>{
+ const html=renderToStaticMarkup(<QuizTakingTemplate {...props} kind="exam" monitoringEnabled saveStatus={<span>SAVE_FEEDBACK</span>}/>);
+ expect(html.indexOf('SAVE_FEEDBACK')).toBeGreaterThan(html.indexOf('practice-question-map'));
+ expect(html.indexOf('SAVE_FEEDBACK')).toBeLessThan(html.indexOf('Giám sát phòng kiểm tra'));
+ expect(html.indexOf('Giám sát phòng kiểm tra')).toBeLessThan(html.indexOf('assistant-locked'));
+ expect(html).not.toContain('assistant-session-status');
+ expect(html).not.toContain('exam-warning');
+ const preview=renderToStaticMarkup(<QuizTakingTemplate {...props} kind="exam"/>);
+ expect(preview).not.toContain('Giám sát phòng kiểm tra');
+});
