@@ -12,9 +12,11 @@ export function PasswordForm({
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   return (
-    <section className="panel" style={{ maxWidth: 560, margin: "24px auto" }}>
+    <section
+      className={`panel account-security ${forced ? "activation-form" : ""}`}
+    >
       {forced && <Logo />}
-      <h1>{forced ? "Kích hoạt tài khoản" : "Đổi mật khẩu"}</h1>
+      {forced ? <h1>Kích hoạt tài khoản</h1> : <h2>Đổi mật khẩu</h2>}
       <p>
         {forced
           ? "Đổi mật khẩu tạm để mở không gian của bạn."
@@ -97,8 +99,11 @@ export function PasswordForm({
             try {
               await api("/logout", "POST", {});
               location.href = "/";
-            } catch (err) { setError((err as Error).message); }
-            finally { setBusy(false); }
+            } catch (err) {
+              setError((err as Error).message);
+            } finally {
+              setBusy(false);
+            }
           }}
         >
           Đăng xuất

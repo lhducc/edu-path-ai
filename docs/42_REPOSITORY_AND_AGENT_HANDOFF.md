@@ -1,5 +1,7 @@
 # Bàn giao repo và context cho agent — 22/10/2026
 
+**Teacher UI parity patch prepared (23/10):** [57_TEACHER_UI_PARITY.md](57_TEACHER_UI_PARITY.md). Shared teacher classes/overview/bank, account layout, legacy preview-login recovery and customer-facing UAT cleanup. This checkpoint describes a local/PR patch, not a production deployment.
+
 **Production live (23/10):** https://edupath-ai.id.vn/ — source `d1bfcf8d211b881c416e12284dab037976b07591`, migration021, original5180 data restored (68 students/two classes/Bài3–4/eight published sources). HTTPS, three-role API checks and teacher browser checks passed. No paid AI probes. See [56_PRODUCTION_RELEASE_EXECUTION.md](56_PRODUCTION_RELEASE_EXECUTION.md) for immutable digest, successful workflow, backups and operational limits. Deployment is manual; merge alone does not update production. Earlier pending/preparation notes below are historical.
 
 **Production execution authorized (23/10):** [56_PRODUCTION_RELEASE_EXECUTION.md](56_PRODUCTION_RELEASE_EXECUTION.md). Work on chore/production-release; SSH access verified, CI key encrypted and environment main-only configured. Do not infer a live deployment from this preparation checkpoint; consult56 and actual workflow/runtime results. Original5180 is the data source;5181 remains disposable QA data.

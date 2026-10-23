@@ -49,10 +49,11 @@ it("intake opens creation from a table instead of displaying long forms", () => 
   expect(html).not.toContain("Môn được mở khi nhập học");
   expect(html).not.toContain('name="subject"');
 });
-it("bank starts with a question table and explicit editor launchers", () => {
+it("bank has teacher-friendly controls without a JSON import", () => {
   const html = renderToStaticMarkup(<QuestionBank ctx={ctx} />);
   expect(html).toContain("Thêm câu hỏi");
-  expect(html).toContain("<table");
+  expect(html).toContain("bank-card-list");
+  expect(html).not.toContain("JSON");
   expect(html).not.toContain("<form");
   expect(html).not.toContain('type="file"');
 });

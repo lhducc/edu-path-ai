@@ -611,8 +611,15 @@ export function createPrototype() {
         ? Object.fromEntries(input.entries())
         : ((input || {}) as Row);
     const parts = path.split("/").filter(Boolean);
-    if(path === "/knowledge-workspace" || path === "/knowledge-permissions" || parts[0] === "curriculum-chapters" || parts[0] === "curriculum-lessons" || parts[0] === "lesson-sections" || parts[0] === "knowledge") {
-      return knowledgeWorkspaceRequest(data,actor,scope,path,method,v,id);
+    if (
+      path === "/knowledge-workspace" ||
+      path === "/knowledge-permissions" ||
+      parts[0] === "curriculum-chapters" ||
+      parts[0] === "curriculum-lessons" ||
+      parts[0] === "lesson-sections" ||
+      parts[0] === "knowledge"
+    ) {
+      return knowledgeWorkspaceRequest(data, actor, scope, path, method, v, id);
     }
     if (parts[0] === "test-plans") {
       requireRole("TEACHER");
@@ -1116,10 +1123,22 @@ export function createPrototype() {
       }
       return {
         ...copy(lesson),
-        sections:(data.knowledgeWorkspace?.sections||[]).filter((s:Row)=>s.lesson_id===lesson.id),
-        sectionPages:(data.knowledgeWorkspace?.links||[]).filter((p:Row)=>data.knowledge.some((b:Row)=>b.id===p.version_id&&b.lesson_id===lesson.id&&b.status==='PUBLISHED')),
-        chunks:data.knowledge.filter((b:Row)=>b.lesson_id===lesson.id&&b.status==='PUBLISHED').flatMap((b:Row)=>b.chunks||[]),
-
+        sections: (data.knowledgeWorkspace?.sections || []).filter(
+          (s: Row) => s.lesson_id === lesson.id,
+        ),
+        sectionPages: (data.knowledgeWorkspace?.links || []).filter((p: Row) =>
+          data.knowledge.some(
+            (b: Row) =>
+              b.id === p.version_id &&
+              b.lesson_id === lesson.id &&
+              b.status === "PUBLISHED",
+          ),
+        ),
+        chunks: data.knowledge
+          .filter(
+            (b: Row) => b.lesson_id === lesson.id && b.status === "PUBLISHED",
+          )
+          .flatMap((b: Row) => b.chunks || []),
       };
     }
     if (path === "/assistant")
@@ -1135,8 +1154,9 @@ export function createPrototype() {
             ...q,
             body: q,
             status: q.status || "READY",
-            purpose: "PRACTICE",
-            class_id: "preview-6a",
+            purpose: q.purpose || "PRACTICE",
+            class_id: q.class_id || "preview-6a",
+            revision: q.revision || 1,
             version_id: q.id,
             lesson_title:
               data.lessons.find((l: Row) => l.id === q.lessonId)?.title ||
@@ -1144,12 +1164,23 @@ export function createPrototype() {
           })),
         );
       requireRole("TEACHER");
-      data.bank.push({ ...copy(v.question), id: id(), status: "DRAFT" });
+      data.bank.push({
+        ...copy(v.question),
+        id: id(),
+        purpose: v.purpose,
+        class_id: v.classId,
+        revision: 1,
+        status: "DRAFT",
+      });
       return {};
     }
     if (parts[0] === "bank" && parts[1]) {
       requireRole("TEACHER");
-      Object.assign(find(data.bank, parts[1]), copy(v.question), {
+      const current = find(data.bank, parts[1]);
+      Object.assign(current, copy(v.question), {
+        purpose: v.purpose,
+        class_id: v.classId,
+        revision: (current.revision || 1) + 1,
         status: "DRAFT",
       });
       return {};

@@ -1,3 +1,9 @@
+import { Pagination } from "../../shared/ui/Pagination";
+import {
+  QuestionDetail,
+  bankQuestionForBrowser,
+  Difficulty,
+} from "../practice/QuestionBrowser";
 import { FileInput } from "../../shared/ui/Feedback";
 import { useEffect, useState, useRef } from "react";
 import { api, type Row } from "../../shared/api/api";
@@ -571,7 +577,8 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
     [busy, setBusy] = useState(false),
     [purpose, setPurpose] = useState(""),
     [search, setSearch] = useState(""),
-    [importing, setImporting] = useState(false);
+    [detail, setDetail] = useState<Row | null>(null),
+    [page, setPage] = useState(1);
   async function load() {
     if (!ctx.preview) setItems(await api("/bank"));
   }
@@ -609,6 +616,17 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
       explanation: "",
     },
   });
+  const filtered = items.filter(
+    (q) =>
+      (!purpose || q.purpose === purpose) &&
+      q.body.stem
+        .toLocaleLowerCase("vi")
+        .includes(search.toLocaleLowerCase("vi")),
+  );
+  const currentPage = Math.min(
+    page,
+    Math.max(1, Math.ceil(filtered.length / 8)),
+  );
   return (
     <>
       <PageTitle
@@ -618,58 +636,6 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
       <button className="button" onClick={() => setEditing(blank())}>
         Thêm câu hỏi
       </button>
-      <button className="button secondary" onClick={() => setImporting(true)}>
-        Nhập câu hỏi từ tệp JSON
-      </button>
-      {importing && (
-        <Modal
-          title="Nhập câu hỏi từ tệp JSON"
-          close={() => setImporting(false)}
-        >
-          <label>
-            Tải câu hỏi JSON
-            <FileInput
-              accept=".json,application/json"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (!f) return;
-                try {
-                  if (f.size > 64000) throw Error("Tệp tối đa 64 KB.");
-                  const q = JSON.parse(await f.text());
-                  if (
-                    !q.stem ||
-                    !Array.isArray(q.choices) ||
-                    q.choices.length !== 4 ||
-                    !Number.isInteger(q.correct)
-                  )
-                    throw Error(
-                      "Tệp cần stem, choices (4 đáp án), correct (0–3).",
-                    );
-                  setEditing({
-                    ...blank(),
-                    body: {
-                      ...blank().body,
-                      ...q,
-                      bankVersionId: undefined,
-                      id: undefined,
-                      origin: "MANUAL",
-                    },
-                  });
-                  setImporting(false);
-                } catch (err) {
-                  ctx.notify((err as Error).message);
-                }
-                e.target.value = "";
-              }}
-            />
-          </label>
-          <p className="muted">
-            Mỗi tệp là một câu hỏi; tải lên chỉ mở bản xem trước để sửa, chưa
-            lưu hoặc công bố. Đơn vị kiến thức phải thuộc chương trình đang
-            chọn.
-          </p>
-        </Modal>
-      )}
       {editing && (
         <Modal
           close={() => setEditing(null)}
@@ -860,120 +826,133 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
           </form>
         </Modal>
       )}
-      <Section title="Các câu hỏi của bạn">
-        <div className="directory-toolbar">
-          <input
-            type="search"
-            aria-label="Tìm câu hỏi"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <select
-            aria-label="Lọc phạm vi câu hỏi"
-            value={purpose}
-            onChange={(e) => setPurpose(e.target.value)}
-          >
-            <option value="">Tất cả</option>
-            <option value="PRACTICE">Ôn luyện</option>
-            <option value="TEST">Kiểm tra</option>
-          </select>
+      <section className="bank-workspace">
+        <div className="bank-toolbar">
+          <label>
+            Tìm câu hỏi
+            <input
+              type="search"
+              placeholder="Nhập nội dung câu hỏi…"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+          </label>
+          <label>
+            Phạm vi
+            <select
+              value={purpose}
+              onChange={(e) => {
+                setPurpose(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Tất cả</option>
+              <option value="PRACTICE">Ôn luyện</option>
+              <option value="TEST">Kiểm tra</option>
+            </select>
+          </label>
         </div>
-        {items.length === 0 && (
+        {!filtered.length && (
           <Empty
-            title="Chưa có câu hỏi"
-            children="Thêm câu và duyệt trước khi dùng để ôn luyện hoặc tạo đề."
+            title={items.length ? "Không tìm thấy câu hỏi" : "Chưa có câu hỏi"}
           />
         )}
-        <div className="table-scroll">
-          <ResponsiveTable className="data-table">
-            <thead>
-              <tr>
-                <th>Câu hỏi</th>
-                <th>Phiên bản / phạm vi</th>
-                <th>Đáp án & giải thích</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items
-                .filter(
-                  (q) =>
-                    (!purpose || q.purpose === purpose) &&
-                    q.body.stem
-                      .toLocaleLowerCase("vi")
-                      .includes(search.toLocaleLowerCase("vi")),
-                )
-                .map((q) => (
-                  <tr key={q.id}>
-                    <td className="question-cell">
-                      <strong>{q.body.stem}</strong>
-                    </td>
-                    <td>
-                      <p>
-                        Phiên bản {q.revision} ·{" "}
-                        {q.purpose === "PRACTICE" ? "Ôn luyện" : "Kiểm tra"} ·{" "}
-                        {q.status === "READY"
-                          ? "Đã duyệt"
-                          : q.status === "DRAFT"
-                            ? "Bản nháp"
-                            : "Đã lưu trữ"}
-                      </p>
-                    </td>
-                    <td>
-                      Đáp án: {String.fromCharCode(65 + q.body.correct)} ·{" "}
-                      {q.body.explanation}
-                    </td>
-                    <td>
-                      <div className="row-actions">
-                        <button
-                          className="text-button"
-                          disabled={busy}
-                          onClick={() => setEditing(q)}
-                        >
-                          Sửa thành phiên bản mới
-                        </button>
-                        {q.status === "DRAFT" && (
-                          <button
-                            className="button secondary"
-                            disabled={busy}
-                            onClick={() =>
-                              run(async () => {
-                                await api(
-                                  `/bank-versions/${q.version_id}/approve`,
-                                  "POST",
-                                  {},
-                                );
-                              })
-                            }
-                          >
-                            Duyệt sử dụng
-                          </button>
-                        )}
-                        {q.status !== "ARCHIVED" && (
-                          <button
-                            className="text-button"
-                            disabled={busy}
-                            onClick={() =>
-                              run(async () => {
-                                await api(
-                                  `/bank-versions/${q.version_id}/archive`,
-                                  "POST",
-                                  {},
-                                );
-                              })
-                            }
-                          >
-                            Lưu trữ
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </ResponsiveTable>
+        <div className="bank-card-list">
+          {filtered.slice((currentPage - 1) * 8, currentPage * 8).map((q) => (
+            <article className="panel bank-question-card" key={q.id}>
+              <div className="bank-card-meta">
+                <span className="badge blue">
+                  {q.purpose === "PRACTICE" ? "Ôn luyện" : "Kiểm tra"}
+                </span>
+                <Difficulty value={q.body.difficulty} />
+                <span
+                  className={`badge ${q.status === "READY" ? "green" : "amber"}`}
+                >
+                  {q.status === "READY"
+                    ? "Đã duyệt"
+                    : q.status === "DRAFT"
+                      ? "Bản nháp"
+                      : "Đã lưu trữ"}
+                </span>
+              </div>
+              <h2>{q.body.stem}</h2>
+              <p className="muted">
+                {ctx.data.units?.find((unit: Row) => unit.id === q.body.unitId)
+                  ?.lesson_title ||
+                  q.lesson_title ||
+                  "Kiến thức trong bài"}{" "}
+                · Phiên bản {q.revision || 1}
+              </p>
+              <div className="bank-card-footer">
+                <button
+                  className="button secondary"
+                  onClick={() => setDetail(q)}
+                >
+                  Xem câu hỏi & đáp án
+                </button>
+                <div className="row-actions">
+                  <button
+                    className="text-button"
+                    disabled={busy}
+                    onClick={() => setEditing(q)}
+                  >
+                    Chỉnh sửa
+                  </button>
+                  {q.status === "DRAFT" && (
+                    <button
+                      className="button"
+                      disabled={busy}
+                      onClick={() =>
+                        run(async () => {
+                          await api(
+                            `/bank-versions/${q.version_id}/approve`,
+                            "POST",
+                            {},
+                          );
+                        })
+                      }
+                    >
+                      Duyệt sử dụng
+                    </button>
+                  )}
+                  {q.status !== "ARCHIVED" && (
+                    <button
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() =>
+                        run(async () => {
+                          await api(
+                            `/bank-versions/${q.version_id}/archive`,
+                            "POST",
+                            {},
+                          );
+                        })
+                      }
+                    >
+                      Lưu trữ
+                    </button>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
-      </Section>
+        <Pagination
+          page={currentPage}
+          total={filtered.length}
+          change={setPage}
+        />
+      </section>
+      {detail && (
+        <Modal title="Chi tiết câu hỏi" close={() => setDetail(null)}>
+          <QuestionDetail
+            question={bankQuestionForBrowser(detail, ctx.data.units)}
+          />
+        </Modal>
+      )}
     </>
   );
 }

@@ -1262,14 +1262,29 @@ function AssignQuiz({
   );
 }
 
-export function TeacherClasses({ ctx }: { ctx: Context }) {
+export function TeacherClasses({
+  ctx,
+  initialClassId = "",
+}: {
+  ctx: Context;
+  initialClassId?: string;
+}) {
   const [track, setTrack] = useState("subject");
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState("");
-  const classes = ctx.data.classes.filter((c: Row) =>
+  const [selected, setSelected] = useState(initialClassId);
+  const classes = (ctx.data.classes || []).filter((c: Row) =>
     ctx.user.assignments.some(
       (a) => a.role === "TEACHER" && a.classId === c.id,
     ),
+  );
+  const homeroom = classes.filter(
+    (c: Row) =>
+      c.homeroom_teacher_id === ctx.user.id ||
+      ctx.data.homeroom?.[c.id] === ctx.user.id,
+  );
+  const visibleClasses = (track === "homeroom" ? homeroom : classes).filter(
+    (c: Row) =>
+      c.name.toLocaleLowerCase("vi").includes(search.toLocaleLowerCase("vi")),
   );
   const cls = classes.find((c: Row) => c.id === selected);
   if (cls)
@@ -1296,8 +1311,9 @@ export function TeacherClasses({ ctx }: { ctx: Context }) {
             data: {
               ...ctx.data,
               classes: [cls],
-              students: ctx.data.students.filter((s: Row) =>
-                s.class_ids?.includes(selected),
+              students: ctx.data.students.filter(
+                (s: Row) =>
+                  s.class_ids?.includes(selected) || s.class_id === selected,
               ),
             },
           }}
@@ -1322,87 +1338,133 @@ export function TeacherClasses({ ctx }: { ctx: Context }) {
           Lớp chủ nhiệm
         </button>
       </div>
-      {track === "homeroom" ? (
-        <section className="panel">
-          <Badge tone="blue">Lớp chủ nhiệm</Badge>
-          <h2>Đồng hành cùng tập thể lớp</h2>
-          <p>Theo dõi tập thể lớp, hồ sơ học sinh và trao đổi với gia đình.</p>
-          <p>Chưa có lớp chủ nhiệm được phân công cho tài khoản này.</p>
-        </section>
-      ) : (
-        <>
-          <label className="search-control">
-            <Search size={18} />
-            <input
-              type="search"
-              aria-label="Tìm lớp được phân công"
-              placeholder="Tìm lớp…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </label>
-          <div className="quiz-catalog">
-            {classes
-              .filter((c: Row) =>
-                c.name.toLowerCase().includes(search.toLowerCase()),
-              )
-              .map((c: Row) => (
-                <article className="panel quiz-tile" key={c.id}>
-                  <span className="subject-symbol">
-                    <Users size={23} />
-                  </span>
-                  <h2>Lớp {c.name}</h2>
-                  <p>Tin học · {c.year_name}</p>
-                  <p>
-                    {
-                      ctx.data.students.filter((s: Row) =>
-                        s.class_ids?.includes(c.id),
-                      ).length
-                    }{" "}
-                    học sinh
-                  </p>
-                  <button
-                    className="button primary"
-                    onClick={() => setSelected(c.id)}
-                  >
-                    Mở lớp <ArrowRight size={17} />
-                  </button>
-                </article>
-              ))}
-          </div>
-        </>
+      <label className="search-control teacher-class-search">
+        <Search size={18} />
+        <input
+          type="search"
+          aria-label="Tìm lớp được phân công"
+          placeholder="Tìm lớp…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </label>
+      <div className="quiz-catalog">
+        {visibleClasses.map((c: Row) => (
+          <article className="panel quiz-tile" key={c.id}>
+            <span className="subject-symbol">
+              <Users size={23} />
+            </span>
+            <h2>Lớp {c.name}</h2>
+            <p>
+              {ctx.data.subject?.name || "Môn được phân công"}
+              {c.year_name ? ` · ${c.year_name}` : ""}
+            </p>
+            <p>
+              {
+                (ctx.data.students || []).filter(
+                  (student: Row) =>
+                    student.class_ids?.includes(c.id) ||
+                    student.class_id === c.id,
+                ).length
+              }{" "}
+              học sinh
+            </p>
+            <button
+              className="button primary"
+              onClick={() => setSelected(c.id)}
+            >
+              Mở lớp <ArrowRight size={17} />
+            </button>
+          </article>
+        ))}
+      </div>
+      {!visibleClasses.length && (
+        <Empty
+          title={
+            track === "homeroom"
+              ? "Chưa có lớp chủ nhiệm được phân công"
+              : "Không tìm thấy lớp"
+          }
+        />
       )}
     </>
   );
 }
 
 export function TeacherOverview({ ctx }: { ctx: Context }) {
-  const decks = ctx.data.decks || [];
-  const deliveries = ctx.data.deliveries || [];
+  const [summary, setSummary] = useState<{
+    decks: Row[];
+    deliveries: Row[];
+  } | null>(null);
+  useEffect(() => {
+    let current = true;
+    Promise.all([api<Row[]>("/decks"), api<Row[]>("/deliveries")])
+      .then(([decks, deliveries]) => {
+        if (current) setSummary({ decks, deliveries });
+      })
+      .catch((e) => {
+        if (current) ctx.notify(e.message);
+      });
+    return () => {
+      current = false;
+    };
+  }, [ctx.data]);
   return (
     <>
       <div className="page-heading">
-        <h1>Chào cô {ctx.user.name}</h1>
+        <h1>Xin chào, {ctx.user.name}</h1>
       </div>
       <div className="overview-metrics">
         <div className="panel">
           <span>Lớp bộ môn</span>
-          <strong>{ctx.data.classes.length}</strong>
+          <strong>
+            {
+              ctx.data.classes.filter((c: Row) =>
+                ctx.user.assignments.some(
+                  (a) => a.role === "TEACHER" && a.classId === c.id,
+                ),
+              ).length
+            }
+          </strong>
         </div>
         <div className="panel">
           <span>Bộ câu hỏi của bạn</span>
-          <strong>{decks.length}</strong>
+          <strong>{summary ? summary.decks.length : "—"}</strong>
         </div>
         <div className="panel">
           <span>Bài ôn đang mở</span>
           <strong>
-            {
-              deliveries.filter((d: Row) => d.open && d.type === "PRACTICE")
-                .length
-            }
+            {summary
+              ? summary.deliveries.filter(
+                  (d: Row) => d.open && d.type === "PRACTICE",
+                ).length
+              : "—"}
           </strong>
         </div>
       </div>
+      {(ctx.data.sessions || [])
+        .filter((session: Row) =>
+          ["WAITING_ROOM", "IN_PROGRESS"].includes(session.state),
+        )
+        .map((session: Row) => (
+          <div className="panel teacher-live-session" key={session.id}>
+            <div>
+              <strong>{session.title}</strong>
+              <p>
+                {session.state === "IN_PROGRESS"
+                  ? "Đang kiểm tra"
+                  : "Phòng chờ"}{" "}
+                · Mã {session.join_code}
+              </p>
+            </div>
+            <button
+              className="button"
+              onClick={() => ctx.navigate("test-room", session.id)}
+            >
+              Mở phòng
+            </button>
+          </div>
+        ))}
       <div className="teacher-overview-grid">
         <Section title="Công việc giảng dạy">
           <div className="panel">
@@ -1443,10 +1505,16 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
             </button>
           </div>
           <div className="panel">
-            <Badge tone="blue">Chủ nhiệm · Phác thảo</Badge>
+            <h3>Lớp chủ nhiệm</h3>
             <p>
-              Luồng chủ nhiệm được tách riêng để tiếp tục review nghiệp vụ và
-              quyền truy cập.
+              {ctx.data.classes
+                .filter(
+                  (c: Row) =>
+                    c.homeroom_teacher_id === ctx.user.id ||
+                    ctx.data.homeroom?.[c.id] === ctx.user.id,
+                )
+                .map((c: Row) => c.name)
+                .join(", ") || "Chưa có lớp chủ nhiệm được phân công."}
             </p>
           </div>
         </Section>
@@ -1597,38 +1665,6 @@ export function PrototypeBudget({ ctx }: { ctx: Context }) {
         >
           Lưu hạn mức mẫu
         </button>
-      </section>
-    </>
-  );
-}
-
-export function BankWorkspace({ ctx }: { ctx: Context }) {
-  const [items, setItems] = useState<Row[]>([]);
-  useEffect(() => {
-    api<Row[]>("/bank")
-      .then((rows) =>
-        setItems(
-          rows.map((row) => bankQuestionForBrowser(row, ctx.data.units)),
-        ),
-      )
-      .catch((e) => ctx.notify(e.message));
-  }, [ctx.data]);
-  return (
-    <>
-      <div className="page-heading page-title">
-        <div>
-          <h1 className="sr-only">Ngân hàng câu hỏi</h1>
-        </div>
-        <button
-          className="button primary"
-          onClick={() => ctx.navigate("teacher")}
-        >
-          <Plus size={17} />
-          Soạn bộ câu hỏi
-        </button>
-      </div>
-      <section className="panel">
-        <QuestionBrowser items={items} />
       </section>
     </>
   );
