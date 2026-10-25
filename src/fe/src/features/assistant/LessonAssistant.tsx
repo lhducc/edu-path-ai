@@ -33,7 +33,7 @@ export function LessonAssistant({
 }) {
   return (
     <AssistantChat
-      contextId={`${lessonId}:${sectionTitle}`}
+      contextId={`${lessonId}:${sectionId}`}
       context={sectionTitle || title}
       welcome={
         available

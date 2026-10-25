@@ -1454,7 +1454,10 @@ function RoomDashboard({
           </div>
         )}
         {room.state === "IN_PROGRESS" && (
-          <div className="test-timing-actions" aria-label="Thời gian và thu bài">
+          <div
+            className="test-timing-actions"
+            aria-label="Thời gian và thu bài"
+          >
             <div className="test-clock">
               <Clock3 size={20} />
               <strong>{clock(remaining)}</strong>
@@ -2300,8 +2303,10 @@ function TestReport({
               {onlyRoom.participants.map((p) => (
                 <tr key={p.id}>
                   <td>
-                    {p.name}
-                    <small>{p.code}</small>
+                    <div className="test-result-student">
+                      <strong>{p.name}</strong>
+                      <small>{p.code}</small>
+                    </div>
                   </td>
                   <td>{p.variant || "—"}</td>
                   <td>
@@ -2369,8 +2374,8 @@ function TestReport({
       {detail && (
         <Modal title={`Bài làm · ${detail.name}`} close={() => setDetail(null)}>
           <p>
-            Mã {detail.variant} · {participantScore(detail).toFixed(1)}/10 · Kết
-            quả mô phỏng
+            Mã {detail.variant} · {participantScore(detail).toFixed(1)}/10
+            {isPrototype() && " · Kết quả mô phỏng"}
           </p>
           <details className="test-question-stats">
             <summary>Lịch sử sự kiện · {detail.events.length} bản ghi</summary>

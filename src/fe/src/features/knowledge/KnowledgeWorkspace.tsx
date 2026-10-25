@@ -12,7 +12,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { Context } from "../../app/App";
-import { api, apiUrl, type Row } from "../../shared/api/api";
+import { api, apiUrl, isPrototype, type Row } from "../../shared/api/api";
 import { Badge, Empty, Modal, Section } from "../../shared/ui/components";
 import { FileInput } from "../../shared/ui/Feedback";
 import "./KnowledgeWorkspace.css";
@@ -910,33 +910,41 @@ function SourceDetail({
               )}
             </div>
           </div>
-          <a
-            className="button secondary"
-            href={apiUrl(`/knowledge/${source.id}/original`)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Mở PDF gốc
-          </a>
-        </div>
-        <div className="knowledge-attribution">
-          <span>
-            {source.editor === source.author
-              ? "Biên soạn & cập nhật: "
-              : "Biên soạn: "}
-            <strong>{source.author}</strong>
-          </span>
-          {source.editor && source.editor !== source.author && (
-            <span>
-              Sửa gần nhất: <strong>{source.editor}</strong>
-            </span>
-          )}
-          {source.reviewer && (
-            <span>
-              Duyệt: <strong>{source.reviewer}</strong>
-            </span>
+          {isPrototype() ? (
+            <span className="muted">Nguồn minh họa · chưa có PDF gốc</span>
+          ) : (
+            <a
+              className="button secondary"
+              href={apiUrl(`/knowledge/${source.id}/original`)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Mở PDF gốc
+            </a>
           )}
         </div>
+        {(source.author || source.editor || source.reviewer) && (
+          <div className="knowledge-attribution">
+            {source.author && (
+              <span>
+                {source.editor === source.author
+                  ? "Biên soạn & cập nhật: "
+                  : "Biên soạn: "}
+                <strong>{source.author}</strong>
+              </span>
+            )}
+            {source.editor && source.editor !== source.author && (
+              <span>
+                Sửa gần nhất: <strong>{source.editor}</strong>
+              </span>
+            )}
+            {source.reviewer && (
+              <span>
+                Duyệt: <strong>{source.reviewer}</strong>
+              </span>
+            )}
+          </div>
+        )}
         {source.review_note && source.status !== "PUBLISHED" && (
           <p className="knowledge-review-note">
             Yêu cầu chỉnh sửa: {source.review_note}
@@ -1193,7 +1201,7 @@ function SourceDetail({
           </div>
           {source.chunks?.length ? (
             source.chunks.map((c: Row) => (
-              <article key={c.id}>
+              <article className="knowledge-excerpt" key={c.id}>
                 <Badge tone="blue">
                   Trang PDF {c.page}
                   {c.printed_page ? ` · Trang in ${c.printed_page}` : ""}

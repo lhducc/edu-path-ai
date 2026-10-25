@@ -701,7 +701,7 @@
   box-shadow: 0 5px 18px #17476514;
 }
 .test-student-card:focus-visible {
-  outline: 3px solid #079dcc;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
 .test-student-card:disabled {
@@ -1053,6 +1053,31 @@
 .test-results-scroll {
   max-height: 480px;
   overflow: auto;
+}
+.test-report .data-table {
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: normal;
+}
+.test-report .data-table th {
+  font-size: 14px;
+  color: #526b7b;
+}
+.test-report .data-table td {
+  overflow-wrap: anywhere;
+}
+.test-report .data-table .text-button {
+  font-size: 15px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.test-result-student {
+  display: grid;
+  gap: 4px;
+}
+.test-result-student small {
+  font-size: 14px;
+  color: #526b7b;
 }
 .test-question-stats {
   margin-top: 4px;

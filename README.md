@@ -2,7 +2,7 @@
 
 Security remediation and verification: [current security status](docs/41_SECURITY_REMEDIATION.md). Production runtime uses a separate restricted DB role; known example secrets and malformed financial settings fail startup/preflight.
 
-VPS/CI/CD preparation: [deployment runbook](docs/39_VPS_INFRASTRUCTURE.md). GitHub Actions tests and builds before publishing to GHCR; production deployment is manual and uses an image digest. Infrastructure files are prepared locally; no public deployment is claimed.
+Production v0.2.0 is live at https://edupath-ai.id.vn/. See [verified release/reset checkpoint](docs/63_V020_PRODUCTION_RESET_EXECUTION.md) and [deployment runbook](docs/39_VPS_INFRASTRUCTURE.md). GitHub Actions tests and scans the exact image before publication; production deployment requires explicit approval and manual dispatch with an immutable digest. Merging alone does not deploy.
 
 Responsive **web application**, React + TypeScript (not React Native), with a Go backend, PostgreSQL + pgvector, Gemini embeddings and DeepSeek generation.
 
@@ -95,8 +95,8 @@ After local API startup, `powershell -NoProfile -ExecutionPolicy Bypass -File sc
 
 ## What still needs real inputs
 
-- The actual **Tin học 6 — Kết nối tri thức với cuộc sống** PDF, edition and Subject Head review. Native extraction is not proof that all illustrations/tables are correctly represented.
+- Bài3–4 of **Tin học6 — Kết nối tri thức với cuộc sống** have eight published source PDFs in the current demo. Additional content still requires source metadata and individual review; native extraction alone does not establish faithful illustrations/tables.
 - Provider credentials and live grounding/cost validation. Do not send student identities or the whole textbook to the generation model.
-- External hosting and backup destination remain future work. **The current delivery boundary is local/dev only**, per the user's 2026-10-16 clarification; no public deployment is authorized now.
+- Public hosting and CI/CD are operational; future production changes still require separate release approval. Keep the previous image and verified DB/uploads backups. See docs63 for the current release and remaining operational checks.
 - Phone checks on actual Android Chrome and iOS Safari, including network interruption. Browser viewport checks do not reproduce mobile OS background behavior.
 - Automatic year rollover, full timetable/ERP, advanced OCR/import and notifications remain outside the agreed implementation. Shared subject catalogs and grade-scoped knowledge/assessment/AI workflows are implemented and tested with isolated fixtures. Actual textbook and live AI quality are not yet accepted; real demo setup remains Informatics 6. See [scope revision](docs/18_UX_AND_SCHOOL_SCOPE.md) and [current checkpoint](docs/17_SESSION_CHECKPOINT.md).

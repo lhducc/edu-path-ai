@@ -139,3 +139,7 @@ All student question-taking views (practice, exam, mini quiz, learning paths, se
 - Production deployment requires explicit release approval, a fresh backup, migrations and post-deploy checks. Keep the previous image and database backup; image rollback alone does not undo schema/data migrations.
 - Continue using the existing owner-authorized AI key and spending ceiling in production. Runtime secrets belong in private VPS configuration, never source, frontend bundles or image layers.
 - These are agreed policies, not evidence that remote branch protection, CI/CD gates or production deployment have been configured. See docs/55 for verified current behavior and pending setup. Agreement on the plan alone is not an instruction to push or deploy immediately.
+
+## 10. Delivery modes
+
+For implementation work, use the project skill `.agents/skills/edupath-delivery/SKILL.md`. Automatically estimate each task's impact and scale implementation/verification accordingly: small changes stay lightweight; risky changes receive careful checks. Default toward **kỹ** (careful) for meaningful risk; the owner's latest explicit choice of **nhanh** (fast) or **kỹ** persists as a depth preference within the conversation until changed. Both modes retain all mandatory project checks and release boundaries above.

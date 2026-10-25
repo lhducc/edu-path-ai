@@ -120,6 +120,14 @@
   background: #eaf6ef;
   color: #23764c;
 }
+.badge.gray {
+  background: #f1f5f8;
+  color: #526b7b;
+}
+.badge.purple {
+  background: #f3edfa;
+  color: #684296;
+}
 .school-welcome {
   background: #193d70;
   color: white;
@@ -443,7 +451,7 @@
   background: transparent;
 }
 .search-field:focus-within {
-  outline: 2px solid #85a9e8;
+  outline: 2px solid var(--focus-ring, #12678a);
   outline-offset: 2px;
 }
 .search-field input:focus-visible {

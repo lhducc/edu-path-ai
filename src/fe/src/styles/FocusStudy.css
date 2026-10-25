@@ -1,4 +1,11 @@
 /* Focused study uses the available viewport; scrolling never grows the chat or question map. */
+.focus-shell .study-back {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #f1f9fe;
+  min-height: 44px;
+}
 .focus-shell .study-heading {margin: 0 0 16px}
 .focus-shell .study-heading h1 {font-size:26px;margin:4px 0}
 .focus-shell .study-reading-grid {grid-template-columns:minmax(0,1fr) clamp(340px,30vw,440px);gap:20px;align-items:start}
@@ -556,3 +563,5 @@
 .knowledge-workspace textarea { line-height: 1.75; letter-spacing: normal; tab-size: 4; white-space: pre-wrap; }
 
 .learning-text.source-extract p { white-space: pre-wrap; tab-size: 4; }
+
+.study-book-content > .study-complete { margin-top: 24px; }

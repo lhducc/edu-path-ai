@@ -5,10 +5,12 @@ export function AIFeedback({
   studentId,
   attemptId,
   onDraft,
+  disabled = false,
 }: {
   studentId?: string;
   attemptId?: string;
   onDraft?: (text: string, artifactId?: string) => void;
+  disabled?: boolean;
 }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -25,9 +27,9 @@ export function AIFeedback({
       <button
         type="button"
         className="button secondary"
-        disabled={busy}
+        disabled={busy || disabled}
         onClick={async () => {
-          if (sending.current) return;
+          if (sending.current || disabled) return;
           sending.current = true;
           setBusy(true);
           setError("");

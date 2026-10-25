@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -50,5 +51,34 @@ func TestAssistantSectionCannotRetrieveOtherParts(t *testing.T) {
 	}
 	if !strings.Contains(tutorPolicy, "số 6") {
 		t.Fatal("reasoning recovery guidance absent")
+	}
+}
+
+// Keep enough recent guidance for "the question just discussed", without sending an entire conversation.
+func TestAssistantHistoryRetainsSixBoundedTurnsInCurrentSection(t *testing.T) {
+	a := testApp(t)
+	ctx := context.Background()
+	u := testUser(t, a, "student")
+	for i := 0; i < 8; i++ {
+		_, err := a.DB.Exec(ctx, `INSERT INTO assistant_turns(id,user_id,school_id,subject,grade,lesson_id,conversation_id,section_id,message,answer,created_at) VALUES($1,$2,$3,$4,$5,'lesson','conversation','part-a',$6,$7,now()+$8*interval '1 second')`, fmt.Sprintf("turn-%d", i), u.ID, u.SchoolID, u.SubjectCode(), u.GradeLevel(), fmt.Sprintf("Question %d", i), strings.Repeat("x", 4000), i)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, err := a.DB.Exec(ctx, `INSERT INTO assistant_turns(id,user_id,school_id,subject,grade,lesson_id,conversation_id,section_id,message,answer) VALUES('foreign-part',$1,$2,$3,$4,'lesson','conversation','part-b','Private other section','Not relevant')`, u.ID, u.SchoolID, u.SubjectCode(), u.GradeLevel())
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, rows, mode, err := a.assistantHistory(ctx, u, "lesson", AssistantInput{ConversationID: "conversation", SectionID: "part-a", Mode: "SOLUTION"})
+	if err != nil || len(rows) != 6 || mode != "SOLUTION" {
+		t.Fatal(len(rows), mode, err)
+	}
+	if rows[0]["message"] != "Question 2" || rows[5]["message"] != "Question 7" {
+		t.Fatal("lost bounded chronological context")
+	}
+	for _, row := range rows {
+		if len([]rune(stringValue(row, "answer"))) != 3000 {
+			t.Fatal("unbounded answer in model context")
+		}
 	}
 }

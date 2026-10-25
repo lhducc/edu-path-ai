@@ -5,6 +5,7 @@ import (
 	"edupath/internal/domain"
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -116,13 +117,13 @@ func TestShuffledExamReconnectSubmissionAndRelease(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var shown []domain.Question
-	json.Unmarshal(JSON(released["questions"]), &shown)
-	for _, q := range shown {
-		for _, deliveredQuestion := range delivered {
-			if q.ID == deliveredQuestion.ID && q.Correct != deliveredQuestion.Correct {
-				t.Fatal("released key differs from delivered order")
-			}
+	if strings.Contains(string(JSON(released)), `"correct"`) || strings.Contains(string(JSON(released)), `"explanation"`) {
+		t.Fatal("released answer key leaked")
+	}
+	result := released["result"].(studentExamResult)
+	for i, q := range result.Questions {
+		if q.ID != delivered[i].ID || q.Position != i || q.Outcome != "CORRECT" {
+			t.Fatal("released status differs from delivered order", q)
 		}
 	}
 

@@ -15,7 +15,7 @@ import {
   Users,
   Search,
 } from "lucide-react";
-import { api, apiUrl, type Row } from "../../shared/api/api";
+import { api, apiUrl, ApiError, type Row } from "../../shared/api/api";
 import {
   Badge,
   Empty,
@@ -27,6 +27,7 @@ import {
 } from "../../shared/ui/components";
 import { previewProfile } from "../../preview/preview";
 import type { Context } from "../../app/App";
+import { supportDraftKey, type CommentDraft } from "./supportDrafts";
 
 const stateNames: Record<string, string> = {
   DRAFT: "Bản nháp",
@@ -77,9 +78,12 @@ export function Profile({
   );
   const [summary, setSummary] = useState("");
   const [summarizing, setSummarizing] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     let current = true;
     setSummary("");
+    setLoadError("");
     if (ctx.preview) {
       setProfile(previewProfile);
       return;
@@ -91,13 +95,31 @@ export function Profile({
           if (current) setProfile(result);
         })
         .catch((e) => {
-          if (current) ctx.notify(e.message);
+          if (current)
+            setLoadError(
+              e instanceof ApiError
+                ? e.message
+                : "Chưa kết nối được hệ thống. Kiểm tra kết nối mạng rồi thử lại nhé.",
+            );
         });
     return () => {
       current = false;
     };
-  }, [studentId, ctx.preview]);
+  }, [studentId, ctx.preview, retry]);
   if (!studentId) return <Empty title="Chưa có học sinh được liên kết" />;
+  if (loadError)
+    return (
+      <section className="panel" aria-label="Không tải được tiến bộ học tập">
+        <h2>Chưa tải được tiến bộ học tập</h2>
+        <p role="alert">{loadError}</p>
+        <button
+          className="button secondary"
+          onClick={() => setRetry((value) => value + 1)}
+        >
+          Thử lại
+        </button>
+      </section>
+    );
   if (!profile) return <Empty title="Đang đọc bằng chứng học tập…" />;
   return (
     <div className="profile-workspace">
@@ -185,7 +207,10 @@ export function Profile({
           <h2>Kết quả kiểm tra</h2>
           {profile.results?.length ? (
             profile.results.map((r: Row, i: number) => (
-              <div className="list-row" key={r.session_id || i}>
+              <div
+                className="list-row student-result-row"
+                key={r.session_id || i}
+              >
                 <span className="icon-square mint">
                   <ClipboardCheck size={18} />
                 </span>
@@ -200,6 +225,16 @@ export function Profile({
                 <span className="result-score">
                   {r.score}/{r.max_score}
                 </span>
+                {r.session_id &&
+                  ctx.user.id === studentId &&
+                  ctx.user.assignments.some((a) => a.role === "STUDENT") && (
+                    <button
+                      className="button secondary"
+                      onClick={() => ctx.navigate("exam", r.session_id)}
+                    >
+                      Xem kết quả
+                    </button>
+                  )}
               </div>
             ))
           ) : (
@@ -432,15 +467,30 @@ export function Teacher({
   const [connection, setConnection] = useState("connecting");
   const [selected, setSelected] = useState("");
   const [profile, setProfile] = useState<Row | null>(null);
-  const [path, setPath] = useState<Row>({ summary: "", items: [] });
+  const [path, setPathState] = useState<Row>({ summary: "", items: [] });
   const [lesson, setLesson] = useState("");
   const studentRequest = useRef(0);
+  const activeStudent = useRef("");
+  const draftKey = (student: string) =>
+    supportDraftKey(
+      ctx.user.schoolId,
+      ctx.user.id,
+      ctx.data.subject?.code || "",
+      ctx.data.subject?.grade || 6,
+      student,
+    );
+  function setPath(next: Row) {
+    setPathState(next);
+    if (activeStudent.current)
+      ctx.supportDrafts?.set(draftKey(activeStudent.current), "path", next);
+  }
   const [studentSearch, setStudentSearch] = useState("");
   const [studentClass, setStudentClass] = useState("");
   const [studentPage, setStudentPage] = useState(1);
   useEffect(
     () => () => {
       studentRequest.current++;
+      activeStudent.current = "";
     },
     [],
   );
@@ -516,11 +566,20 @@ export function Teacher({
       setBusy(false);
     }
   }
-  async function selectStudent(id: string) {
+  async function selectStudent(id: string, preserveDrafts = false) {
+    if (preserveDrafts && activeStudent.current !== id) return;
     const request = ++studentRequest.current;
-    setSelected(id);
-    setProfile(null);
-    setPath({ summary: "", items: [] });
+    if (!preserveDrafts) {
+      activeStudent.current = id;
+      setSelected(id);
+      setProfile(null);
+      setPathState(
+        ctx.supportDrafts?.get(draftKey(id))?.path || {
+          summary: "",
+          items: [],
+        },
+      );
+    }
     try {
       const next = ctx.preview
         ? {
@@ -533,7 +592,10 @@ export function Teacher({
       if (request === studentRequest.current) setProfile(next);
     } catch (e) {
       if (request !== studentRequest.current) return;
-      setSelected("");
+      if (!preserveDrafts) {
+        activeStudent.current = "";
+        setSelected("");
+      }
       throw e;
     }
   }
@@ -552,6 +614,7 @@ export function Teacher({
   }, [studentSearch, studentClass]);
   function backToStudents() {
     studentRequest.current++;
+    activeStudent.current = "";
     setSelected("");
     setProfile(null);
   }
@@ -1439,247 +1502,295 @@ export function Teacher({
         </section>
       )}
       {studentsOnly && selected && profile && (
-        <section className="panel" style={{ marginTop: 20 }}>
-          <button
-            className="text-button"
-            style={{ marginBottom: 20 }}
-            onClick={backToStudents}
-          >
+        <section className="student-support">
+          <p className="muted" role="note">
+            Nháp được giữ khi chuyển màn trong tab này. Nháp chưa lưu vào hồ sơ
+            học sinh; đăng xuất, tải lại hoặc đóng tab sẽ xóa nháp.
+          </p>
+          <button className="text-button support-back" onClick={backToStudents}>
             ← Danh sách học sinh
           </button>
-          <h2>{profile.name}</h2>
-          <div className="bars" style={{ marginTop: 20 }}>
-            {profile.mastery?.map((m: Row) => (
-              <div key={m.unit_id}>
-                <div className="bar-heading">
-                  <span>{m.title}</span>
-                  <strong>
-                    {m.mastery}% · {m.evidence_count} bằng chứng
-                  </strong>
+          <header className="panel support-identity">
+            <span className="support-avatar" aria-hidden="true">
+              <Users size={28} />
+            </span>
+            <div>
+              <h2>{profile.name}</h2>
+              {students.find((s) => s.id === selected)?.username && (
+                <p>{students.find((s) => s.id === selected)?.username}</p>
+              )}
+            </div>
+          </header>
+          <section
+            className="panel support-evidence"
+            aria-label="Bằng chứng học tập"
+          >
+            <h2>Bằng chứng học tập</h2>
+            {!profile.mastery?.length && (
+              <Empty title="Chưa có kết quả đánh giá">
+                Thầy cô vẫn có thể tạo lộ trình và viết nhận xét bên dưới.
+              </Empty>
+            )}
+            <div className="bars">
+              {profile.mastery?.map((m: Row) => (
+                <div key={m.unit_id}>
+                  <div className="bar-heading">
+                    <span>{m.title}</span>
+                    <strong>
+                      {m.mastery}% · {m.evidence_count} bằng chứng
+                    </strong>
+                  </div>
+                  <div className="bar">
+                    <span style={{ width: `${m.mastery}%` }} />
+                  </div>
                 </div>
-                <div className="bar">
-                  <span style={{ width: `${m.mastery}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <Section title="Lộ trình cần xem xét">
-            {profile.paths?.map((p: Row) => (
-              <div className="list-row" key={p.id}>
-                <div>
-                  <strong>{p.summary}</strong>
-                  <small>{stateNames[p.status]}</small>
-                  {p.status === "REASSESSMENT" && (
-                    <select
-                      aria-label="Chọn phòng đánh giá lại"
-                      defaultValue=""
-                      onChange={(e) =>
-                        run(async () => {
-                          await api(`/paths/${p.id}/reassessment`, "PUT", {
-                            sessionId: e.target.value,
-                          });
-                          ctx.notify(
-                            "Đã liên kết bài kiểm tra lại đúng phạm vi.",
-                            "success",
-                          );
-                        })
-                      }
-                    >
-                      <option value="">Liên kết phòng đánh giá lại</option>
-                      {ctx.data.sessions
-                        ?.filter((s: Row) => s.state === "WAITING_ROOM")
-                        .map((s: Row) => (
-                          <option key={s.id} value={s.id}>
-                            {s.title} · {s.join_code}
-                          </option>
-                        ))}
-                    </select>
-                  )}
-                </div>
-                {p.status === "TEACHER_REVIEW" && (
-                  <>
-                    <button
-                      className="button secondary"
-                      onClick={() => {
+              ))}
+            </div>
+          </section>
+          <div className="support-grid">
+            <div className="support-paths">
+              <Section title="Lộ trình của học sinh">
+                {!profile.paths?.length && (
+                  <p className="muted">Chưa có lộ trình.</p>
+                )}
+                {profile.paths?.map((p: Row) => (
+                  <div className="support-path-card" key={p.id}>
+                    <div>
+                      <strong>{p.summary}</strong>
+                      <small>{stateNames[p.status]}</small>
+                      {p.status === "REASSESSMENT" && (
+                        <select
+                          aria-label="Chọn phòng đánh giá lại"
+                          defaultValue=""
+                          onChange={(e) =>
+                            run(async () => {
+                              await api(`/paths/${p.id}/reassessment`, "PUT", {
+                                sessionId: e.target.value,
+                              });
+                              ctx.notify(
+                                "Đã liên kết bài kiểm tra lại đúng phạm vi.",
+                                "success",
+                              );
+                            })
+                          }
+                        >
+                          <option value="">Liên kết phòng đánh giá lại</option>
+                          {ctx.data.sessions
+                            ?.filter((s: Row) => s.state === "WAITING_ROOM")
+                            .map((s: Row) => (
+                              <option key={s.id} value={s.id}>
+                                {s.title} · {s.join_code}
+                              </option>
+                            ))}
+                        </select>
+                      )}
+                    </div>
+                    {p.status === "TEACHER_REVIEW" && (
+                      <div className="support-path-actions">
+                        <button
+                          className="button secondary"
+                          disabled={busy}
+                          onClick={() => {
+                            setPath({
+                              pathId: p.id,
+                              summary: p.summary,
+                              items: p.items.map((i: Row) => ({
+                                lessonId: i.lesson_id,
+                                unitId: i.unit_id,
+                                title: i.title,
+                                reason: i.reason,
+                              })),
+                            });
+                            ctx.notify(
+                              "Đã mở lộ trình trong trình soạn bên dưới.",
+                              "success",
+                            );
+                          }}
+                        >
+                          Chỉnh sửa
+                        </button>
+                        <button
+                          className="button primary"
+                          disabled={busy}
+                          onClick={() =>
+                            run(async () => {
+                              await api(`/paths/${p.id}/approve`, "POST", {});
+                              await selectStudent(selected, true);
+                            })
+                          }
+                        >
+                          Duyệt & giao
+                        </button>
+                        <button
+                          className="button secondary"
+                          disabled={busy}
+                          onClick={() =>
+                            run(async () => {
+                              await api(`/paths/${p.id}/reject`, "POST", {});
+                              await selectStudent(selected, true);
+                            })
+                          }
+                        >
+                          Từ chối
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </Section>
+              <Section title="Tạo lộ trình củng cố">
+                <div className="toolbar">
+                  <button
+                    className="button secondary"
+                    disabled={busy || !profile.mastery?.length}
+                    onClick={() =>
+                      run(async () => {
+                        const proposal = await api(
+                          `/students/${selected}/path-proposal`,
+                          "POST",
+                          {},
+                        );
                         setPath({
-                          pathId: p.id,
-                          summary: p.summary,
-                          items: p.items.map((i: Row) => ({
-                            lessonId: i.lesson_id,
-                            unitId: i.unit_id,
-                            title: i.title,
-                            reason: i.reason,
-                          })),
+                          ...proposal.draft,
+                          artifactId: proposal.artifactId,
                         });
                         ctx.notify(
-                          "Đã mở lộ trình trong trình soạn bên dưới.",
+                          "Đề xuất AI cần thầy cô xem và sửa trước khi lưu, duyệt.",
+                          "warning",
+                        );
+                      })
+                    }
+                  >
+                    <Sparkles size={16} />
+                    AI đề xuất từ bằng chứng
+                  </button>
+                </div>
+                <label>
+                  Mục tiêu
+                  <textarea
+                    value={path.summary}
+                    disabled={busy}
+                    onChange={(e) =>
+                      setPath({ ...path, summary: e.target.value })
+                    }
+                  />
+                </label>
+                {path.items.map((item: Row, i: number) => (
+                  <div className="question-editor" key={i}>
+                    <label>
+                      Bước {i + 1}
+                      <input
+                        value={item.title}
+                        disabled={busy}
+                        onChange={(e) => {
+                          const items = [...path.items];
+                          items[i] = { ...item, title: e.target.value };
+                          setPath({ ...path, items });
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Nội dung
+                      <select
+                        value={item.unitId}
+                        disabled={busy}
+                        onChange={(e) => {
+                          const unit = ctx.data.units.find(
+                            (u: Row) => u.id === e.target.value,
+                          );
+                          const items = [...path.items];
+                          items[i] = {
+                            ...item,
+                            unitId: unit?.id || "",
+                            lessonId: unit?.lesson_id || "",
+                          };
+                          setPath({ ...path, items });
+                        }}
+                      >
+                        <option value="">Chọn đơn vị kiến thức</option>
+                        {ctx.data.units?.map((u: Row) => (
+                          <option key={u.id} value={u.id}>
+                            {u.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Lý do
+                      <textarea
+                        value={item.reason}
+                        disabled={busy}
+                        onChange={(e) => {
+                          const items = [...path.items];
+                          items[i] = { ...item, reason: e.target.value };
+                          setPath({ ...path, items });
+                        }}
+                      />
+                    </label>
+                  </div>
+                ))}
+                <div className="toolbar">
+                  <button
+                    className="button secondary"
+                    disabled={busy}
+                    onClick={() =>
+                      setPath({
+                        ...path,
+                        items: [
+                          ...path.items,
+                          { title: "", lessonId: "", unitId: "", reason: "" },
+                        ],
+                      })
+                    }
+                  >
+                    <Plus size={15} />
+                    Thêm bước
+                  </button>
+                  <button
+                    className="button primary"
+                    disabled={busy}
+                    onClick={() =>
+                      run(async () => {
+                        await api(
+                          path.pathId ? `/paths/${path.pathId}` : "/paths",
+                          path.pathId ? "PUT" : "POST",
+                          {
+                            studentId: selected,
+                            summary: path.summary,
+                            items: path.items,
+                            artifactId: path.artifactId || "",
+                          },
+                        );
+                        ctx.supportDrafts?.clearIfUnchanged(
+                          draftKey(selected),
+                          "path",
+                          path,
+                        );
+                        if (activeStudent.current === selected) {
+                          setPathState({ summary: "", items: [] });
+                          await selectStudent(selected, true);
+                        }
+                        ctx.notify(
+                          "Đã lưu lộ trình ở trạng thái chờ duyệt.",
                           "success",
                         );
-                      }}
-                    >
-                      Chỉnh sửa
-                    </button>
-                    <button
-                      className="button primary"
-                      onClick={() =>
-                        run(async () => {
-                          await api(`/paths/${p.id}/approve`, "POST", {});
-                          await selectStudent(selected);
-                        })
-                      }
-                    >
-                      Duyệt & giao
-                    </button>
-                    <button
-                      className="button secondary"
-                      onClick={() =>
-                        run(async () => {
-                          await api(`/paths/${p.id}/reject`, "POST", {});
-                          await selectStudent(selected);
-                        })
-                      }
-                    >
-                      Từ chối
-                    </button>
-                  </>
-                )}
-              </div>
-            ))}
-          </Section>
-          <Section title="Tạo lộ trình củng cố">
-            <div className="toolbar">
-              <button
-                className="button secondary"
-                disabled={busy || !profile.mastery?.length}
-                onClick={() =>
-                  run(async () => {
-                    const proposal = await api(
-                      `/students/${selected}/path-proposal`,
-                      "POST",
-                      {},
-                    );
-                    setPath({
-                      ...proposal.draft,
-                      artifactId: proposal.artifactId,
-                    });
-                    ctx.notify(
-                      "Đề xuất AI cần thầy cô xem và sửa trước khi lưu, duyệt.",
-                      "warning",
-                    );
-                  })
-                }
-              >
-                <Sparkles size={16} />
-                AI đề xuất từ bằng chứng
-              </button>
-            </div>
-            <label>
-              Mục tiêu
-              <textarea
-                value={path.summary}
-                onChange={(e) => setPath({ ...path, summary: e.target.value })}
-              />
-            </label>
-            {path.items.map((item: Row, i: number) => (
-              <div className="question-editor" key={i}>
-                <label>
-                  Bước {i + 1}
-                  <input
-                    value={item.title}
-                    onChange={(e) => {
-                      const items = [...path.items];
-                      items[i] = { ...item, title: e.target.value };
-                      setPath({ ...path, items });
-                    }}
-                  />
-                </label>
-                <label>
-                  Nội dung
-                  <select
-                    value={item.unitId}
-                    onChange={(e) => {
-                      const unit = ctx.data.units.find(
-                        (u: Row) => u.id === e.target.value,
-                      );
-                      const items = [...path.items];
-                      items[i] = {
-                        ...item,
-                        unitId: unit.id,
-                        lessonId: unit.lesson_id,
-                      };
-                      setPath({ ...path, items });
-                    }}
+                      })
+                    }
                   >
-                    <option value="">Chọn đơn vị kiến thức</option>
-                    {ctx.data.units?.map((u: Row) => (
-                      <option key={u.id} value={u.id}>
-                        {u.title}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Lý do
-                  <textarea
-                    value={item.reason}
-                    onChange={(e) => {
-                      const items = [...path.items];
-                      items[i] = { ...item, reason: e.target.value };
-                      setPath({ ...path, items });
-                    }}
-                  />
-                </label>
-              </div>
-            ))}
-            <div className="toolbar">
-              <button
-                className="button secondary"
-                onClick={() =>
-                  setPath({
-                    ...path,
-                    items: [
-                      ...path.items,
-                      { title: "", lessonId: "", unitId: "", reason: "" },
-                    ],
-                  })
-                }
-              >
-                <Plus size={15} />
-                Thêm bước
-              </button>
-              <button
-                className="button primary"
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    await api(
-                      path.pathId ? `/paths/${path.pathId}` : "/paths",
-                      path.pathId ? "PUT" : "POST",
-                      {
-                        studentId: selected,
-                        summary: path.summary,
-                        items: path.items,
-                        artifactId: path.artifactId || "",
-                      },
-                    );
-                    await selectStudent(selected);
-                    ctx.notify(
-                      "Đã lưu lộ trình ở trạng thái chờ duyệt.",
-                      "success",
-                    );
-                  })
-                }
-              >
-                Lưu để xem xét
-              </button>
+                    Lưu để xem xét
+                  </button>
+                </div>
+              </Section>
             </div>
-          </Section>
-          <CommentForm
-            key={selected}
-            ctx={ctx}
-            studentId={selected}
-            onSaved={() => selectStudent(selected)}
-          />
+            <aside className="support-comment">
+              <CommentForm
+                key={selected}
+                ctx={ctx}
+                studentId={selected}
+                onSaved={() => selectStudent(selected, true)}
+              />
+            </aside>
+          </div>
         </section>
       )}
     </>
@@ -1694,29 +1805,62 @@ function CommentForm({
   studentId: string;
   onSaved: () => Promise<void>;
 }) {
-  const [body, setBody] = useState("");
-  const [artifactId, setArtifactId] = useState("");
+  const key = supportDraftKey(
+    ctx.user.schoolId,
+    ctx.user.id,
+    ctx.data.subject?.code || "",
+    ctx.data.subject?.grade || 6,
+    studentId,
+  );
+  const cached = ctx.supportDrafts?.get(key)?.comment;
+  const [body, setBody] = useState(cached?.body || "");
+  const [artifactId, setArtifactId] = useState(cached?.artifactId || "");
+  const [visibility, setVisibility] = useState(
+    cached?.visibility || "TEACHER_ONLY",
+  );
+  function remember(patch: Partial<CommentDraft>) {
+    ctx.supportDrafts?.set(key, "comment", {
+      body,
+      artifactId,
+      visibility,
+      ...patch,
+    });
+  }
+  const [saving, setSaving] = useState(false);
+  const sending = useRef(false);
   return (
     <Section title="Nhận xét của giáo viên">
       {!ctx.preview && (
         <AIFeedback
           key={studentId}
           studentId={studentId}
+          disabled={saving}
           onDraft={(text, id) => {
+            if (sending.current) return;
             setBody(text);
             setArtifactId(id || "");
+            remember({ body: text, artifactId: id || "" });
           }}
         />
       )}
       <form
+        className="teacher-comment-form"
         onSubmit={async (e) => {
           e.preventDefault();
+          if (sending.current) return;
           if (ctx.preview) {
             ctx.notify("Nhận xét minh họa không được lưu.", "info");
             return;
           }
           const form = e.currentTarget;
           const data = new FormData(form);
+          const submittedDraft = {
+            body: String(data.get("body") || ""),
+            artifactId,
+            visibility: String(data.get("visibility") || "TEACHER_ONLY"),
+          };
+          sending.current = true;
+          setSaving(true);
           try {
             await api("/comments", "POST", {
               studentId,
@@ -1727,10 +1871,15 @@ function CommentForm({
             form.reset();
             setBody("");
             setArtifactId("");
+            setVisibility("TEACHER_ONLY");
+            ctx.supportDrafts?.clearIfUnchanged(key, "comment", submittedDraft);
             await onSaved();
             ctx.notify("Đã lưu nhận xét theo phạm vi hiển thị.", "success");
           } catch (err) {
             ctx.notify((err as Error).message);
+          } finally {
+            sending.current = false;
+            setSaving(false);
           }
         }}
       >
@@ -1740,13 +1889,25 @@ function CommentForm({
             name="body"
             required
             maxLength={4000}
+            disabled={saving}
             value={body}
-            onChange={(e) => setBody(e.target.value)}
+            onChange={(e) => {
+              setBody(e.target.value);
+              remember({ body: e.target.value });
+            }}
           />
         </label>
         <label>
           Ai được xem?
-          <select name="visibility">
+          <select
+            name="visibility"
+            disabled={saving}
+            value={visibility}
+            onChange={(e) => {
+              setVisibility(e.target.value);
+              remember({ visibility: e.target.value });
+            }}
+          >
             <option value="TEACHER_ONLY">Chỉ giáo viên</option>
             <option value="STUDENT_VISIBLE">Học sinh</option>
             <option value="PARENT_VISIBLE">Phụ huynh</option>
@@ -1755,7 +1916,11 @@ function CommentForm({
             </option>
           </select>
         </label>
-        <button className="button primary">Lưu nhận xét</button>
+        <div className="support-actions">
+          <button className="button primary" disabled={saving}>
+            {saving ? "Đang lưu nhận xét…" : "Lưu nhận xét"}
+          </button>
+        </div>
       </form>
     </Section>
   );

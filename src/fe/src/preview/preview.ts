@@ -48,6 +48,27 @@ export const previewLessons: Row[] = [
     completed: false,
     content_count: 0,
   },
+  ...[
+    ["Chủ đề 3. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin", "Mạng thông tin toàn cầu"],
+    ["Chủ đề 3. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin", "Tìm kiếm thông tin trên Internet"],
+    ["Chủ đề 3. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin", "Thư điện tử"],
+    ["Chủ đề 4. Đạo đức, pháp luật và văn hoá trong môi trường số", "An toàn thông tin trên Internet"],
+    ["Chủ đề 5. Ứng dụng tin học", "Sơ đồ tư duy"],
+    ["Chủ đề 5. Ứng dụng tin học", "Định dạng văn bản"],
+    ["Chủ đề 5. Ứng dụng tin học", "Trình bày thông tin ở dạng bảng"],
+    ["Chủ đề 5. Ứng dụng tin học", "Tìm kiếm và thay thế"],
+    ["Chủ đề 5. Ứng dụng tin học", "Thực hành tổng hợp: Hoàn thiện sổ lưu niệm"],
+    ["Chủ đề 6. Giải quyết vấn đề với sự trợ giúp của máy tính", "Thuật toán"],
+    ["Chủ đề 6. Giải quyết vấn đề với sự trợ giúp của máy tính", "Các cấu trúc điều khiển"],
+    ["Chủ đề 6. Giải quyết vấn đề với sự trợ giúp của máy tính", "Chương trình máy tính"],
+  ].map(([chapter, title], index) => ({
+    id: `p${index + 6}`,
+    title: `Bài ${index + 6}. ${title}`,
+    chapter,
+    position: index + 6,
+    completed: false,
+    content_count: 0,
+  })),
 ];
 export const previewProfile: Row = {
   name: "Minh An",

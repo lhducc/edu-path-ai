@@ -295,7 +295,8 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 		return nil, err
 	}
 	m["submitted_at"] = p["submitted_at"]
-	if m["released_at"] != nil {
+	released := m["released_at"] != nil && p["submitted_at"] != nil && stringValue(m, "state") == "COMPLETED"
+	if released {
 		m["score"] = p["score"]
 		m["max_score"] = p["max_score"]
 	}
@@ -310,10 +311,6 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 	safe := []map[string]any{}
 	for _, v := range q {
 		item := map[string]any{"id": v.ID, "stem": v.Stem, "choices": v.Choices, "position": v.Position}
-		if m["released_at"] != nil {
-			item["correct"] = v.Correct
-			item["explanation"] = v.Explanation
-		}
 		safe = append(safe, item)
 	}
 	m["questions"] = safe
@@ -325,6 +322,7 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 	if err != nil {
 		return nil, err
 	}
+	selected := map[string]int{}
 	for _, v := range ans {
 		if v["choice"] != nil {
 			choice, e := translateChoice(canonical, q, stringValue(v, "question_id"), intValue(v, "choice"))
@@ -332,9 +330,13 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 				return nil, e
 			}
 			v["choice"] = choice
+			selected[stringValue(v, "question_id")] = choice
 		}
 	}
 	m["answers"] = ans
+	if released {
+		m["result"] = examResult(q, selected)
+	}
 	return m, err
 }
 func (a *App) SessionAction(ctx context.Context, u domain.User, id, action string) error {

@@ -179,7 +179,7 @@ func (a *App) settle(id string, cost int64, uncertain bool, output string, sourc
 		return err
 	}
 	if output != "" {
-		if _, err = tx.Exec(ctx, "INSERT INTO ai_artifacts(id,output,source_ids,entity_ids,prompt_version) VALUES($1,$2,$3,$4,'edu-prompts-v4')", id, output, JSON(sources), JSON(entities)); err != nil {
+		if _, err = tx.Exec(ctx, "INSERT INTO ai_artifacts(id,output,source_ids,entity_ids,prompt_version) VALUES($1,$2,$3,$4,'edu-prompts-v5')", id, output, JSON(sources), JSON(entities)); err != nil {
 			return err
 		}
 	}

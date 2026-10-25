@@ -1,0 +1,132 @@
+.student-exam-report {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.student-exam-report > .text-button {
+  align-self: flex-start;
+}
+.student-exam-report-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-top: 4px solid var(--accent-shadow);
+}
+.student-exam-report-heading > div:first-child {
+  min-width: 0;
+}
+.student-exam-report h1 {
+  margin: 12px 0;
+  font-size: 26px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.student-exam-report p {
+  margin: 8px 0 0;
+  color: #526b7b;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.student-exam-report-score {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 24px;
+  background: #edf8fd;
+  border-radius: 14px;
+}
+.student-exam-report-score strong {
+  font-size: 34px;
+  line-height: 1.3;
+}
+.student-exam-report-score strong small {
+  margin-left: 4px;
+  font-size: 18px;
+}
+.student-exam-report-score > small {
+  color: #526b7b;
+  font-size: 14px;
+}
+.student-exam-report-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.student-exam-report-counts dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.student-exam-report-counts dd {
+  margin: 8px 0 0;
+  font-size: 28px;
+  font-weight: 800;
+}
+.student-exam-report-questions h2 {
+  margin: 0;
+}
+.student-exam-report-questions ol {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+.student-exam-report-questions li {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.student-exam-report-questions li > div {
+  flex: 1;
+  min-width: 0;
+}
+.student-exam-report-questions h3 {
+  margin: 6px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.student-exam-report-number {
+  font-size: 14px;
+  font-weight: 800;
+  color: #526b7b;
+}
+.student-exam-report-questions .badge {
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .student-exam-report-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .student-exam-report h1 {
+    font-size: 23px;
+  }
+  .student-exam-report-counts {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .student-exam-report-counts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+  }
+  .student-exam-report-counts dd {
+    margin: 0;
+  }
+  .student-exam-report-questions li {
+    flex-direction: column;
+    gap: 12px;
+  }
+}

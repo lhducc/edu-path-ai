@@ -194,10 +194,6 @@
   background: #e8f5fb;
   border-radius: 10px;
 }
-.curriculum-subject .badge.gray {
-  background: #f1f5f8;
-  color: #607b8d;
-}
 .class-group .setup-card-grid {
   display: grid;
   width: 100%;

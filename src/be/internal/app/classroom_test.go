@@ -238,8 +238,11 @@ func TestClassroomTestLifecycleAndAnswerPrivacy(t *testing.T) {
 	if err != nil || intValue(s, "score") != 14 {
 		t.Fatal("cleared choice counted or wrong grade", s, err)
 	}
-	if !strings.Contains(string(JSON(s)), `"correct"`) {
-		t.Fatal("released answers missing")
+	if strings.Contains(string(JSON(s)), `"correct"`) || strings.Contains(string(JSON(s)), `"explanation"`) {
+		t.Fatal("released answer key leaked")
+	}
+	if result := s["result"].(studentExamResult); result.Correct != 14 || result.Unanswered != 1 {
+		t.Fatal("released grading status missing", result)
 	}
 	var n int
 	if err = a.DB.QueryRow(ctx, "SELECT count(*) FROM mastery_evidence WHERE session_id=$1", sid).Scan(&n); err != nil || n != 15 {
