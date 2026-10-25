@@ -10,6 +10,7 @@ import {
 import {
   api,
   apiUrl,
+  ApiError,
   isPrototype,
   remaining,
   timeLabel,
@@ -20,6 +21,7 @@ import type { Context } from "../../app/App";
 import { useFocusMode } from "../../app/useFocusMode";
 import { QuizTakingTemplate } from "../../shared/quiz/QuizTakingTemplate";
 import { ExamSaveStatus } from "./ExamSaveStatus";
+import { StudentExamResult, type ExamResult } from "./StudentExamResult";
 const previewQuestions = [
   {
     id: "pq1",
@@ -51,6 +53,8 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
       : null,
   );
   const [index, setIndex] = useState(0);
+  const [loadError, setLoadError] = useState("");
+  const [retry, setRetry] = useState(0);
   useFocusMode(
     session?.state === "IN_PROGRESS" &&
       !session?.admission_status &&
@@ -103,11 +107,19 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   useEffect(() => {
     if (ctx.preview) return;
     let alive = true;
+    setLoadError("");
     api(`/sessions/${id}`)
       .then((s) => {
         if (alive) apply(s);
       })
-      .catch((e) => ctx.notify(e.message));
+      .catch((e) => {
+        if (alive)
+          setLoadError(
+            e instanceof ApiError
+              ? e.message
+              : "Chưa kết nối được hệ thống. Kiểm tra kết nối mạng rồi thử lại nhé.",
+          );
+      });
     if (isPrototype()) {
       const timer = setInterval(
         () =>
@@ -139,7 +151,7 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
       alive = false;
       stream.close();
     };
-  }, [id, ctx.preview, apply]);
+  }, [id, ctx.preview, apply, retry]);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now() + offset.current), 1000);
     const online = () => setOffline(false),
@@ -239,17 +251,19 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   }
   function savePending(retry = false) {
     setSaving(true);
-    const operation: Promise<void> = serial.current.catch(() => {}).then(async () => {
-      try {
-        await flush();
-        if (retry) ctx.notify("Đã lưu các đáp án còn chờ.", "success");
-      } catch (error) {
-        if (retry) ctx.notify((error as Error).message);
-      } finally {
-        // A queued save still owns the busy state until its own request finishes.
-        if (serial.current === operation) setSaving(false);
-      }
-    });
+    const operation: Promise<void> = serial.current
+      .catch(() => {})
+      .then(async () => {
+        try {
+          await flush();
+          if (retry) ctx.notify("Đã lưu các đáp án còn chờ.", "success");
+        } catch (error) {
+          if (retry) ctx.notify((error as Error).message);
+        } finally {
+          // A queued save still owns the busy state until its own request finishes.
+          if (serial.current === operation) setSaving(false);
+        }
+      });
     serial.current = operation;
   }
   async function submit(expired = false) {
@@ -293,7 +307,29 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
     session?.submitted_at,
     session?.admission_status,
   ]);
-  if (!session) return <Empty title="Đang kết nối phòng kiểm tra…" />;
+  if (!session)
+    return loadError ? (
+      <section className="empty" aria-label="Không tải được bài kiểm tra">
+        <h2>Chưa mở được bài kiểm tra</h2>
+        <p role="alert">{loadError}</p>
+        <div className="toolbar">
+          <button
+            className="button secondary"
+            onClick={() => ctx.navigate("profile")}
+          >
+            Về Tiến bộ
+          </button>
+          <button
+            className="button primary"
+            onClick={() => setRetry((n) => n + 1)}
+          >
+            Thử lại
+          </button>
+        </div>
+      </section>
+    ) : (
+      <Empty title="Đang kết nối phòng kiểm tra…" />
+    );
   if (session.admission_status && session.admission_status !== "APPROVED") {
     const pending = session.admission_status === "PENDING";
     return (
@@ -327,6 +363,18 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   }
   if (session.state === "CANCELLED")
     return <Empty title="Phòng kiểm tra đã được hủy" />;
+  if (
+    session.state === "COMPLETED" &&
+    session.submitted_at &&
+    session.released_at &&
+    session.result
+  )
+    return (
+      <StudentExamResult
+        session={session as Row & { result: ExamResult }}
+        onBack={() => ctx.navigate("profile")}
+      />
+    );
   if (session.state === "WAITING_ROOM")
     return (
       <div className="exam-state-page">

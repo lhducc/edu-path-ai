@@ -22,6 +22,7 @@ export function PublishedLesson({
         <div className="knowledge-parts-grid">
           {parts.map((s, i) => (
             <button
+              type="button"
               className="knowledge-part-card"
               key={s.id}
               onClick={() => {
@@ -51,16 +52,19 @@ export function PublishedLesson({
       )}
       {active && (
         <section>
-          <button
-            className="text-button"
-            onClick={() => {
-              setActive("");
-              onSectionChange?.("", "");
-            }}
-          >
-            <ArrowLeft size={16} />
-            Các phần học
-          </button>
+          {activeSectionId === undefined && (
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => {
+                setActive("");
+                onSectionChange?.("", "");
+              }}
+            >
+              <ArrowLeft size={16} />
+              Các phần học
+            </button>
+          )}
           <h2>{parts.find((s) => s.id === active)?.title}</h2>
           <div className="knowledge-page-grid">
             {(lesson.sectionPages || [])

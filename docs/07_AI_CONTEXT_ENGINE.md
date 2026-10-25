@@ -325,3 +325,9 @@ This better describes the actual product.
 
 ## Pilot retrieval update (22/10/2026)
 See [47_AI_FEATURE_INTEGRATION.md](47_AI_FEATURE_INTEGRATION.md). Without Gemini credentials the bounded retrieval adapter uses PostgreSQL text ranking within published school/course/lesson sources. With Gemini configured it retains model-matched vector retrieval. This pilot choice does not solve scanned-PDF ingestion or certify retrieval quality.
+
+## Local tutor refinement — 24/10/2026
+
+Owner authorized docs59 implementation on QA only. Prompt registry v5 preserves approved-source boundaries while allowing arithmetic reasoning and familiar examples within the current lesson. It separates source facts from the assistant's explanation, avoids repeated SGK attribution and unsupported claims about textbook instructions, and solves only the exercise currently discussed. Citation ids remain validated server-side and shown in the existing source footer. No real-provider quality claim follows from this prompt change.
+
+Conversation context now includes at most six recent turns in the exact existing user/school/subject/grade/lesson/conversation/delivery/question/section scope, ordered chronologically. Each answer sent as history is capped at 3,000 characters; messages remain capped at 1,500. Stored turns are not truncated or migrated. This retains the earlier exercise during a short "don't understand → why → challenge source → solution" exchange without sending the full conversation. Permission, active-test lock, source publication, guidance-before-solution and spending gates remain in force.

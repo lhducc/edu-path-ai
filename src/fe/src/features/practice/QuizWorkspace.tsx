@@ -495,24 +495,48 @@ export function QuizWorkspace({
           </div>
           <button
             className="button secondary"
-            onClick={() => setPreviewAll(!previewAll)}
+            disabled={!editing.questions.length}
+            onClick={() => setPreviewAll(true)}
           >
-            {previewAll ? "Quay lại soạn câu" : "Xem trước toàn đề"}
+            Xem trước toàn đề
           </button>
         </div>
         {previewAll && (
-          <section className="panel full-preview">
-            {editing.questions.map((q: Row, i: number) => (
-              <article key={q.id}>
-                <h2>Câu {i + 1}</h2>
-                <QuestionDetail question={q} />
-              </article>
-            ))}
-          </section>
+          <Modal
+            title="Xem trước toàn đề"
+            close={() => setPreviewAll(false)}
+            footer={
+              <div className="preview-actions">
+                <button
+                  className="button primary"
+                  onClick={() => setPreviewAll(false)}
+                >
+                  Quay lại soạn câu
+                </button>
+              </div>
+            }
+          >
+            <div
+              className="full-preview"
+              role="region"
+              aria-label="Nội dung toàn đề"
+              tabIndex={0}
+            >
+              <p className="preview-summary">
+                <strong>{editing.title || "Bộ câu hỏi"}</strong> ·{" "}
+                {editing.questions.length} câu
+              </p>
+              {editing.questions.map((q: Row, i: number) => (
+                <article key={q.id}>
+                  <h2>Câu {i + 1}</h2>
+                  <QuestionDetail question={q} />
+                </article>
+              ))}
+            </div>
+          </Modal>
         )}
         {editing.questions.map(
           (q: Row, i: number) =>
-            !previewAll &&
             i === Math.min(questionIndex, editing.questions.length - 1) && (
               <section
                 className="question-edit panel focused-question"
@@ -1381,12 +1405,19 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
   const [summary, setSummary] = useState<{
     decks: Row[];
     deliveries: Row[];
+    sessions: Row[];
   } | null>(null);
   useEffect(() => {
     let current = true;
-    Promise.all([api<Row[]>("/decks"), api<Row[]>("/deliveries")])
-      .then(([decks, deliveries]) => {
-        if (current) setSummary({ decks, deliveries });
+    setSummary(null);
+    Promise.all([
+      api<Row[]>("/decks"),
+      api<Row[]>("/deliveries"),
+      api<Row>("/overview"),
+    ])
+      .then(([decks, deliveries, overview]) => {
+        if (current)
+          setSummary({ decks, deliveries, sessions: overview.sessions || [] });
       })
       .catch((e) => {
         if (current) ctx.notify(e.message);
@@ -1396,39 +1427,44 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
     };
   }, [ctx.data]);
   return (
-    <>
-      <div className="page-heading">
-        <h1>Xin chào, {ctx.user.name}</h1>
-      </div>
-      <div className="overview-metrics">
-        <div className="panel">
-          <span>Lớp bộ môn</span>
-          <strong>
-            {
-              ctx.data.classes.filter((c: Row) =>
-                ctx.user.assignments.some(
-                  (a) => a.role === "TEACHER" && a.classId === c.id,
-                ),
-              ).length
-            }
-          </strong>
+    <div className="teacher-overview">
+      <header className="teacher-overview-header">
+        <div className="teacher-overview-greeting">
+          <span className="teacher-overview-icon">
+            <BookOpen size={28} aria-hidden="true" />
+          </span>
+          <h1>Xin chào, {ctx.user.name}</h1>
         </div>
-        <div className="panel">
-          <span>Bộ câu hỏi của bạn</span>
-          <strong>{summary ? summary.decks.length : "—"}</strong>
-        </div>
-        <div className="panel">
-          <span>Bài ôn đang mở</span>
-          <strong>
-            {summary
-              ? summary.deliveries.filter(
-                  (d: Row) => d.open && d.type === "PRACTICE",
+        <div className="overview-metrics">
+          <div className="panel">
+            <span>Lớp bộ môn</span>
+            <strong>
+              {
+                ctx.data.classes.filter((c: Row) =>
+                  ctx.user.assignments.some(
+                    (a) => a.role === "TEACHER" && a.classId === c.id,
+                  ),
                 ).length
-              : "—"}
-          </strong>
+              }
+            </strong>
+          </div>
+          <div className="panel">
+            <span>Bộ câu hỏi của bạn</span>
+            <strong>{summary ? summary.decks.length : "—"}</strong>
+          </div>
+          <div className="panel">
+            <span>Bài ôn đang mở</span>
+            <strong>
+              {summary
+                ? summary.deliveries.filter(
+                    (d: Row) => d.open && d.type === "PRACTICE",
+                  ).length
+                : "—"}
+            </strong>
+          </div>
         </div>
-      </div>
-      {(ctx.data.sessions || [])
+      </header>
+      {(summary?.sessions || [])
         .filter((session: Row) =>
           ["WAITING_ROOM", "IN_PROGRESS"].includes(session.state),
         )
@@ -1453,8 +1489,11 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
         ))}
       <div className="teacher-overview-grid">
         <Section title="Công việc giảng dạy">
-          <div className="panel">
-            <h3>Chuẩn bị bài đánh giá tiếp theo</h3>
+          <div className="panel teacher-task teacher-task-primary">
+            <h3>
+              <FileText size={22} aria-hidden="true" />
+              Chuẩn bị bài đánh giá tiếp theo
+            </h3>
             <p>
               Chọn câu đã duyệt hoặc soạn câu mới, kiểm tra nội dung rồi giao
               cho lớp.
@@ -1466,8 +1505,11 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
               Soạn bộ câu hỏi <ArrowRight size={16} />
             </button>
           </div>
-          <div className="panel">
-            <h3>Hỗ trợ theo từng học sinh</h3>
+          <div className="panel teacher-task">
+            <h3>
+              <Users size={22} aria-hidden="true" />
+              Hỗ trợ theo từng học sinh
+            </h3>
             <p>
               Mở lớp để xem kết quả và rà soát lộ trình cần giáo viên duyệt.
             </p>
@@ -1480,9 +1522,15 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
           </div>
         </Section>
         <Section title="Không gian lớp học">
-          <div className="panel">
-            <h3>Lớp bộ môn</h3>
-            <p>Danh sách lớp, học sinh và nội dung Tin học được phụ trách.</p>
+          <div className="panel teacher-task">
+            <h3>
+              <BookOpen size={22} aria-hidden="true" />
+              Lớp bộ môn
+            </h3>
+            <p>
+              Danh sách lớp, học sinh và nội dung {ctx.data.subject.name} được
+              phụ trách.
+            </p>
             <button
               className="button secondary"
               onClick={() => ctx.navigate("students")}
@@ -1490,8 +1538,11 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
               Xem các lớp
             </button>
           </div>
-          <div className="panel">
-            <h3>Lớp chủ nhiệm</h3>
+          <div className="panel teacher-task">
+            <h3>
+              <Users size={22} aria-hidden="true" />
+              Lớp chủ nhiệm
+            </h3>
             <p>
               {ctx.data.classes
                 .filter(
@@ -1505,7 +1556,7 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
           </div>
         </Section>
       </div>
-    </>
+    </div>
   );
 }
 

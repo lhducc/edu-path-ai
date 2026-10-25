@@ -1,4 +1,4 @@
-import { type TableSort } from "../table/tableSort";
+import { sortTableRows, type TableSort } from "../table/tableSort";
 import {
   BookOpen,
   Check,
@@ -201,7 +201,14 @@ export function ResponsiveTable({
           return cloneElement(
             part,
             {},
-            flatten(part.props.children).map((row) => {
+            sortTableRows(
+              flatten(part.props.children),
+              sortable && !onSort && sortState === undefined ? localSort : null,
+              (row) =>
+                isValidElement<{ children: ReactNode }>(row)
+                  ? flatten(row.props.children).map(text)
+                  : [],
+            ).map((row) => {
               if (
                 !isValidElement<{ children: ReactNode }>(row) ||
                 row.type !== "tr"
@@ -279,11 +286,13 @@ export function Modal({
   title,
   close,
   children,
+  footer,
   busy = false,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
+  footer?: ReactNode;
   busy?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -294,8 +303,15 @@ export function Modal({
   }, []);
   useEffect(() => {
     const dialog = ref.current;
+    const trigger =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     dialog?.showModal();
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog
@@ -327,6 +343,7 @@ export function Modal({
         )}
         {children}
       </div>
+      {footer && <div className="dialog-footer">{footer}</div>}
     </dialog>
   );
 }

@@ -85,7 +85,7 @@ func (a *App) assistantHistory(ctx context.Context, u domain.User, lesson string
 	if mode != "HINT" && mode != "SOLUTION" {
 		return "", nil, "", Fail(400, "VALIDATION", "Chế độ hỗ trợ không hợp lệ.")
 	}
-	rows, err := Rows(ctx, a.DB, `SELECT message,answer FROM (SELECT message,answer,created_at,id FROM assistant_turns WHERE user_id=$1 AND school_id=$2 AND subject=$3 AND grade=$4 AND lesson_id=$5 AND conversation_id=$6 AND delivery_id=$7 AND question_id=$8 AND section_id=$9 ORDER BY created_at DESC,id DESC LIMIT 2) recent ORDER BY created_at,id`, u.ID, u.SchoolID, u.SubjectCode(), u.GradeLevel(), lesson, conversation, in.DeliveryID, in.QuestionID, in.SectionID)
+	rows, err := Rows(ctx, a.DB, `SELECT left(message,1500) AS message,left(answer,3000) AS answer FROM (SELECT message,answer,created_at,id FROM assistant_turns WHERE user_id=$1 AND school_id=$2 AND subject=$3 AND grade=$4 AND lesson_id=$5 AND conversation_id=$6 AND delivery_id=$7 AND question_id=$8 AND section_id=$9 ORDER BY created_at DESC,id DESC LIMIT 6) recent ORDER BY created_at,id`, u.ID, u.SchoolID, u.SubjectCode(), u.GradeLevel(), lesson, conversation, in.DeliveryID, in.QuestionID, in.SectionID)
 	if err != nil {
 		return "", nil, "", err
 	}

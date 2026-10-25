@@ -31,13 +31,17 @@ Quy ước theo phản hồi người dùng ngày20/10/2026. Áp dụng cho mọ
 
 ## 4. Chữ, màu và trạng thái
 
+- Tiến bộ học tập (25/10 local): tên nội dung/nhãn metric16px, evidence/chú thích14px, summary giải thích tỷ lệ có vùng bấm44px. Mobile dưới600px xếp metric thành từng hàng với số bên phải để giữ chữ dễ đọc. Dùng chung authenticated/preview và profile phụ huynh; đây không phải tuyên bố mọi màn đã được rà. Xem docs69.
+
 - Trang chi tiết nguồn học liệu (23/10): dùng header nền trắng, viền nhấn cyan và icon tài liệu có nền để nổi trên nền trang; gom trạng thái/người biên soạn/thao tác vào header. Tên file upload tự gắn vào tiêu đề được tách xuống metadata khi khớp chính xác filename, không thay dữ liệu gốc. Nút biên soạn là hành động chính ở bản nháp, gửi duyệt/xuất bản vẫn ưu tiên theo trạng thái. Vùng nội dung có header riêng; empty state không lồng khung nét đứt, không tăng khoảng trống để tạo cảm giác đầy.
   Kiểm chứng local: desktop 1440×900 và mobile 390×844, đã cuộn tới nội dung/lịch sử. Các nút mobile xếp dọc cùng chiều rộng, reset margin dùng chung chỉ trong header nguồn. Build qua và 107 FE tests qua tại đợt sửa; không đổi trạng thái duyệt hay gọi AI. Ảnh QA ở `data/review/knowledge-source-desktop.png` và `knowledge-source-mobile.png` (Git ignore).
 
 - Ưu tiên nội dung chính16px, bảng15–16px, nhãn14–16px, chip/thông tin phụ13–14px; không thu nhỏ hành động quan trọng thành chữ phụ.
 - Các thành phần cùng cấp có cùng cỡ chữ/độ đậm; tiêu đề phải tạo thứ bậc rõ mà không lấn nội dung.
 - Màu thương hiệu dùng cho điều hướng/hành động; xanh lá/cam/đỏ chỉ dùng đúng ý nghĩa trạng thái. Trạng thái cần nhãn/icon, không chỉ dựa vào màu.
+- Nhãn trung tính `gray` dùng chung màu chữ#526b7b trên nền#f1f5f8; trạng thái thiếu nguồn/đã kết thúc không được rơi về màu xanh lá mặc định. Nhãn nhóm điều hướng dùng13px/#526b7b, caption12px/muted; đã kiểm chứng các màn đại diện local trong docs65.
 - Kiểm tra focus bàn phím, contrast và mục tiêu chạm khoảng44px cho nút; checkbox/radio có kích thước kiểm soát riêng, không nhận width100%/padding của input chữ.
+- Owner xác nhận lại24/10 sau QA: trả màu xanh ngọc sáng cũ cho toàn bộ nút chính, gồm Đăng nhập và Tiếp tục làm bài. `--action-fill` dùng lại `--accent` (#1cb0f6), hover#0fa5ed, đế dùng `--accent-shadow` (#0797d6). Quyết định này thay màu nút đậm của lượt rà trước (#007fa9); giữ geometry, spacing và focus bàn phím#12678a. Màu sáng/chữ trắng đo trước đó2,44:1, nên không tiếp tục tuyên bố đạt4,56:1 sau thay đổi theo lựa chọn thị giác của owner. Không đổi màu trạng thái/nút phụ/nút nguy hiểm theo token này.
 - Search chỉ có một khung viền/focus chung; input bên trong không tạo thêm hộp viền lồng nhau.
 
 ## 5. Modal và thứ tự nút
@@ -51,6 +55,8 @@ Quy ước theo phản hồi người dùng ngày20/10/2026. Áp dụng cho mọ
 - Xác nhận nộp bài luôn có nút quay lại rõ ràng, không buộc người dùng tìm dấu X: **[Quay lại làm bài] [Xác nhận nộp bài]**, căn phải. Hủy chỉ đóng modal và giữ đáp án; khóa hành động khi đang nộp để tránh gửi lặp.
 
 ## 6. Viewport và cuộn
+
+- Owner25/10: khi đang đọc một phần, nút quay lại ngoài khung sách là “Các phần học”, về danh sách của chính bài đó; không đặt bản trùng trong vùng nội dung cuộn. Giữ nút ngoài khung nhìn thấy khi cuộn, reset vị trí sách/trang khi về danh sách và giữ chat/nháp AI. Ở danh sách phần học vẫn có đường quay ra chương trình. Xem docs69 về kiểm chứng local.
 
 - Xác nhận 23/10: màn học bài tự ôn cũng dùng chế độ tập trung toàn viewport như các màn làm quiz/ôn/thi. Desktop trang sách ở trái, AI ở phải; mobile đọc trước, AI dưới. Các phần học là card có thể mở tự do. Câu gợi ý AI chỉ gửi khi học sinh chủ động bấm; bài thi chính thức vẫn khóa AI. Không bắt buộc học theo thứ tự.
 

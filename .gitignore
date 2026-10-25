@@ -17,7 +17,12 @@ __pycache__/
 
 # Local agent/editor state is not the shared project specification.
 .codex/
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/edupath-delivery/
+.agents/skills/edupath-delivery/*
+!.agents/skills/edupath-delivery/SKILL.md
 .idea/
 *.code-workspace
 AGENTS.local.md

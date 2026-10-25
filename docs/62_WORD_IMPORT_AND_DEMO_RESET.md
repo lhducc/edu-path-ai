@@ -1,5 +1,7 @@
 # Word import and scoped demo reset — 24/10/2026
 
+**Execution completed24/10:** released as v0.2.0 and production demo reset performed with fresh verified backup/restore rehearsal. See [63](63_V020_PRODUCTION_RESET_EXECUTION.md). Pending/no-production statements below describe their earlier checkpoints.
+
 ## Owner-approved scope
 
 Implement docs60. Clear the entire demo question bank, including the ten original Bài3 questions; delete only the empty draft6A1. Preserve all users/passwords, profiles, enrollments and assignments of6A4/6A7, grades6–9, existing subject catalog, approved Bài3–4 content/PDFs, runtime configuration, audit and AI financial ledger. Do not create classes or curriculum content for grades7–9. Production release/reset remains a separately reviewed operation; no production writes have been performed by this implementation.

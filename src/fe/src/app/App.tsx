@@ -71,6 +71,11 @@ import {
 import { SchoolSetup } from "../features/school/setup/SchoolSetup";
 import { Teacher, Profile, Paths } from "../features/learning/Workspace";
 import {
+  createSupportDrafts,
+  warnSupportReload,
+  type SupportDrafts,
+} from "../features/learning/supportDrafts";
+import {
   SchoolAdmin,
   SubjectDirectory,
   StaffOverview,
@@ -78,6 +83,7 @@ import {
 import { QuestionBank, Gradebook } from "../features/learning/LMS";
 
 export type Context = {
+  supportDrafts?: SupportDrafts;
   user: User;
   data: Row;
   preview: boolean;
@@ -113,6 +119,22 @@ export default function App() {
     preview ? (isPrototype() ? prototype.overview() : previewOverview) : {},
   );
   const { user, setUser, data, setData, loading, setLoading } = session;
+  const supportSession = useRef({
+    userId: user?.id,
+    drafts: createSupportDrafts(),
+  });
+  if (supportSession.current.userId !== user?.id)
+    supportSession.current = {
+      userId: user?.id,
+      drafts: createSupportDrafts(),
+    };
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      warnSupportReload(supportSession.current.drafts, event);
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
   const [page, setPage] = useState("home");
   const [entity, setEntity] = useState("");
   const [notice, setNotice] = useState("");
@@ -245,6 +267,7 @@ export default function App() {
     subjectRequest.current++;
   }, [user?.id]);
   const ctx: Context = {
+    supportDrafts: supportSession.current.drafts,
     user: user || previewUser,
     data,
     preview: preview && !isPrototype(),
@@ -626,6 +649,7 @@ export default function App() {
                             className="button secondary"
                             onClick={() => {
                               prototype.reset();
+                              supportSession.current.drafts.clear();
                               setUser(prototype.role(role));
                               setData(prototype.overview());
                               navigate("home");
@@ -637,6 +661,7 @@ export default function App() {
                             className="button secondary"
                             onClick={(e) => {
                               prototype.resetEmpty();
+                              supportSession.current.drafts.clear();
                               setUser(prototype.role("ADMIN"));
                               setSelectedRole("");
                               setParentStudent("");
@@ -653,6 +678,7 @@ export default function App() {
                             className="button secondary"
                             onClick={(e) => {
                               const yearId = prototype.resetSetupDemo();
+                              supportSession.current.drafts.clear();
                               setUser(prototype.role("ADMIN"));
                               setSelectedRole("");
                               setParentStudent("");
@@ -909,7 +935,9 @@ export default function App() {
                 ) : (
                   <SchoolAdmin ctx={ctx} view={page} />
                 ))}
-              {page === "lesson" && <Lesson ctx={ctx} id={entity} />}
+              {page === "lesson" && (
+                <Lesson key={entity} ctx={ctx} id={entity} />
+              )}
               {page === "paths" && <Paths ctx={ctx} />}
               {page === "tests" && <JoinTest ctx={ctx} />}
               {page === "exam" && <Exam ctx={ctx} id={entity} />}
@@ -1246,11 +1274,12 @@ function LearningMap({ ctx }: { ctx: Context }) {
     </>
   );
 }
-function Lesson({ ctx, id }: { ctx: Context; id: string }) {
+export function Lesson({ ctx, id }: { ctx: Context; id: string }) {
   useFocusMode(true);
   const [sectionTitle, setSectionTitle] = useState("");
   const [sectionId, setSectionId] = useState("");
   const [lesson, setLesson] = useState<Row | null>(null);
+  const studyReading = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setLesson(null);
     api(`/lessons/${id}`)
@@ -1259,9 +1288,24 @@ function Lesson({ ctx, id }: { ctx: Context; id: string }) {
   }, [id, ctx.preview]);
   return (
     <>
-      <button className="text-button back" onClick={() => ctx.navigate("map")}>
+      <button
+        type="button"
+        className="text-button back study-back"
+        onClick={() => {
+          if (!sectionId) {
+            ctx.navigate("map");
+            return;
+          }
+          setSectionId("");
+          setSectionTitle("");
+          studyReading.current
+            ?.querySelector(".study-book")
+            ?.scrollTo({ top: 0 });
+          studyReading.current?.closest("main")?.scrollTo({ top: 0 });
+        }}
+      >
         <ArrowLeft size={17} />
-        Bản đồ học tập
+        {sectionId ? "Các phần học" : "Bản đồ học tập"}
       </button>
       <div className="page-heading study-heading">
         <p className="eyebrow">{lesson?.chapter || "BÀI HỌC"}</p>
@@ -1289,7 +1333,7 @@ function Lesson({ ctx, id }: { ctx: Context; id: string }) {
           </select>
         </label>
       )}
-      <div className="reading-grid study-reading-grid">
+      <div className="reading-grid study-reading-grid" ref={studyReading}>
         <StudyBook>
           {lesson?.sections?.length ||
           lesson?.chunks?.length ||
@@ -1304,19 +1348,13 @@ function Lesson({ ctx, id }: { ctx: Context; id: string }) {
             />
           ) : (
             <Empty
-              title={
-                ctx.preview
-                  ? "Vùng hiển thị nội dung SGK"
-                  : "Nội dung chưa được xuất bản"
-              }
+              title="Đang chuẩn bị nội dung"
             >
-              {ctx.preview
-                ? "Chưa có nội dung bài học."
-                : "Em có thể quay lại khi nhà trường hoàn thành kiểm tra nguồn."}
+              Em có thể quay lại khi nhà trường hoàn thành kiểm tra nguồn.
             </Empty>
           )}
           <button
-            className="button primary"
+            className="button primary study-complete"
             disabled={!lesson?.chunks?.length}
             onClick={async () => {
               try {
@@ -1334,7 +1372,7 @@ function Lesson({ ctx, id }: { ctx: Context; id: string }) {
         </StudyBook>
         <aside className="panel lesson-assistant-panel">
           <LessonAssistant
-            key={`${id}:${sectionTitle}`}
+            key={id}
             sectionTitle={sectionTitle}
             sectionId={sectionId}
             lessonId={id}

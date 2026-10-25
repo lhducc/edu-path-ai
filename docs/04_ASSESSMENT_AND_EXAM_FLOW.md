@@ -1,5 +1,7 @@
 # 04 — Assessment Creation, Test Session, and Analysis
 
+24/10 local big-update decision: [68_STUDENT_EXAM_RESULT_REPORT.md](68_STUDENT_EXAM_RESULT_REPORT.md) supersedes student answer-key disclosure after exam release. Students receive their own score and per-question grading status only after teacher publication; no correct-choice key or explanation. Teacher review and practice explanations remain separate. Implementation/QA is local, not a production release.
+
 Deferred owner feedback23/10: see docs53, “self-contained text questions”. Until image attachments exist, future AI generation should avoid missing figure/table dependencies and rote recall of example bit strings, while keeping provenance in teacher explanations. Owner explicitly asked for a plan only and deferred implementation until after demo; current prompt/code and saved questions are unchanged.
 
 21/10/2026: [37_MANUAL_CLASSROOM_BACKEND.md](37_MANUAL_CLASSROOM_BACKEND.md) scopes the first real API integration to manual authoring, practice and one common test for one class. Code and migration 011 are added and the local PostgreSQL integration tests now pass; document 38 records authentication browser checks. The full classroom browser round trip remains pending. Multi-variant and multi-class workflows below remain preview-only.

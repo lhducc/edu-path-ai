@@ -1,6 +1,8 @@
 # 59 — Góp ý AI và giao diện cần xử lý sau
 
-Owner confirmed 23/10/2026: record these items in the plan; do not implement them as part of the current class-setup patch. Production deployment remains on hold until the owner approves a combined release.
+**Update24/10:** Owner has now authorized implementing clear items autonomously on local QA only. Follow [65_LOCAL_NOTED_REFINEMENTS.md](65_LOCAL_NOTED_REFINEMENTS.md) for implementation and actual verification; the plan-only restrictions below describe the earlier note-taking sessions. No push/deploy or paid AI probe is authorized.
+
+Owner confirmed 23/10/2026: record these items for later implementation. Update24/10: v0.2.0 has been released (docs63); the backlog below remains deferred. New notes authorize documentation only, not application changes or another deployment.
 
 ## AI ôn bài: giải thích dễ hiểu và dẫn nguồn trung thực
 
@@ -28,6 +30,67 @@ Owner confirmed 23/10/2026: record these items in the plan; do not implement the
 - Ngoài màu/độ tương phản đã ghi ở docs54, rà soát cách nhóm dữ liệu, tiêu đề, thông tin phụ, empty state và vị trí hành động.
 - Mẫu cần cải thiện: hồ sơ học sinh, tạo lộ trình củng cố và nhận xét giáo viên hiện trải dài, trống, chưa giúp người dùng hiểu thứ tự thao tác. Tổ chức theo công việc, phân biệt dữ kiện học tập, đề xuất AI và nội dung giáo viên xác nhận.
 - Không thêm dữ liệu giả hoặc card trang trí để lấp khoảng trắng. Giữ quyền truy cập, phạm vi chia sẻ nhận xét và quyền duyệt của giáo viên.
+
+## Làm rõ định hướng thị giác — owner xác nhận24/10/2026
+
+- Giữ nhận diện education/gamification của EduPath: xanh/cyan, góc bo mềm, chữ thân thiện và nút có phần đế nổi. WeDo chỉ là tham chiếu về cảm giác đầy đủ, gắn kết và hoàn chỉnh; không sao chép style, banner hoặc gradient của WeDo.
+- Cảm giác trống không chỉ do thiếu màu hoặc thiếu component. Rà cách gom nhóm, tỷ lệ vùng chính/phụ, nhịp bố cục và liên kết giữa tiêu đề–dữ liệu–hành động. Phát triển cá tính EduPath nhất quán sang card, icon, vùng mở đầu và trạng thái rỗng; không nhấn mọi thành phần ngang nhau.
+- Có thể bổ sung thông tin hoặc thao tác hữu ích khi chúng thực sự giúp người dùng; không thêm số liệu giả hoặc trang trí chỉ để lấp khoảng trắng.
+
+## Tiêu đề dài và xuống dòng lẻ một chữ — note24/10/2026
+
+- Ví dụ tên trường ở sidebar: “Tiểu Học Và Trung Học Cơ Sở Cái Dầu” đang để riêng chữ “Dầu” ở dòng cuối, nhìn mất cân đối.
+- Rà cách ngắt dòng và chiều rộng vùng tiêu đề/tên trường, giữ các cụm từ hợp lý và tránh một từ đứng lẻ nếu có thể. Không hard-code cách ngắt chỉ cho tên trường hiện tại; kiểm tra tên ngắn/dài, sidebar mở/thu gọn và desktop/mobile.
+- Bảo đảm người dùng vẫn đọc được tên đầy đủ khi cần; không tự đổi tên trường được lưu hoặc chỉ thu nhỏ chữ quá mức để ép một dòng.
+
+## Điều hướng “Các phần học” trong tự ôn bài — note24/10/2026
+
+- Luồng mong muốn theo ảnh: danh sách phần của Bài3 (ảnh2) → mở một phần/SGK (ảnh3) → bấm “Các phần học” → trở về đúng danh sách phần của Bài3 (ảnh2).
+- Hiện owner báo nút này đưa ra ngoài màn chương trình học/bản đồ các bài (ảnh4). Đây là lỗi lùi quá một cấp; cần phân biệt nút “Các phần học” với nút cấp ngoài “Bản đồ học tập”.
+- Khi quay lại, giữ bài/môn đang chọn và trạng thái học tập; không đánh dấu hoàn thành, xóa hội thoại hoặc mất nội dung AI đang nhập chỉ vì đổi cấp hiển thị. Kiểm tra mở phần khác sau khi quay về, desktop/mobile và cả preview/authenticated.
+- Chỉ ghi nhận để sửa sau; chưa thay code hoặc phát hành từ yêu cầu note này.
+
+## Case study: đủ thông tin nhưng giáo viên vẫn khó dùng —24/10/2026
+
+- Owner dùng component chi tiết tài liệu làm case study của cả dự án: bố cục có đủ thông tin nhưng cảm nhận thị giác quá đơn giản, khó đọc và khó sử dụng. Người phát triển cũng gặp khó khăn; không mặc định giáo viên lớn tuổi hoặc ít quen công nghệ sẽ tự hiểu luồng. Phản hồi về OLM là trải nghiệm khách hàng kể lại, không phải đánh giá sản phẩm đã được kiểm chứng độc lập.
+- Tách các tiêu chí cần đạt: dễ đọc (cỡ chữ, tương phản, khoảng cách), dễ hiểu (ngôn ngữ gần với công việc giáo viên) và dễ thao tác (trạng thái, hành động chính, kết quả/đường quay lại rõ ràng). Chỉnh màu/viền hoặc thêm component riêng lẻ không đủ chứng minh đã giải quyết vấn đề.
+- Với ảnh tham chiếu, cần đánh giá độ nổi của thông tin phụ, cách nhóm người biên soạn/sửa/duyệt và sự ưu tiên giữa mở PDF, tạo phiên bản mới và lưu trữ. Nhãn quản lý phiên bản có thể cần giải thích theo mục đích sử dụng; thao tác lưu trữ cần phân biệt với công việc thường dùng. Đây là điểm cần nghiên cứu khi sửa, chưa phải quyết định đổi quyền hay tên nghiệp vụ.
+- Khi thiết kế lại, xác định tác vụ chính và trạng thái thực tế trước, rồi tổ chức nội dung/nhấn thị giác theo tác vụ. Giữ nhận diện EduPath education/gamification; giáo viên không phải học thêm thuật ngữ kỹ thuật để hoàn thành công việc.
+- Nghiệm thu bằng tác vụ thực: mời giáo viên, ưu tiên người lớn tuổi/ít quen công nghệ, tự tìm tài liệu, mở sách, nhận biết trạng thái và thực hiện bước phù hợp mà không được chỉ từng nút. Quan sát chỗ dừng, đọc nhầm, bấm nhầm và cần hỏi; kiểm tra cảm nhận dễ đọc/dễ hiểu trực tiếp. Người code tự dùng và ảnh đẹp không thay thế kiểm thử với người dùng.
+- Ghi nhận cho đợt rà UI/UX sau; không sửa code hoặc deploy từ trao đổi này.
+
+## Báo cáo kết quả kiểm tra cho học sinh, không lộ đáp án — note24/10/2026
+
+**Cập nhật thực thi local:** owner đã cho tiếp tục big update; mục này đã triển khai và qua API/browser QA ở cả authenticated và preview. Hợp đồng, bằng chứng và giới hạn ở [68](68_STUDENT_EXAM_RESULT_REPORT.md). Các dòng “chưa cho phép sửa code/triển khai sau” bên dưới là trạng thái lúc nhận note, đã được thay thế bởi đợt thực thi này; chưa push/deploy hoặc owner QA cuối.
+
+- Khách hàng yêu cầu bổ sung báo cáo cho chính học sinh: tổng số câu đúng/sai và nhận biết từng câu mình làm đúng hay sai. Không công bố đáp án đúng của câu hỏi. Ghi nhận để triển khai sau; yêu cầu này chưa cho phép sửa code, tự công bố điểm hoặc deploy.
+- Phạm vi là kết quả bài kiểm tra đã được giáo viên công bố theo luồng hiện hành; không tự mở kết quả ngay khi học sinh nộp bài. Tách rõ kết quả kiểm tra với điểm chính thức trong Sổ liên lạc, không buộc phải ghi sổ mới xem được báo cáo bài kiểm tra.
+- Hiển thị điểm, tổng số câu và trạng thái từng câu theo đúng bài/mã đề học sinh đã nhận. Câu bỏ trống cần trạng thái “Chưa trả lời” riêng, không trình bày như câu đã chọn sai. Dữ liệu do hệ thống chấm cung cấp, không dùng AI suy đoán đúng/sai.
+- Không đánh dấu phương án đúng, không trả khóa đáp án hoặc lời giải/giải thích làm lộ đáp án trong báo cáo học sinh. Quyền giáo viên xem bài và đáp án giữ nguyên; báo cáo học sinh chỉ truy cập được bài của chính mình.
+- Điểm cần xử lý khi triển khai: API Session hiện bổ sung `correct` và `explanation` sau `released_at` (assessment.go). Chỉ giấu trên giao diện không đáp ứng yêu cầu này. Cần rà toàn bộ đường trả dữ liệu cho học sinh, trả trạng thái chấm an toàn và kiểm thử không lộ đáp án qua payload sau công bố; trước công bố vẫn phải khóa kết quả. Đây là phát hiện từ source, chưa phải một bản vá đã phát hành.
+- Nghiệm thu: trước/sau công bố, bài đúng/sai/bỏ trống, mã đề và lựa chọn đã đảo, quyền truy cập bài người khác, preview/authenticated, desktop/mobile. Kiểm tra các nguồn đáp án trong payload, không chỉ ảnh giao diện. Không áp thay đổi này sang luồng ôn luyện có lời giải nếu chưa xác định yêu cầu riêng.
+
+## Chốt hai đợt phát hành và mở rộng tự học Tin học6 — owner24/10/2026
+
+### Đợt1: big update cho ứng dụng thật
+
+- Hoàn tất các mục big update đã chốt, QA agent rồi chủ dự án kiểm thử/feedback. Việc triển khai còn lại vẫn tạm dừng theo yêu cầu trước đó; cập nhật plan này không khởi động lại luồng tự chạy.
+- **Bổ sung phạm vi:** chuẩn bị đầy đủ phần ôn tập/tự học tại nhà cho chương trình Tin học lớp6, mở rộng từ Bài3–4 hiện có sang các bài còn lại.
+- Chủ dự án sẽ trích các file PDF và đặt vào folder theo cách đã làm Bài3–4, rồi cung cấp vị trí/bộ file. Phần nhập dữ liệu phụ thuộc các file này; hiện chưa có xác nhận đã nhận đủ, chưa import thêm.
+- Khi có dữ liệu và owner cho tiếp tục: kiểm kê đủ bài/trang theo đúng bộ sách, đối chiếu mục lục; gắn chương/bài/phần học, đơn vị kiến thức, nguồn/trang PDF và phạm vi Tin học6; nhập theo workflow đã dùng cho Bài3–4. Giữ truy vết nguồn, phiên bản và các bước kiểm tra/duyệt/xuất bản theo quyền hiện hành. Không suy đoán nội dung thiếu hoặc báo đã có học liệu khi chỉ mới có khung bài.
+- Giữ và đối chiếu Bài3–4 để không tạo trùng hoặc ghi đè nguồn đã duyệt. Rà thứ tự bài, ảnh/trang sách, phần học, điều hướng học sinh và ngữ cảnh AI; kiểm tra local trước khi đưa dữ liệu lên môi trường thật. PDF/nội dung sách và dữ liệu riêng vẫn ở kho private, không đưa vào Git/frontend bundle.
+- Cần phân biệt phạm vi nội dung tự học toàn chương trình với việc tự sinh ngân hàng câu hỏi/đề thi toàn chương trình. Số câu ôn cho từng bài và nội dung cần biên soạn thêm chưa được chốt trong yêu cầu này; lập danh sách thiếu khi kiểm kê, không tự đánh dấu hoàn tất từ PDF đơn thuần.
+- Đây thuộc bản phát hành big update. Số phiên bản chưa chốt; production vẫn cần phê duyệt release riêng, backup và kiểm tra theo AGENTS/docs55. Không deploy từ yêu cầu ghi plan.
+
+### Đợt2: bản trải nghiệm mẫu qua QR, làm sau đợt1
+
+- Owner xác nhận **hai bản phát hành/deploy khác nhau**: xong big update trước, sau đó mới chuyển sang sửa và phát hành bản trải nghiệm mẫu. Không gộp demo QR vào đợt1; không khởi động phần demo trong lúc big update còn dở. Cách hosting/URL cụ thể và số phiên bản để chốt sau.
+- Mục tiêu là giới thiệu tính năng để người quét QR hiểu sản phẩm; không phải chứng minh kỹ thuật hoặc kiểm thử tải. **100 user là100 người quét QR**, cùng trải nghiệm **một kịch bản chuẩn bị sẵn**, không phải100 học sinh có100 kịch bản riêng. Mỗi khách có trạng thái trải nghiệm riêng, không sửa dữ liệu của nhau.
+- Dùng chung UI/component và luồng sản phẩm theo bản thật được duyệt sau big update; không sao chép một bộ màn hình riêng dễ lệch. Tận dụng adapter preview và tách fixtures/bộ chạy kịch bản khỏi backend thật; tránh rải nhánh demo khắp domain/backend hoặc tạo100 tài khoản production chỉ để xem demo.
+- Dữ liệu nền trường EduPath Demo: khối6–9, danh mục các môn và lớp/phân công mẫu đủ cho câu chuyện. Tái sử dụng cấu trúc trường Cái Dầu khi phù hợp, không chép thông tin cá nhân thật, credential hoặc kết quả học sinh thật vào demo công khai. Học liệu/workflow học tập tập trung Tin học; môn chưa có học liệu hiện đúng trạng thái.
+- Chuẩn bị bài kiểm tra10 câu, bài ôn5 câu, học sinh/kết quả/phân tích/lộ trình/nhận xét mẫu và mục Demo kiểm tra để chạy cùng một kịch bản xuyên suốt. Các con số và trạng thái phải nhất quán theo kịch bản; không giả vờ là bằng chứng học tập thật. Có đường đặt lại trải nghiệm riêng.
+- **Đã chốt AI:** câu trả lời mẫu theo ngữ cảnh, không gọi AI thật, không giới hạn3–5 lượt. Có phản hồi dẫn về kịch bản khi ngoài phạm vi; hiển thị rõ dữ liệu/phản hồi AI mô phỏng. Cấu hình AI thật/budget của production độc lập.
+- Hiện chỉ ghi plan; chưa tạo seed mới, đổi preview, chạy kịch bản hay deploy. Chi tiết kịch bản và phạm vi tương tác từng màn sẽ cùng owner duyệt khi bắt đầu đợt2.
 
 ## Điều kiện nghiệm thu đợt sau
 

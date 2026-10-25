@@ -407,6 +407,49 @@ it("isolates new FE plans from official results and checks actor, source review 
   expect(await p.request("/test-plans")).toEqual([]);
 });
 
+it("projects current preview room summaries without exposing test contents to other roles", async () => {
+  const p = createPrototype();
+  p.role("TEACHER");
+  const saved = await p.request("/test-plans", "POST", {
+    config,
+    variants: [{ code: "101", questions: decks[0].questions }],
+    sourceIds: [decks[0].id],
+    classIds: ["preview-6a"],
+    subject: "TIN6",
+    grade: 6,
+    synthetic: true,
+  });
+  const room = saved.rooms[0];
+  const path = `/test-plans/${saved.id}/rooms/${room.id}`;
+  const summary = async () =>
+    (await p.request("/overview")).sessions.find((s: Row) => s.id === room.id);
+  await p.request(path, "POST", { action: "OPEN" });
+  expect(await summary()).toEqual({
+    id: room.id,
+    title: saved.title,
+    state: "WAITING_ROOM",
+    join_code: room.joinCode,
+  });
+  await p.request(path, "POST", { action: "JOIN_ALL" });
+  await p.request(path, "POST", { action: "START" });
+  expect((await summary()).state).toBe("IN_PROGRESS");
+  await p.request(path, "POST", { action: "CLOSE" });
+  expect((await summary()).state).toBe("COMPLETED");
+  for (const role of ["PARENT", "STUDENT", "SUBJECT_HEAD"]) {
+    p.role(role);
+    expect(await summary()).toBeUndefined();
+  }
+  p.role("ADMIN");
+  await p.request("/admin/assignments/remove", "POST", {
+    userId: "preview-teacher",
+    role: "TEACHER",
+    subject: "TIN6",
+    classId: "preview-6a",
+  });
+  p.role("TEACHER");
+  expect(await summary()).toBeUndefined();
+});
+
 it("removes access to a multi-class plan when a teaching assignment is revoked", async () => {
   const p = createPrototype();
   p.role("TEACHER");

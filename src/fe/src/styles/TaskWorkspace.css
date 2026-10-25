@@ -457,7 +457,7 @@ h4 {
   display: none;
 }
 .nav-fold > summary:focus-visible {
-  outline: 3px solid #3899d5;
+  outline: 3px solid var(--focus-ring);
   border-radius: 6px;
 }
 .fold-icon {

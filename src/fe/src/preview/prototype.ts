@@ -195,6 +195,43 @@ export function createPrototype() {
     data.quizAttempts = [];
     data.sessions = [];
     data.sessionDetails = {};
+    const reportQuestions: Row[] = Array.from({ length: 10 }, (_, i) => ({
+      ...question(i + 1),
+      id: `preview-result-q${i + 1}`,
+    }));
+    const reportID = "preview-result";
+    const published = "2026-10-14T03:00:00Z";
+    const answers = Object.fromEntries(
+      reportQuestions.slice(0, 9).map((q, i) => [
+        q.id,
+        {
+          choice: i < 7 ? q.correct : (q.correct + 1) % 4,
+          revision: 1,
+        },
+      ]),
+    );
+    // Back the existing illustrative 7/10 result with a matching, isolated report.
+    data.sessionDetails[reportID] = {
+      id: reportID,
+      title: data.profile.results[0].title,
+      class_id: "preview-6a",
+      state: "COMPLETED",
+      released_at: published,
+      questions: reportQuestions,
+      participants: [
+        {
+          student_id: "preview-student",
+          submitted_at: published,
+          score: 7,
+          max_score: 10,
+        },
+      ],
+      answersByStudent: { "preview-student": answers },
+    };
+    Object.assign(data.profile.results[0], {
+      session_id: reportID,
+      released_at: published,
+    });
     data.bank = Array.from({ length: 6 }, (_, i) => question(i + 1));
     data.grades = [
       {
@@ -470,6 +507,27 @@ export function createPrototype() {
     if (!row) throw new Error("Không tìm thấy dữ liệu minh họa.");
     return row;
   };
+  function requireStudentAccess(studentId: string) {
+    find(data.students, studentId);
+    const role = actor.assignments[0].role;
+    const allowed =
+      (role === "STUDENT" && actor.id === studentId) ||
+      (role === "PARENT" &&
+        data.management.parent_links.some(
+          (link: Row) =>
+            link.parent_id === actor.id && link.student_id === studentId,
+        )) ||
+      (role === "TEACHER" &&
+        data.enrollments.some(
+          (enrollment: Row) =>
+            enrollment.student_id === studentId &&
+            !enrollment.ended_at &&
+            actor.assignments.some(
+              (assignment) => assignment.classId === enrollment.class_id,
+            ),
+        ));
+    if (!allowed) throw new Error("Không có quyền xem học sinh này.");
+  }
   function profileFor(studentId: string): Row {
     const base =
       studentId === "preview-student"
@@ -478,6 +536,22 @@ export function createPrototype() {
     return {
       ...base,
       name: data.users.find((u: Row) => u.id === studentId)?.name || "",
+      comments: data.profile.comments.filter((comment: Row) => {
+        if ((comment.student_id || "preview-student") !== studentId)
+          return false;
+        const role = actor.assignments[0].role;
+        return (
+          role === "TEACHER" ||
+          (role === "STUDENT" &&
+            ["STUDENT_VISIBLE", "STUDENT_AND_PARENT_VISIBLE"].includes(
+              comment.visibility,
+            )) ||
+          (role === "PARENT" &&
+            ["PARENT_VISIBLE", "STUDENT_AND_PARENT_VISIBLE"].includes(
+              comment.visibility,
+            ))
+        );
+      }),
       paths: data.profile.paths.filter(
         (p: Row) =>
           p.student_id === studentId &&
@@ -485,6 +559,21 @@ export function createPrototype() {
             !["TEACHER_REVIEW", "REJECTED"].includes(p.status)),
       ),
     };
+  }
+  function teacherTestPlans(): TestPlan[] {
+    return data.testPlans.filter(
+      (p: TestPlan) =>
+        p.owner === actor.id &&
+        p.rooms.every((r) =>
+          actor.assignments.some(
+            (a) =>
+              a.role === "TEACHER" &&
+              a.classId === r.classId &&
+              a.subject === p.subject &&
+              (a.grade || 6) === p.grade,
+          ),
+        ),
+    );
   }
   function overview(): Row {
     if (data.setupScenario === "EMPTY")
@@ -558,6 +647,23 @@ export function createPrototype() {
     const studentAssignment = actor.assignments.find((a) => a.subject);
     return copy({
       ...data,
+      sessions: [
+        ...data.sessions,
+        ...(actor.assignments[0].role === "TEACHER"
+          ? teacherTestPlans()
+              .filter(
+                (p) => p.subject === scope.subject && p.grade === scope.grade,
+              )
+              .flatMap((p) =>
+                p.rooms.map((r) => ({
+                  id: r.id,
+                  title: p.title,
+                  state: r.state,
+                  join_code: r.joinCode,
+                })),
+              )
+          : []),
+      ],
       // Test snapshots are fetched only through the scoped teacher workspace.
       testPlans: [],
       decks:
@@ -632,13 +738,7 @@ export function createPrototype() {
             (a.grade || 6) === grade,
         );
       if (path === "/test-plans" && method === "GET")
-        return copy(
-          data.testPlans.filter(
-            (p: TestPlan) =>
-              p.owner === actor.id &&
-              p.rooms.every((r) => authorized(r.classId, p.subject, p.grade)),
-          ),
-        );
+        return copy(teacherTestPlans());
       if (path === "/test-plans" && method === "POST") {
         const classes = (v.classIds || []).map((key: string) =>
           find(data.management.classes, key),
@@ -1037,8 +1137,36 @@ export function createPrototype() {
           .map((e: Row) => ({ ...e, name: e.class_name })),
       );
     if (parts[0] === "students" && parts[2] === "profile") {
-      find(data.users, parts[1]);
+      requireStudentAccess(parts[1]);
       return copy(profileFor(parts[1]));
+    }
+    if (path === "/comments" && method === "POST") {
+      requireRole("TEACHER");
+      requireStudentAccess(v.studentId);
+      if (
+        typeof v.body !== "string" ||
+        v.body.trim().length < 2 ||
+        v.body.length > 4000
+      )
+        throw new Error("Nhận xét cần từ 2–4.000 ký tự.");
+      if (
+        ![
+          "TEACHER_ONLY",
+          "STUDENT_VISIBLE",
+          "PARENT_VISIBLE",
+          "STUDENT_AND_PARENT_VISIBLE",
+        ].includes(v.visibility)
+      )
+        throw new Error("Phạm vi hiển thị không hợp lệ.");
+      data.profile.comments.unshift({
+        id: id(),
+        student_id: v.studentId,
+        body: v.body,
+        visibility: v.visibility,
+        author: actor.name,
+        created_at: new Date().toISOString(),
+      });
+      return {};
     }
     if (path === "/gradebook" && method === "GET")
       return copy(
@@ -1118,6 +1246,14 @@ export function createPrototype() {
     if (parts[0] === "lessons") {
       const lesson = find(data.lessons, parts[1]);
       if (parts[2] === "complete") {
+        requireRole("STUDENT");
+        const published = data.knowledge.some(
+          (book: Row) =>
+            book.status === "PUBLISHED" &&
+            (book.chunks || []).some((chunk: Row) => chunk.lesson_id === lesson.id),
+        );
+        if (!published)
+          throw Error("Bài học chưa có nội dung được xuất bản.");
         lesson.completed = true;
         return {};
       }
@@ -1141,12 +1277,22 @@ export function createPrototype() {
           .flatMap((b: Row) => b.chunks || []),
       };
     }
-    if (path === "/assistant")
+    if (path === "/assistant") {
+      if (
+        v.lessonId &&
+        !data.knowledge.some(
+          (book: Row) =>
+            book.status === "PUBLISHED" &&
+            (book.chunks || []).some((chunk: Row) => chunk.lesson_id === v.lessonId),
+        )
+      )
+        throw Error("Bài học chưa có nội dung được xuất bản.");
       return {
         answer:
           "Bạn thử chọn một ý trong bài mà bạn chưa hiểu và kể một ví dụ bạn gặp nhé. Mình sẽ cùng bạn làm rõ từng bước.",
         citations: [],
       };
+    }
     if (path === "/word-questions/enrich") {
       requireRole("TEACHER");
       const units = data.units.filter(
@@ -1372,24 +1518,63 @@ export function createPrototype() {
           return copy(s);
         }
         if (!participant) throw new Error("Em chưa tham gia phòng.");
+        if (
+          !actor.assignments.some(
+            (a) =>
+              a.role === "STUDENT" &&
+              a.classId === s.class_id &&
+              a.subject === scope.subject,
+          )
+        )
+          throw new Error("Không có quyền xem phòng kiểm tra này.");
+        const released =
+          s.state === "COMPLETED" &&
+          !!participant.submitted_at &&
+          !!s.released_at;
+        const selected = s.answersByStudent[actor.id] || {};
+        const resultQuestions = s.questions.map((q: Row, position: number) => ({
+          id: q.id,
+          position,
+          stem: q.stem,
+          outcome:
+            selected[q.id]?.choice == null
+              ? "UNANSWERED"
+              : selected[q.id].choice === q.correct
+                ? "CORRECT"
+                : "INCORRECT",
+        }));
         return {
           id: s.id,
           title: s.title,
           state: s.state,
           end_at: s.end_at,
           submitted_at: participant.submitted_at,
-          score: s.released_at ? participant.score : undefined,
+          score: released ? participant.score : undefined,
+          max_score: released ? participant.max_score : undefined,
           released_at: s.released_at,
-          questions:
-            s.state === "IN_PROGRESS"
-              ? s.questions.map(
-                  ({
-                    correct: _correct,
-                    explanation: _explanation,
-                    ...q
-                  }: Row) => q,
-                )
-              : [],
+          result: released
+            ? {
+                total: resultQuestions.length,
+                correct_count: resultQuestions.filter(
+                  (q: Row) => q.outcome === "CORRECT",
+                ).length,
+                incorrect_count: resultQuestions.filter(
+                  (q: Row) => q.outcome === "INCORRECT",
+                ).length,
+                unanswered_count: resultQuestions.filter(
+                  (q: Row) => q.outcome === "UNANSWERED",
+                ).length,
+                questions: resultQuestions,
+              }
+            : undefined,
+          questions: ["IN_PROGRESS", "COMPLETED"].includes(s.state)
+            ? s.questions.map((q: Row, position: number) => ({
+                id: q.id,
+                stem: q.stem,
+                choices: q.choices,
+                position,
+              }))
+            : [],
           answers: Object.entries(s.answersByStudent[actor.id] || {}).map(
             ([question_id, a]) => ({ question_id, ...(a as Row) }),
           ),
@@ -1511,6 +1696,7 @@ export function createPrototype() {
     }
     if (parts[0] === "students" && parts[2] === "path-proposal") {
       requireRole("TEACHER");
+      requireStudentAccess(parts[1]);
       return {
         artifactId: "scripted-proposal",
         draft: {
@@ -1527,8 +1713,9 @@ export function createPrototype() {
         },
       };
     }
-    if (path === "/paths") {
+    function validatePath() {
       requireRole("TEACHER");
+      requireStudentAccess(v.studentId);
       if (
         !v.summary?.trim() ||
         !v.items?.length ||
@@ -1537,6 +1724,9 @@ export function createPrototype() {
         )
       )
         throw new Error("Cần mục tiêu và các bước gắn đúng nội dung.");
+    }
+    if (path === "/paths" && method === "POST") {
+      validatePath();
       const p = {
         id: id(),
         student_id: v.studentId,
@@ -1556,6 +1746,20 @@ export function createPrototype() {
       const p = find(data.profile.paths, parts[1]);
       if (actor.assignments[0].role === "STUDENT" && p.student_id !== actor.id)
         throw new Error("Lộ trình không thuộc học sinh đang xem.");
+      requireStudentAccess(p.student_id);
+      if (method === "PUT" && parts.length === 2) {
+        validatePath();
+        if (p.student_id !== v.studentId || p.status !== "TEACHER_REVIEW")
+          throw new Error("Chỉ sửa lộ trình của học sinh khi còn chờ duyệt.");
+        p.summary = v.summary;
+        p.items = v.items.map((i: Row) => ({
+          ...i,
+          id: id(),
+          lesson_id: i.lessonId,
+          unit_id: i.unitId,
+        }));
+        return {};
+      }
       if (["approve", "reject"].includes(parts[2])) {
         requireRole("TEACHER");
         if (p.status !== "TEACHER_REVIEW")

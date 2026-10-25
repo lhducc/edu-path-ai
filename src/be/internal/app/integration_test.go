@@ -178,8 +178,9 @@ func TestIntegrationExamOwnershipReleaseAndIdempotency(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := full["questions"].([]map[string]any)[0]["correct"]; !ok {
-		t.Fatal("released answer missing")
+	assertStudentExamHasNoKey(t, full)
+	if result := full["result"].(studentExamResult); result.Correct != 1 || result.Questions[0].Outcome != "CORRECT" {
+		t.Fatal("released grading result missing", result)
 	}
 }
 func TestIntegrationAtomicBudget(t *testing.T) {

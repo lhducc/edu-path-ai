@@ -212,16 +212,16 @@
   line-height: 1.65;
 }
 .composer-toolbar {
-  position: sticky;
-  top: -1px;
+  position: relative;
   z-index: 4;
   display: flex;
   align-items: center;
   gap: 14px;
   justify-content: space-between;
   background: #f4f9fc;
-  padding: 14px 0;
-  border-bottom: 1px solid #dceaf3;
+  padding: 16px;
+  border: 1px solid #dceaf3;
+  border-radius: 12px;
   margin-bottom: 18px;
 }
 .question-navigator {
@@ -674,10 +674,13 @@ dialog:has(.question-browser) {
     padding: 16px;
   }
   .detail-choice {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
   }
   .detail-choice .badge {
-    margin-left: 42px;
+    grid-column: 2;
+    justify-self: start;
+    margin: 0;
   }
   .pagination {
     align-items: start;
@@ -1116,11 +1119,13 @@ dialog:has(.question-browser) {
   margin: 0 0 5px;
 }
 .nav-group-heading h2 {
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  color: #7890a3;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: #526b7b;
 }
 .school-label strong {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -1560,3 +1565,19 @@ dialog:has(.question-browser) {
     overflow-wrap: anywhere;
   }
 }
+
+/* Preview scrolls inside its own dialog; the editor retains its question and draft. */
+.school-dialog:has(.full-preview) { width: min(1000px, calc(100vw - 32px)); }
+.school-dialog[open]:has(.full-preview) { display: flex; flex-direction: column; overflow: hidden; }
+.school-dialog:has(.full-preview) > .dialog-heading { flex-shrink: 0; }
+.school-dialog:has(.full-preview) > .dialog-body { min-height: 0; overflow: auto; }
+.school-dialog:has(.full-preview) > .dialog-footer { flex-shrink: 0; padding: 16px 24px; background: white; border-top: 1px solid var(--line); }
+.full-preview { min-width: 0; overflow-wrap: anywhere; }
+.full-preview > article { scroll-margin-top: 16px; }
+.full-preview h2 { margin-top: 0; }
+.preview-summary { margin: 0 0 24px; color: #496879; }
+.preview-actions { display: flex; justify-content: flex-end; }
+@media(max-width:600px) { .preview-actions .button { width: 100%; } }
+
+/* Flex/grid gaps own action spacing; legacy adjacent-button margins must not double it. */
+.panel :is(.toolbar, .compose-sources, .composer-toolbar, .knowledge-toolbar-actions) > .button + .button { margin-left: 0; }

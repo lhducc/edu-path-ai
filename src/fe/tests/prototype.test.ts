@@ -8,6 +8,144 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("shows the complete Informatics 6 framework and rejects completion without published content", async () => {
+  const p = createPrototype();
+  p.role("STUDENT");
+  const overview = await p.request("/overview");
+  expect(overview.lessons.map((l: any) => l.position)).toEqual(
+    Array.from({ length: 17 }, (_, i) => i + 1),
+  );
+  const pending = await p.request("/lessons/p17");
+  expect(pending.chunks).toEqual([]);
+  await expect(p.request("/lessons/p17/complete", "POST", {})).rejects.toThrow(
+    "chưa có nội dung",
+  );
+  expect((await p.request("/lessons/p17")).completed).toBe(false);
+  await expect(p.request("/assistant", "POST", {
+    lessonId: "p17", message: "Giải thích bài học",
+  })).rejects.toThrow("chưa có nội dung");
+  p.role("TEACHER");
+  await expect(p.request("/lessons/p17/complete", "POST", {})).rejects.toThrow("Vai trò");
+});
+
+it("edits preview paths only while awaiting teacher review", async () => {
+  const p = createPrototype();
+  p.role("TEACHER");
+  const input = {
+    studentId: "preview-student",
+    summary: "Original goal",
+    items: [
+      {
+        title: "Read",
+        lessonId: "p1",
+        unitId: "p1",
+        reason: "Review evidence",
+      },
+    ],
+  };
+  const path = await p.request("/paths", "POST", input);
+  await p.request(`/paths/${path.id}`, "PUT", {
+    ...input,
+    summary: "Updated goal",
+  });
+  expect(
+    (await p.request("/students/preview-student/profile")).paths[0].summary,
+  ).toBe("Updated goal");
+  p.role("STUDENT");
+  expect((await p.request("/students/preview-student/profile")).paths).toEqual(
+    [],
+  );
+  await expect(p.request(`/paths/${path.id}`, "PUT", input)).rejects.toThrow(
+    "Vai trò",
+  );
+  p.role("TEACHER");
+  await p.request(`/paths/${path.id}/approve`, "POST", {});
+  await expect(p.request(`/paths/${path.id}`, "PUT", input)).rejects.toThrow(
+    "chờ duyệt",
+  );
+  p.role("STUDENT");
+  expect(
+    (await p.request("/students/preview-student/profile")).paths[0].summary,
+  ).toBe("Updated goal");
+});
+
+it("keeps preview comments tab-local and respects student/parent visibility", async () => {
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const p = createPrototype();
+  p.role("TEACHER");
+  setLocalTransport(p.request);
+  for (const visibility of [
+    "TEACHER_ONLY",
+    "STUDENT_VISIBLE",
+    "PARENT_VISIBLE",
+    "STUDENT_AND_PARENT_VISIBLE",
+  ]) {
+    await api("/comments", "POST", {
+      studentId: "preview-student",
+      body: visibility,
+      visibility,
+    });
+  }
+  const comments = async () =>
+    (await api("/students/preview-student/profile")).comments.map(
+      (c: any) => c.body,
+    );
+  expect(await comments()).toContain("TEACHER_ONLY");
+  p.role("STUDENT");
+  expect(await comments()).toEqual(
+    expect.arrayContaining(["STUDENT_VISIBLE", "STUDENT_AND_PARENT_VISIBLE"]),
+  );
+  expect(await comments()).not.toContain("TEACHER_ONLY");
+  expect(await comments()).not.toContain("PARENT_VISIBLE");
+  await expect(
+    api("/comments", "POST", {
+      studentId: "preview-student",
+      body: "Forbidden",
+      visibility: "TEACHER_ONLY",
+    }),
+  ).rejects.toThrow("Vai trò");
+  p.role("PARENT");
+  expect(await comments()).toContain("PARENT_VISIBLE");
+  expect(await comments()).not.toContain("TEACHER_ONLY");
+  expect(await comments()).not.toContain("STUDENT_VISIBLE");
+  expect(fetch).not.toHaveBeenCalled();
+  p.reset();
+  expect(await comments()).not.toContain("STUDENT_VISIBLE");
+});
+
+it("rejects invalid preview comments and access outside the teacher's class", async () => {
+  const p = createPrototype();
+  p.role("TEACHER");
+  const input = {
+    studentId: "preview-student",
+    body: "Valid comment",
+    visibility: "TEACHER_ONLY",
+  };
+  for (const body of ["", " ", "a", "x".repeat(4001)])
+    await expect(
+      p.request("/comments", "POST", { ...input, body }),
+    ).rejects.toThrow("2–4.000");
+  await expect(
+    p.request("/comments", "POST", { ...input, visibility: "PUBLIC" }),
+  ).rejects.toThrow("Phạm vi");
+  p.role("ADMIN");
+  await p.request("/users", "POST", {
+    name: "Unassigned teacher",
+    username: "qa.unassigned",
+    password: "preview-only",
+    role: "TEACHER",
+  });
+  const teacher = p
+    .overview()
+    .users.find((u: any) => u.username === "qa.unassigned");
+  p.role("TEACHER", teacher.id);
+  await expect(p.request("/comments", "POST", input)).rejects.toThrow("quyền");
+  await expect(p.request("/students/preview-student/profile")).rejects.toThrow(
+    "quyền",
+  );
+});
+
 it("runs setup writes in memory and never falls through to fetch, even for unknown routes", async () => {
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
@@ -268,12 +406,36 @@ it("separates stop-joining, start, collect and release without exposing answers 
     ),
   ).rejects.toThrow("không còn nhận đáp án");
   expect((await p.request(`/sessions/${s.id}`)).score).toBeUndefined();
+  expect((await p.request(`/sessions/${s.id}`)).result).toBeUndefined();
   p.role("TEACHER");
   await p.request(`/sessions/${s.id}/release`, "POST", {});
   p.role("STUDENT");
   expect((await p.request(`/sessions/${s.id}`)).score).toBe(1);
+  const released = await p.request(`/sessions/${s.id}`);
+  expect(released.result.correct_count).toBe(1);
+  expect(released.result.questions[0].outcome).toBe("CORRECT");
+  expect(JSON.stringify(released)).not.toMatch(/"correct"|"explanation"/);
   p.role("TEACHER");
   const analytics = await p.request(`/sessions/${s.id}/analytics`);
   expect(analytics.questions[0].correct_percentage).toBe(100);
   expect(analytics.knowledge[0].mastery).toBe(100);
+});
+
+it("backs the existing illustrative result with a private grading report", async () => {
+  const p = createPrototype();
+  const initial = p.overview();
+  const id = initial.profile.results[0].session_id;
+  const s = await p.request(`/sessions/${id}`);
+  expect(s.result).toMatchObject({
+    total: 10,
+    correct_count: 7,
+    incorrect_count: 2,
+    unanswered_count: 1,
+  });
+  expect(s.max_score).toBe(10);
+  expect(JSON.stringify(s)).not.toMatch(/"correct"|"explanation"/);
+  p.role("PARENT");
+  await expect(p.request(`/sessions/${id}`)).rejects.toThrow("Vai trò");
+  p.role("STUDENT", initial.students[1].id);
+  await expect(p.request(`/sessions/${id}`)).rejects.toThrow("chưa tham gia");
 });
