@@ -15,7 +15,7 @@ func TestDemoResetRollbackApplyAndGuards(t *testing.T) {
 		t.Fatal(err)
 	}
 	script := string(scriptBytes)
-	for _, mode := range []string{"rollback", "apply", "occupied", "busy", "missing-scope"} {
+	for _, mode := range []string{"rollback", "apply", "occupied", "busy", "missing-scope", "schema-changed"} {
 		t.Run(mode, func(t *testing.T) {
 			a := testApp(t)
 			ctx := context.Background()
@@ -33,6 +33,8 @@ INSERT INTO assessments(id,school_id,teacher_id,class_id,title,duration_seconds)
 INSERT INTO questions(id,assessment_id,unit_id,stem,choices,correct,difficulty,origin,position,bank_version_id) VALUES('q','assessment','unit','Fixture question','["a","b","c","d"]',0,'EASY','MANUAL',0,'version');
 INSERT INTO test_sessions(id,assessment_id,join_code,state) VALUES('session','assessment','123456','WAITING_ROOM');
 INSERT INTO participants(session_id,student_id) VALUES('session','student');
+INSERT INTO questions(id,assessment_id,unit_id,stem,choices,correct,difficulty,origin,position,kind) VALUES('essay','assessment','unit','Essay fixture','[]',0,'EASY','MANUAL',1,'ESSAY');
+INSERT INTO essay_grades(session_id,student_id,question_id,score,teacher_id) VALUES('session','student','essay',0.5,'teacher');
 INSERT INTO answers(session_id,student_id,question_id,choice,revision) VALUES('session','student','q',0,1);
 INSERT INTO mastery_evidence(student_id,question_id,session_id,unit_id,earned,possible) VALUES('student','q','session','unit',1,1);
 INSERT INTO session_question_orders(session_id,student_id,questions) VALUES('session','student','[]');
@@ -42,7 +44,11 @@ INSERT INTO teacher_comments(id,teacher_id,student_id,body,visibility) VALUES('c
 INSERT INTO quiz_decks(id,school_id,teacher_id,subject,grade,title,intended_use,questions) VALUES('deck','school','teacher','TIN6',6,'Demo deck','TEST','[]');
 INSERT INTO quiz_deliveries(id,deck_id,school_id,teacher_id,class_id,subject,grade,title,questions) VALUES('delivery','deck','school','teacher','6A','TIN6',6,'Demo','[]');
 INSERT INTO quiz_attempts(id,delivery_id,student_id,request_id,answers,score,total) VALUES('attempt','delivery','student','request','[]',1,1);
+INSERT INTO practice_runs(id,delivery_id,student_id,request_id,mode,state,attempt_id,ended_at) VALUES('run','delivery','student','request','STUDY','SUBMITTED','attempt',now());
+INSERT INTO practice_explanation_cache(school_id,cache_key,state,owner_token,explanation,expires_at) VALUES('school','fixture','READY','token','Fixture explanation',now());
 INSERT INTO classroom_tests(id,school_id,teacher_id,subject,grade,deck_id,assessment_id,session_id,variant_code) VALUES('classroom','school','teacher','TIN6',6,'deck','assessment','session','101');
+INSERT INTO classroom_test_plans(id,school_id,teacher_id,subject,grade,config,variants,source_ids) VALUES('plan','school','teacher','TIN6',6,'{}','[{"code":"101","questions":[]}]','["deck"]');
+UPDATE classroom_tests SET plan_id='plan' WHERE id='classroom';
 INSERT INTO classroom_roster VALUES('classroom','student');
 INSERT INTO users(id,school_id,username,name,password_hash) VALUES('foreign-teacher','other','foreign-teacher','Other teacher','unused');
 INSERT INTO lessons(id,school_id,chapter,title,position) VALUES('foreign-lesson','other','Chapter','Other lesson',1);
@@ -58,6 +64,9 @@ INSERT INTO bank_versions(id,item_id,revision,unit_id,body,purpose,status) VALUE
 			}
 			if mode == "busy" {
 				_, err = a.DB.Exec(ctx, `INSERT INTO ai_requests(id,user_id,task,state) VALUES('active','student','LEARNING_EXPLANATION','STARTED')`)
+			}
+			if mode == "schema-changed" {
+				_, err = a.DB.Exec(ctx, `INSERT INTO schema_migrations(version) VALUES('999_unreviewed.sql')`)
 			}
 			if err != nil {
 				t.Fatal(err)
@@ -78,7 +87,7 @@ INSERT INTO bank_versions(id,item_id,revision,unit_id,body,purpose,status) VALUE
 				run = strings.Replace(run, "ROLLBACK; -- RESET_DEFAULT_ROLLBACK", "COMMIT; -- approved isolated fixture", 1)
 			}
 			_, err = conn.Exec(ctx, run, pgx.QueryExecModeSimpleProtocol)
-			if mode == "occupied" || mode == "busy" || mode == "missing-scope" {
+			if mode == "occupied" || mode == "busy" || mode == "missing-scope" || mode == "schema-changed" {
 				if err == nil {
 					t.Fatal("unsafe reset accepted")
 				}
@@ -96,7 +105,7 @@ INSERT INTO bank_versions(id,item_id,revision,unit_id,body,purpose,status) VALUE
 				if count != 1 {
 					t.Fatal("target bank not cleared or foreign bank changed")
 				}
-				for _, table := range []string{"assessments", "test_sessions", "questions", "participants", "answers", "mastery_evidence", "quiz_decks", "quiz_attempts", "classroom_tests", "learning_paths", "teacher_comments", "assistant_turns", "progress"} {
+				for _, table := range []string{"assessments", "test_sessions", "questions", "participants", "essay_grades", "answers", "mastery_evidence", "quiz_decks", "quiz_attempts", "practice_runs", "practice_explanation_cache", "classroom_tests", "classroom_test_plans", "learning_paths", "teacher_comments", "assistant_turns", "progress"} {
 					if err = conn.QueryRow(ctx, "SELECT count(*) FROM "+pgx.Identifier{table}.Sanitize()).Scan(&count); err != nil || count != 0 {
 						t.Fatalf("%s remains: %d / %v", table, count, err)
 					}

@@ -36,8 +36,20 @@ API vốn trả bài chưa có nguồn; server vốn chặn hoàn thành/truy xu
 
 Receipt/backup/ảnh thật giữ private; ảnh preview không có dữ liệu thật ở ignored `docs/screenshots/release-20261025`. QA agent không thay nghiệm thu owner. Native beforeunload dialog và rà toàn bộ màn UI vẫn backlog.
 
-## Cổng phát hành còn lại
+## Phát hành production hoàn tất — 25/10/2026
 
-Rà source snapshot/secrets, PR và toàn bộ CI; scan đúng image trước private GHCR, ghi SHA/digest thật. Backup production DB/uploads mới, xác minh restore, giữ image cũ. Deploy rồi nhập riêng gói qua account đúng quyền, đối soát dữ liệu bảo vệ và kiểm tra HTTPS/admin/teacher/student/bài có nguồn/bài chờ. Giữ trần USD2 và khoá AI hiện tại.
+Owner duyệt riêng merge, phát hành và nhập học liệu sau khi PR/CI và phục hồi backup đạt. PR #5: https://github.com/lhducc/edu-path-ai/pull/5. Release: https://github.com/lhducc/edu-path-ai/releases/tag/v0.3.0.
 
-Checkpoint: **chưa push/deploy/nhập production**. Auto-review từ chối tạo thêm file mật khẩu production; không tạo file đó. Chỉ dùng phương án không lưu thêm credential trong quyền owner đã cho phép; nếu còn bị chặn phải báo blocker, không vượt qua bằng cách gián tiếp.
+- Merge/source SHA: `5246213a0486324fb30e17a1707241f0f9882c32`.
+- Image đã quét: `ghcr.io/lhducc/edu-path-ai@sha256:180819a3b6d0033564ca9f33e709515bff38adcda0d57551c8ae69810d19b507`.
+- Image cũ giữ lại: `ghcr.io/lhducc/edu-path-ai@sha256:81c31487a11e09001c44bf77964e9a86e117debfc07e2ca8110b01594a355a37`.
+- PR CI40178190966, main CI40178762406 và production dispatch40178805786 đều success. Deployment: https://github.com/lhducc/edu-path-ai/actions/runs/40178805786.
+- Backup ngay trước deploy: `/home/deploy/edupath/backups/edupath-20261025T091042Z-pK1Arg`. DB đã phục hồi thử riêng, uploads kiểm tra checksum đủ8 PDF cũ; giữ backup và biên nhận private. Không cần migration mới.
+- Chapter3 rỗng được owner duyệt cập nhật tên đầy đủ qua API admin có audit, giữ ID. Không nới lỏng importer cho xung đột khác.
+- Nhập riêng38 trang/62 chunks bằng danh tính có quyền: production hiện17 bài,6 chủ đề,46 nguồn xuất bản/75 chunks;11 bài có học liệu,6 bài chờ PDF (1–2,5–8). Không promote QA DB.
+- API admin/head-teacher/student đạt; học sinh bị chặn các API đặc quyền. Browser HTTPS Bài9 và Bài1 chờ được kiểm tra desktop/mobile390: PDF hiển thị, điều hướng đúng, completion/AI thiếu nguồn disabled. Không có báo cáo đã công bố cho tài khoản smoke nên không tuyên bố nghiệm thu báo cáo thật production; regression local/CI đã đạt.
+- Đối soát trước/sau: users/classes/enrollments, Bài3–4 và nội dung nguồn cũ không đổi; dữ liệu học tập/lịch sử không bị giảm/reset. Hash khóa runtime và trần USD2 giữ nguyên. Không gọi AI tính phí.
+
+Gói, receipts, snapshots và restore evidence nằm private tại `data/review/curriculum-release`; không tạo thêm file mật khẩu production. Rollback image không hoàn tác học liệu: khi cần dùng receipt để xác định đúng phạm vi và backup DB/uploads, không phục hồi đè dữ liệu khách hàng phát sinh sau release.
+
+Rà toàn bộ UI, native beforeunload, nghiệm thu owner, đánh giá provider thật và phiên bản QR riêng vẫn backlog. Báo cáo hậu phát hành này được cập nhật local sau commit phát hành; không tự chạy lại pipeline chỉ để đẩy ghi chú.

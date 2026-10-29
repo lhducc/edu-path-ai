@@ -3,7 +3,10 @@ import {
   createTestPlan,
   generateVariants,
   needsAttention,
+  prioritizeParticipants,
   participantScore,
+  participantQuestionOutcome,
+  settlePreviewGrades,
   testFixtureDecks,
   testFixtureRoster,
   updateTestRoom,
@@ -86,6 +89,141 @@ it("passes batch assignments through the isolated adapter without changing unsel
 });
 
 const decks = testFixtureDecks();
+it("adds independent rounds to one reviewed preview plan using its frozen questions", async () => {
+  const p = createPrototype();
+  p.role("TEACHER");
+  const saved = await p.request("/test-plans", "POST", {
+    config,
+    variants: [{ code: "101", questions: decks[0].questions }],
+    sourceIds: [decks[0].id],
+    classIds: ["preview-6a"],
+    subject: "TIN6",
+    grade: 6,
+    synthetic: true,
+  });
+  const next = await p.request("/test-plans", "POST", {
+    planId: saved.id,
+    config: { ...config, duration: 30 },
+    classIds: ["preview-6a"],
+    subject: "TIN6",
+    grade: 6,
+    synthetic: true,
+  });
+  expect(next.id).toBe(saved.id);
+  expect(next.rooms).toHaveLength(2);
+  expect(next.rooms[1].round).toBe(2);
+  expect(next.rooms[1].variants).toEqual(saved.variants);
+  const path = `/test-plans/${saved.id}/rooms/${next.rooms[1].id}`;
+  await p.request(path, "POST", { action: "OPEN" });
+  await p.request(path, "POST", { action: "JOIN_ALL" });
+  const started = await p.request(path, "POST", { action: "START" });
+  expect(started.rooms[1].endAt - started.rooms[1].startedAt).toBe(30 * 60000);
+  expect(started.rooms[0].state).toBe("CREATED");
+  await expect(
+    p.request("/test-plans", "POST", {
+      planId: saved.id,
+      config,
+      classIds: ["preview-6a", "preview-6a"],
+      subject: "TIN6",
+      grade: 6,
+    }),
+  ).rejects.toThrow("trùng");
+});
+it("requires an explicit teacher grade and a matching revision before a preview essay can be released", async () => {
+  const p = createPrototype();
+  p.role("TEACHER");
+  const overview = await p.request("/overview");
+  const deck = await p.request("/decks", "POST", {
+    title: "Essay fixture",
+    subject: "TIN6",
+    grade: 6,
+    intendedUse: "TEST",
+    scoringMode: "POINTS_10",
+    reviewed: true,
+    questions: [
+      {
+        id: "essay-qa",
+        unitId: overview.units[0].id,
+        kind: "ESSAY",
+        stem: "Giải thích đầu vào và đầu ra",
+        choices: [],
+        correct: 0,
+        weight: 10,
+        difficulty: "EASY",
+        rubric: "Nêu hai khái niệm",
+      },
+    ],
+  });
+  const saved = await p.request("/test-plans", "POST", {
+    config: { ...config, questionCount: 1 },
+    variants: [{ code: "101", questions: deck.questions }],
+    sourceIds: [deck.id],
+    classIds: ["preview-6a"],
+    subject: "TIN6",
+    grade: 6,
+    synthetic: true,
+  });
+  const room = saved.rooms[0],
+    path = `/test-plans/${saved.id}/rooms/${room.id}`;
+  await p.request(path, "POST", { action: "OPEN" });
+  const studentId = room.participants[0].id;
+  await p.request(path, "POST", { action: "JOIN", studentId });
+  await p.request(path, "POST", { action: "START" });
+  const closed = await p.request(path, "POST", { action: "CLOSE" });
+  expect(closed.rooms[0].state).toBe("GRADING");
+  await expect(
+    p.request(path, "POST", { action: "RELEASE" }),
+  ).rejects.toThrow();
+  const grading = await p.request(`/sessions/${room.id}/grading`);
+  expect(grading.students[0].score).toBeNull();
+  expect(grading.questions[0].position).toBe(0);
+  const gradePath = `/sessions/${room.id}/essay-grades/${studentId}/essay-qa`;
+  const draftPath = `/sessions/${room.id}/essay-suggestions/${studentId}/essay-qa`;
+  const draft = await p.request(draftPath, "POST", {});
+  expect(draft.draft).toBe(true);
+  expect(
+    (await p.request(`/sessions/${room.id}/grading`)).students[0].score,
+  ).toBeNull();
+  expect((await p.request(draftPath, "POST", {})).artifactId).toBe(
+    draft.artifactId,
+  );
+  await expect(
+    p.request(gradePath, "PUT", {
+      score: 0,
+      comment: "",
+      revision: 0,
+      suggestionId: "foreign-draft",
+    }),
+  ).rejects.toThrow();
+  await expect(
+    p.request(gradePath, "PUT", { comment: "", revision: 0 }),
+  ).rejects.toThrow();
+  const grade = await p.request(gradePath, "PUT", {
+    score: 0,
+    comment: "Đã xem bài trống",
+    revision: 0,
+    suggestionId: draft.artifactId,
+  });
+  expect(grade.score).toBe(0);
+  expect(grade.pending_count).toBe(0);
+  await expect(
+    p.request(gradePath, "PUT", {
+      score: 1,
+      comment: "",
+      revision: 1,
+      suggestionId: draft.artifactId,
+    }),
+  ).rejects.toThrow();
+  await expect(
+    p.request(gradePath, "PUT", { score: 1, comment: "", revision: 0 }),
+  ).rejects.toThrow();
+  await p.request(path, "POST", { action: "RELEASE" });
+  await expect(
+    p.request(gradePath, "PUT", { score: 1, comment: "", revision: 1 }),
+  ).rejects.toThrow();
+  p.role("STUDENT");
+  await expect(p.request(`/sessions/${room.id}/grading`)).rejects.toThrow();
+});
 const classes = [
   { id: "a", name: "6A1" },
   { id: "b", name: "6A2" },
@@ -114,6 +252,127 @@ function plan() {
     },
   );
 }
+it("keeps pending essays out of scores, distinguishes an explicit zero and resets manual grades", () => {
+  const next = plan(),
+    room = next.rooms[0],
+    p = room.participants[0];
+  room.state = "COMPLETED";
+  p.joined = true;
+  p.submitted = true;
+  p.questions = [{ id: "essay", kind: "ESSAY", stem: "Explain", weight: 10 }];
+  p.responses = { essay: { text: "<script>plain text</script>" } };
+  settlePreviewGrades(room);
+  expect(room.state).toBe("GRADING");
+  expect(p.autoMaxScore).toBe(0);
+  expect(p.score).toBeNull();
+  expect(participantScore(p)).toBeNull();
+  expect(participantQuestionOutcome(p, p.questions[0])).toBe("PENDING");
+  p.essayGrades = { essay: { score: 0, comment: "Reviewed", revision: 1 } };
+  settlePreviewGrades(room);
+  expect(room.state).toBe("COMPLETED");
+  expect(participantScore(p)).toBe(0);
+  expect(participantQuestionOutcome(p, p.questions[0])).toBe("INCORRECT");
+  p.essayGrades.essay.score = 2.5;
+  settlePreviewGrades(room);
+  expect(participantScore(p)).toBe(2.5);
+  expect(participantQuestionOutcome(p, p.questions[0])).toBe("PARTIAL");
+  const reset = updateTestRoom(next, room.id, "RESET_DEMO").rooms[0]
+    .participants[0];
+  expect(reset.essayGrades).toBeUndefined();
+  expect(reset.pendingCount).toBeUndefined();
+  expect(reset.score).toBeUndefined();
+});
+it("pins an explicit snapshot without moving cards when live attention changes", () => {
+  const people = plan().rooms[0].participants;
+  const original = people.map((p) => p.id);
+  const pins = [people[3].id, people[1].id];
+  expect(
+    prioritizeParticipants(people, pins)
+      .slice(0, 2)
+      .map((p) => p.id),
+  ).toEqual(pins);
+  people[0].away = true;
+  expect(
+    prioritizeParticipants(people, pins)
+      .slice(0, 2)
+      .map((p) => p.id),
+  ).toEqual(pins);
+  expect(people.map((p) => p.id)).toEqual(original);
+  expect(prioritizeParticipants(people, []).map((p) => p.id)).toEqual(original);
+});
+it("collects only selected joined students, with atomic validation and repeat safety", () => {
+  let next = plan();
+  next = updateTestRoom(next, "test-0", "OPEN");
+  next = updateTestRoom(next, "test-0", "JOIN_ALL");
+  next = updateTestRoom(next, "test-0", "START");
+  const ids = next.rooms[0].participants.slice(0, 2).map((p) => p.id);
+  expect(() =>
+    updateTestRoom(next, "test-0", "COLLECT", "", "", Date.now(), [
+      ...ids,
+      "foreign",
+    ]),
+  ).toThrow();
+  expect(next.rooms[0].participants.every((p) => !p.submitted)).toBe(true);
+  const collected = updateTestRoom(
+    next,
+    "test-0",
+    "COLLECT",
+    "",
+    "",
+    Date.now(),
+    ids,
+  );
+  expect(collected.rooms[0].state).toBe("IN_PROGRESS");
+  expect(
+    collected.rooms[0].participants.filter((p) => p.submitted).map((p) => p.id),
+  ).toEqual(ids);
+  expect(collected.rooms[1]).toEqual(next.rooms[1]);
+  expect(
+    updateTestRoom(collected, "test-0", "COLLECT", "", "", Date.now(), ids),
+  ).toEqual(collected);
+});
+it.each([0, 1, 2, 3, 5, 7])(
+  "applies the announced departure threshold %i without counting duplicate blur",
+  (limit) => {
+    const source = plan();
+    source.rooms[0].autoCollectAfter = limit;
+    let next = updateTestRoom(source, "test-0", "OPEN");
+    next = updateTestRoom(next, "test-0", "JOIN_ALL");
+    next = updateTestRoom(next, "test-0", "START");
+    const id = next.rooms[0].participants[0].id;
+    for (let n = 1; n <= (limit || 5); n++) {
+      next = updateTestRoom(next, "test-0", "TAB_BLUR", id);
+      expect(next.rooms[0].participants[0].submitted).toBe(
+        limit > 0 && n === limit,
+      );
+      if (limit && n === limit) break;
+      next = updateTestRoom(next, "test-0", "TAB_BLUR", id);
+      expect(
+        next.rooms[0].participants[0].events.filter(
+          (e) => e.type === "TAB_BLUR",
+        ),
+      ).toHaveLength(n);
+      next = updateTestRoom(next, "test-0", "FOCUS_RETURN", id);
+    }
+    expect(next.rooms[0].state).toBe("IN_PROGRESS");
+    expect(next.rooms[0].participants[1].submitted).toBe(false);
+  },
+);
+it("edits a custom collection rule only before start, independently of the other class", () => {
+  let next = plan();
+  const other = structuredClone(next.rooms[1]);
+  next = updateTestRoom(next, "test-0", "SET_COLLECTION_RULE", "", "2");
+  expect(next.rooms[0].autoCollectAfter).toBe(2);
+  expect(next.rooms[1]).toEqual(other);
+  for (const value of ["", "-1", "1.5", "2147483648"])
+    expect(() => updateTestRoom(next, "test-0", "SET_COLLECTION_RULE", "", value)).toThrow();
+  next = updateTestRoom(next, "test-0", "OPEN");
+  next = updateTestRoom(next, "test-0", "SET_COLLECTION_RULE", "", "7");
+  next = updateTestRoom(next, "test-0", "JOIN_ALL");
+  next = updateTestRoom(next, "test-0", "START");
+  expect(() => updateTestRoom(next, "test-0", "SET_COLLECTION_RULE", "", "0")).toThrow();
+  expect(next.rooms[0].autoCollectAfter).toBe(7);
+});
 const allocation = ["p2", "p3"].flatMap((unitId) =>
   ["EASY", "MEDIUM"].map((difficulty) => ({ unitId, difficulty, count: 5 })),
 );

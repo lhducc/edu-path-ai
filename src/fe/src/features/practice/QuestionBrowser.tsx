@@ -1,6 +1,14 @@
 import { Pagination } from "../../shared/ui/Pagination";
 import { useTableSort } from "../../shared/table/tableSort";
 import { useState } from "react";
+import { correctChoices } from "../../shared/quiz/choiceAnswers";
+import { QuestionExplanation } from "../../shared/quiz/QuestionExplanation";
+import {
+  isStructured,
+  type StructuredQuestion,
+} from "../../shared/quiz/questionResponses";
+import { ResponseReview } from "../../shared/quiz/ResponseReview";
+import { questionKindNames } from "../../shared/quiz/QuestionEditor";
 import type { Row } from "../../shared/api/api";
 import {
   Badge,
@@ -37,30 +45,61 @@ export function Difficulty({ value }: { value: string }) {
     </Badge>
   );
 }
-export function QuestionDetail({ question: q }: { question: Row }) {
+export function QuestionDetail({
+  question: q,
+  showExplanation = true,
+  showMetadata = true,
+}: {
+  question: Row;
+  showExplanation?: boolean;
+  showMetadata?: boolean;
+}) {
   return (
     <div className="question-detail">
-      <div className="toolbar">
-        <Badge tone="blue">{q.lesson_title || "Kiến thức trong bài"}</Badge>
-        <Difficulty value={q.difficulty} />
-      </div>
+      {showMetadata && (
+        <div className="toolbar">
+          <Badge tone="blue">{q.lesson_title || "Kiến thức trong bài"}</Badge>
+          <Difficulty value={q.difficulty} />
+          <Badge tone="blue">
+            {questionKindNames[q.kind || "CHOICE"] || q.kind}
+          </Badge>
+        </div>
+      )}
       <h3>{q.stem}</h3>
-      <div className="detail-choices">
-        {q.choices.map((c: string, i: number) => (
-          <div
-            key={i}
-            className={`detail-choice ${i === q.correct ? "correct" : ""}`}
-          >
-            <b>{String.fromCharCode(65 + i)}</b>
-            <span>{c}</span>
-            {i === q.correct && <Badge tone="green">✓ Đáp án đúng</Badge>}
-          </div>
-        ))}
-      </div>
-      <div className="explanation">
-        <strong>Giải thích</strong>
-        <p>{q.explanation || "Chưa có giải thích."}</p>
-      </div>
+      {isStructured(q) ? (
+        <ResponseReview question={q as StructuredQuestion} answerKeyOnly />
+      ) : (
+        <div className="detail-choices">
+          {q.choices.map((c: string, i: number) => (
+            <div
+              key={i}
+              className={`detail-choice ${correctChoices(q).includes(i) ? "correct" : ""}`}
+            >
+              <b>{String.fromCharCode(65 + i)}</b>
+              <span>{c}</span>
+              {correctChoices(q).includes(i) && (
+                <Badge tone="green">✓ Đáp án đúng</Badge>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {showExplanation && (
+        <div className="explanation">
+          <strong>Giải thích</strong>
+          {q.explanation?.trim() ? (
+            <QuestionExplanation text={q.explanation} />
+          ) : (
+            <p>Chưa có giải thích.</p>
+          )}
+        </div>
+      )}
+      {q.kind === "ESSAY" && q.rubric?.trim() && (
+        <div className="explanation">
+          <strong>Hướng dẫn chấm</strong>
+          <p style={{ whiteSpace: "pre-wrap" }}>{q.rubric}</p>
+        </div>
+      )}
     </div>
   );
 }

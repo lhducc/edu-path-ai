@@ -57,6 +57,25 @@ func TestWordBankAtomicDraftAndIdempotentRetry(t *testing.T) {
 	}
 }
 
+func TestWordSharedBankKeepsEssayReferenceAndRetryIgnoresLegacyPurpose(t *testing.T) {
+	a := testApp(t)
+	ctx := context.Background()
+	teacher := testUser(t, a, "teacher")
+	essay := domain.Question{ID: "word-essay", UnitID: "unit", Kind: domain.EssayQuestion, Stem: "Giải thích quá trình tính tổng hai số.", Choices: []string{}, Weight: 2.5, Difficulty: "EASY", Rubric: "Nêu đầu vào, xử lí và đầu ra.\nĐối chiếu từng ý."}
+	in := WordBankInput{ImportID: "word-essay-fixture-01", ClassID: "6A", Questions: []domain.Question{wordFixtureQuestion(), essay}}
+	for range 2 {
+		if _, err := a.ImportWordBank(ctx, teacher, in); err != nil {
+			t.Fatal(err)
+		}
+		in.Purpose = "PRACTICE"
+	}
+	var rubric string
+	var points float64
+	if err := a.DB.QueryRow(ctx, "SELECT body->>'rubric',(body->>'weight')::numeric FROM bank_versions WHERE body->>'kind'='ESSAY'").Scan(&rubric, &points); err != nil || rubric != essay.Rubric || points != 2.5 {
+		t.Fatal("essay source lost", rubric, points, err)
+	}
+}
+
 type wordEnrichmentFixture struct {
 	response, input, system string
 	calls                   int

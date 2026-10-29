@@ -120,6 +120,16 @@ func TestShuffledExamReconnectSubmissionAndRelease(t *testing.T) {
 	if strings.Contains(string(JSON(released)), `"correct"`) || strings.Contains(string(JSON(released)), `"explanation"`) {
 		t.Fatal("released answer key leaked")
 	}
+	if len(released["result"].(studentExamResult).Questions) != 0 {
+		t.Fatal("detail exposed before permission")
+	}
+	if _, err = a.ClassroomAction(ctx, teacher, pid, sid, "ALLOW_REVIEW"); err != nil {
+		t.Fatal(err)
+	}
+	released, err = a.Session(ctx, student, sid)
+	if err != nil {
+		t.Fatal(err)
+	}
 	result := released["result"].(studentExamResult)
 	for i, q := range result.Questions {
 		if q.ID != delivered[i].ID || q.Position != i || q.Outcome != "CORRECT" {
@@ -127,4 +137,15 @@ func TestShuffledExamReconnectSubmissionAndRelease(t *testing.T) {
 		}
 	}
 
+}
+
+func TestChoicePositionDetectionRequiresWholeLabels(t *testing.T) {
+	if positionalChoice.MatchString("Bàn phím, chuột và micro là các thiết bị nhập.") {
+		t.Fatal("ordinary Vietnamese words mistaken for choice labels")
+	}
+	for _, text := range []string{"Cả A và E", "Đáp án F đúng", "A hoặc B."} {
+		if !positionalChoice.MatchString(text) {
+			t.Fatal("positional labels missed", text)
+		}
+	}
 }

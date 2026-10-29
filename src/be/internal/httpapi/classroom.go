@@ -8,6 +8,57 @@ import (
 )
 
 func (s Server) classroomRoutes(route func(string, Handler)) {
+	route("POST /api/sessions/{id}/essay-suggestions/{student}/{question}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.DraftEssayGrade(r.Context(), u, r.PathValue("id"), r.PathValue("student"), r.PathValue("question"))
+	})
+	route("GET /api/sessions/{id}/grading", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.EssayGrading(r.Context(), u, r.PathValue("id"))
+	})
+	route("PUT /api/sessions/{id}/essay-grades/{student}/{question}", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.EssayGradeInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.SaveEssayGrade(r.Context(), u, r.PathValue("id"), r.PathValue("student"), r.PathValue("question"), in)
+	})
+	route("POST /api/question-explanations/draft", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in struct {
+			Question domain.Question `json:"question"`
+		}
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.DraftQuestionExplanation(r.Context(), u, in.Question)
+	})
+	route("POST /api/practice-runs/{id}/explanation", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in struct {
+			QuestionID string `json:"questionId"`
+		}
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.PracticeExplanation(r.Context(), u, r.PathValue("id"), in.QuestionID)
+	})
+	route("POST /api/practice-runs/{id}/check", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.PracticeCheckInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.CheckPracticeAnswer(r.Context(), u, r.PathValue("id"), in)
+	})
+	route("GET /api/practice-runs/current", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.CurrentPracticeRun(r.Context(), u)
+	})
+	route("POST /api/practice-runs", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		var in app.PracticeRunInput
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		return s.App.StartPracticeRun(r.Context(), u, in)
+	})
+	route("POST /api/practice-runs/{id}/abandon", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return ok(s.App.AbandonPracticeRun(r.Context(), u, r.PathValue("id")))
+	})
 	route("GET /api/sessions/current", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		return s.App.CurrentSession(r.Context(), u)
 	})
@@ -51,6 +102,9 @@ func (s Server) classroomRoutes(route func(string, Handler)) {
 	route("POST /api/deliveries/{id}/close", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		return ok(s.App.CloseQuizDelivery(r.Context(), u, r.PathValue("id")))
 	})
+	route("GET /api/deliveries/{id}/report", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.PracticeReport(r.Context(), u, r.PathValue("id"), r.URL.Query().Get("mode"))
+	})
 	route("GET /api/quiz-attempts", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		return s.App.QuizAttempts(r.Context(), u)
 	})
@@ -81,7 +135,14 @@ func (s Server) classroomRoutes(route func(string, Handler)) {
 		if err := body(r, &in); err != nil {
 			return nil, err
 		}
-		return s.App.ClassroomAction(r.Context(), u, r.PathValue("id"), r.PathValue("room"), in.Action, in.StudentID)
+		students := []string{in.StudentID}
+		if in.Action == "SET_COLLECTION_RULE" {
+			students = []string{in.Value}
+		}
+		if in.Action == "COLLECT" {
+			students = in.StudentIDs
+		}
+		return s.App.ClassroomAction(r.Context(), u, r.PathValue("id"), r.PathValue("room"), in.Action, students...)
 	})
 }
 

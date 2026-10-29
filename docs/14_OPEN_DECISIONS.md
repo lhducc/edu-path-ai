@@ -1,5 +1,7 @@
 # 14 — Open Decisions / Do Not Assume
 
+Owner confirmed27/10 authoring refinement: create practice/test → basic-name/course popup → expanded in-app composer (no browser fullscreen) → upload Word → review one question with grouped navigation → confirm inclusion. All imported questions are included by default; exclusion is reversible within review, edits stay when changing questions. Unsupported essays in practice must be corrected or explicitly excluded. Exam authoring/preview has no explanation section; practice retains it. Structure changes require choosing exact questions before reducing an existing group and preserve remaining points. Lesson/knowledge mapping and AI difficulty classification are deferred; this UI pass keeps the existing mandatory persistence contract and must not claim automatic mapping/classification is solved. ZIP guidelines, shared-bank purpose-policy migration and general UI audit remain separate unfinished work. See docs74 checkpoint14.
+
 Owner authorized 24/10: implement the deferred notes autonomously on local QA, prioritizing clear, low-risk work, with tests and browser review. Do not push, deploy production, reset academic data or increase/reset quota. This supersedes the plan-only restrictions below for the docs59 backlog; unresolved product policies and paid AI limits remain unchanged.
 
 Latest customer demo plan (23/10): see [60](60_CUSTOMER_DEMO_PREPARATION_PLAN.md). Grades6–9, Informatics demo, only existing6A4/6A7 and no new classes; remove the 10-turn student AI demo quota while retaining the authorized spending ceiling. Word-import explanations may use model reasoning without mandatory SGK citation, scoped to that teacher-reviewed import feature. Production reset scope, including the original ten bank questions, is not yet finalized. This turn is plan-only, not execution/release approval.
@@ -194,10 +196,14 @@ Product requirement is live enough for waiting room/session monitoring.
 
 ## 18. Deployment and production SLA
 
+29/10 owner-approved implementation: the teacher Kiểm tra entry is one page with exam decks above and individual class sessions below; no separate Đề đã soạn page or intermediate plan screen. Multi-select classes creates independent sessions named from deck title + class, starting CREATED without scheduled opening. Keep immutable snapshots, permissions and legacy data; a persisted plan may remain an internal grouping, never a shared control/state for the classes. Room controls return directly to the common page. Collection settings move out of creation into each room: off by default, or a user-entered positive integer threshold, editable in CREATED/WAITING_ROOM and locked from START onwards. Server must lock/validate/audit updates; changing one class must not affect another. Existing deadline collection remains unchanged; this choice concerns screen departures. TBM and live-AI acceptance remain deferred.
+
 23/10 pilot decisions are recorded in [51_PILOT_SCHOOL_SETUP.md](51_PILOT_SCHOOL_SETUP.md): 2026–2027, separate admin/teaching accounts, two classes and homeroom assignment. Owner explicitly requested skipping first-login for the 70 pilot accounts and student passwords equal to usernames, including the public demo. This is a scoped data exception; it does not remove the global first-login policy or establish readiness for regular production.
 
 Not defined.
 
 Build production-minded behavior but do not invent enterprise SLA numbers.
+
+28/10 subject gradebook decision: the owner wants automatic TBM but explicitly deferred supplying its formula. Do not implement manual averages or choose coefficients/rounding/required assessment counts. The integrated gradebook may show classified published ĐGTX/GK/CK now, with TBM left as an em dash. Owner subsequently explicitly authorized copying the production DB/uploads into private local QA; docs74 checkpoint26 records successful restore/migration/QA. This resolves the earlier data-copy approval block, not release approval. Production deployment remains a separate decision.
 
 2026-10-16 delivery clarification: development and verification are local/dev only until the user changes that boundary. Existing production configuration is retained for future review; do not deploy publicly now. Shared subjects, grade-scoped workflows and manual school administration are clarified in document 18; these do not resolve textbook edition, live AI acceptance, mastery thresholds or year-promotion policy.

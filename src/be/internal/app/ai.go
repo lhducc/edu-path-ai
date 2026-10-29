@@ -308,7 +308,7 @@ func (a *App) AskAssistant(ctx context.Context, u domain.User, in AssistantInput
 		return nil, Fail(503, "AI_PROVIDER_UNAVAILABLE", "Nhà trường chưa cấu hình trợ lý AI.")
 	}
 	var testing bool
-	if err := a.DB.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM participants p JOIN test_sessions s ON s.id=p.session_id WHERE p.student_id=$1 AND s.state='IN_PROGRESS' AND s.end_at>now() AND p.submitted_at IS NULL)", u.ID).Scan(&testing); err != nil {
+	if err := a.DB.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM participants p JOIN test_sessions s ON s.id=p.session_id WHERE p.student_id=$1 AND s.state='IN_PROGRESS' AND s.end_at>now() AND p.submitted_at IS NULL) OR EXISTS(SELECT 1 FROM practice_runs WHERE student_id=$1 AND mode='SELF_TEST' AND state='ACTIVE')", u.ID).Scan(&testing); err != nil {
 		return nil, err
 	}
 	if testing {

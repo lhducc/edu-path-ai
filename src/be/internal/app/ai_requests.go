@@ -23,6 +23,13 @@ func (a *App) beginAIRequest(ctx context.Context, u domain.User, task string) (s
 	if version != u.TokenVersion {
 		return "", Forbidden
 	}
+	var selfTesting bool
+	if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM practice_runs WHERE student_id=$1 AND mode='SELF_TEST' AND state='ACTIVE')`, u.ID).Scan(&selfTesting); err != nil {
+		return "", err
+	}
+	if selfTesting {
+		return "", Fail(403, "ACTIVE_ASSESSMENT", "Trợ lý tạm dừng trong lượt Tự kiểm tra.")
+	}
 	var active int
 	if err = tx.QueryRow(ctx, `SELECT count(*) FROM ai_requests WHERE user_id=$1 AND state='STARTED'`, u.ID).Scan(&active); err != nil {
 		return "", err

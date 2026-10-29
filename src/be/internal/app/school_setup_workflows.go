@@ -334,7 +334,7 @@ func (a *App) setupMetrics(ctx context.Context, db Queryer, school, year string)
 }
 func setupNoOpenExams(ctx context.Context, db Queryer, class string) error {
 	var open bool
-	if err := db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM test_sessions s JOIN assessments a ON a.id=s.assessment_id WHERE a.class_id=$1 AND s.state IN ('CREATED','WAITING_ROOM','IN_PROGRESS'))`, class).Scan(&open); err != nil {
+	if err := db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM test_sessions s JOIN assessments a ON a.id=s.assessment_id WHERE a.class_id=$1 AND s.state IN ('CREATED','WAITING_ROOM','IN_PROGRESS','GRADING'))`, class).Scan(&open); err != nil {
 		return err
 	}
 	if open {

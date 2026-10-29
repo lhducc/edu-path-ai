@@ -9,7 +9,7 @@ import (
 
 type BankInput struct {
 	ClassID  string          `json:"classId"`
-	Purpose  string          `json:"purpose"`
+	Purpose  string          `json:"purpose"` // Accepted for older clients; new versions are always SHARED.
 	Question domain.Question `json:"question"`
 	Revision int             `json:"revision"`
 }
@@ -18,8 +18,8 @@ func validateBankDraft(u domain.User, in BankInput) error {
 	if in.ClassID == "" || !u.CanCourse("TEACHER", in.ClassID) {
 		return Forbidden
 	}
-	if in.Purpose != "PRACTICE" && in.Purpose != "TEST" {
-		return Fail(400, "VALIDATION", "Chọn phạm vi ôn luyện hoặc kiểm tra.")
+	if in.Purpose != "" && in.Purpose != "SHARED" && in.Purpose != "PRACTICE" && in.Purpose != "TEST" {
+		return Fail(400, "VALIDATION", "Thông tin ngân hàng câu hỏi không hợp lệ.")
 	}
 	if err := in.Question.Validate(); err != nil {
 		return Fail(400, "VALIDATION", err.Error())
@@ -72,16 +72,16 @@ func (a *App) SaveBank(ctx context.Context, u domain.User, id string, in BankInp
 		q.BankVersionID = ""
 		q.Origin = "MANUAL"
 		q.SourceIDs = []string{}
-		_, err := tx.Exec(ctx, "INSERT INTO bank_versions(id,item_id,revision,body,purpose,status,unit_id) VALUES($1,$2,$3,$4,$5,'DRAFT',$6)", version, id, revision, JSON(q), in.Purpose, q.UnitID)
+		_, err := tx.Exec(ctx, "INSERT INTO bank_versions(id,item_id,revision,body,purpose,status,unit_id) VALUES($1,$2,$3,$4,'SHARED','DRAFT',$5)", version, id, revision, JSON(q), q.UnitID)
 		return err
-	}, map[string]any{"versionId": version, "purpose": in.Purpose})
+	}, map[string]any{"versionId": version, "purpose": "SHARED"})
 	return id, err
 }
 func (a *App) Bank(ctx context.Context, u domain.User) ([]map[string]any, error) {
 	if !u.CanCourse("TEACHER", "") {
 		return nil, Forbidden
 	}
-	return Rows(ctx, a.DB, `SELECT b.*,v.id version_id,v.revision,v.body,v.purpose,v.status FROM bank_items b JOIN LATERAL(SELECT * FROM bank_versions WHERE item_id=b.id ORDER BY revision DESC LIMIT 1)v ON true WHERE b.teacher_id=$1 AND b.school_id=$2 AND b.subject=$3 AND b.grade=$4 AND EXISTS(SELECT 1 FROM effective_assignments a WHERE a.user_id=$1 AND a.role='TEACHER' AND a.class_id=b.class_id AND a.subject=b.subject) ORDER BY v.created_at DESC`, u.ID, u.SchoolID, u.SubjectCode(), u.GradeLevel())
+	return Rows(ctx, a.DB, `SELECT b.*,v.id version_id,v.revision,v.body,'SHARED' AS purpose,v.status FROM bank_items b JOIN LATERAL(SELECT * FROM bank_versions WHERE item_id=b.id ORDER BY revision DESC LIMIT 1)v ON true WHERE b.teacher_id=$1 AND b.school_id=$2 AND b.subject=$3 AND b.grade=$4 AND EXISTS(SELECT 1 FROM effective_assignments a WHERE a.user_id=$1 AND a.role='TEACHER' AND a.class_id=b.class_id AND a.subject=b.subject) ORDER BY v.created_at DESC`, u.ID, u.SchoolID, u.SubjectCode(), u.GradeLevel())
 }
 func (a *App) BankAction(ctx context.Context, u domain.User, version, action string) error {
 	if action != "approve" && action != "archive" {
@@ -135,6 +135,13 @@ func (a *App) Practice(ctx context.Context, u domain.User, id string) (map[strin
 	if !u.CanCourse("STUDENT", "") {
 		return nil, Forbidden
 	}
+	blocked, e := assessmentBlocksPractice(ctx, a.DB, u, "")
+	if e != nil {
+		return nil, e
+	}
+	if blocked {
+		return nil, practiceDuringAssessment
+	}
 	m, err := One(ctx, a.DB, "SELECT * FROM practice_attempts WHERE id=$1 AND student_id=$2 AND school_id=$3 AND subject=$4 AND grade=$5", id, u.ID, u.SchoolID, u.SubjectCode(), u.GradeLevel())
 	if err != nil {
 		return nil, err
@@ -146,7 +153,7 @@ func (a *App) Practice(ctx context.Context, u domain.User, id string) (map[strin
 	if m["submitted_at"] == nil {
 		safe := []map[string]any{}
 		for _, v := range q {
-			safe = append(safe, map[string]any{"id": v.ID, "stem": v.Stem, "choices": v.Choices, "unitId": v.UnitID})
+			safe = append(safe, publicQuestion(v))
 		}
 		m["questions"] = safe
 	} else {
@@ -164,6 +171,13 @@ func (a *App) StartPractice(ctx context.Context, u domain.User, unit string) (st
 	if !u.CanCourse("STUDENT", "") {
 		return "", Forbidden
 	}
+	blocked, e := assessmentBlocksPractice(ctx, a.DB, u, "")
+	if e != nil {
+		return "", e
+	}
+	if blocked {
+		return "", practiceDuringAssessment
+	}
 	id := ID()
 	err := a.Change(ctx, u, "PRACTICE_STARTED", id, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, "SELECT id FROM users WHERE id=$1 FOR UPDATE", u.ID); err != nil {
@@ -178,7 +192,7 @@ func (a *App) StartPractice(ctx context.Context, u domain.User, unit string) (st
 		if err != pgx.ErrNoRows {
 			return err
 		}
-		rows, err := Rows(ctx, tx, `SELECT v.body,v.id FROM bank_versions v JOIN bank_items b ON b.id=v.item_id WHERE v.status='READY' AND v.purpose='PRACTICE' AND b.school_id=$1 AND b.subject=$2 AND b.grade=$3 AND ($5='' OR v.body->>'unitId'=$5) AND EXISTS(SELECT 1 FROM effective_assignments a WHERE a.user_id=$4 AND a.role='STUDENT' AND a.class_id=b.class_id AND a.subject=b.subject) ORDER BY random() LIMIT 20`, u.SchoolID, u.SubjectCode(), u.GradeLevel(), u.ID, unit)
+		rows, err := Rows(ctx, tx, `SELECT v.body,v.id FROM bank_versions v JOIN bank_items b ON b.id=v.item_id WHERE v.status='READY' AND COALESCE(v.body->>'kind','CHOICE')<>'ESSAY' AND b.school_id=$1 AND b.subject=$2 AND b.grade=$3 AND ($5='' OR v.body->>'unitId'=$5) AND EXISTS(SELECT 1 FROM effective_assignments a WHERE a.user_id=$4 AND a.role='STUDENT' AND a.class_id=b.class_id AND a.subject=b.subject) ORDER BY random() LIMIT 20`, u.SchoolID, u.SubjectCode(), u.GradeLevel(), u.ID, unit)
 		if err != nil {
 			return err
 		}
@@ -200,9 +214,23 @@ func (a *App) StartPractice(ctx context.Context, u domain.User, unit string) (st
 	})
 	return id, err
 }
-func (a *App) SubmitPractice(ctx context.Context, u domain.User, id string, answers map[string]int) error {
+func (a *App) SubmitPractice(ctx context.Context, u domain.User, id string, answers map[string]int, multiple ...map[string][]int) error {
+	selections := map[string][]int{}
+	if len(multiple) > 0 && multiple[0] != nil {
+		selections = multiple[0]
+	}
+	return a.SubmitPracticeResponses(ctx, u, id, answers, selections, nil)
+}
+func (a *App) SubmitPracticeResponses(ctx context.Context, u domain.User, id string, answers map[string]int, selections map[string][]int, responses map[string]domain.QuestionResponse) error {
 	if !u.CanCourse("STUDENT", "") {
 		return Forbidden
+	}
+	blocked, e := assessmentBlocksPractice(ctx, a.DB, u, "")
+	if e != nil {
+		return e
+	}
+	if blocked {
+		return practiceDuringAssessment
 	}
 	return a.Change(ctx, u, "PRACTICE_SUBMITTED", id, func(tx pgx.Tx) error {
 		m, err := One(ctx, tx, "SELECT questions,submitted_at FROM practice_attempts WHERE id=$1 AND student_id=$2 AND school_id=$3 AND subject=$4 AND grade=$5 FOR UPDATE", id, u.ID, u.SchoolID, u.SubjectCode(), u.GradeLevel())
@@ -216,17 +244,14 @@ func (a *App) SubmitPractice(ctx context.Context, u domain.User, id string, answ
 		if err = json.Unmarshal(JSON(m["questions"]), &questions); err != nil {
 			return err
 		}
-		known := map[string]bool{}
-		for _, q := range questions {
-			known[q.ID] = true
+		if err = validateQuizResponses(questions, answers, selections, responses, true); err != nil {
+			return err
 		}
-		for k, v := range answers {
-			if !known[k] || v < 0 || v > 3 {
-				return Fail(400, "VALIDATION", "Đáp án ôn luyện không hợp lệ.")
-			}
+		score, max, pending := domain.GradeResponses(questions, answers, selections, responses)
+		if pending > 0 {
+			return InvalidState
 		}
-		score, max := domain.Grade(questions, answers)
-		_, err = tx.Exec(ctx, "UPDATE practice_attempts SET answers=$2,score=$3,max_score=$4,submitted_at=now() WHERE id=$1", id, JSON(answers), score, max)
+		_, err = tx.Exec(ctx, "UPDATE practice_attempts SET answers=$2,score=$3,max_score=$4,selections=$5,responses=$6,submitted_at=now() WHERE id=$1", id, JSON(answers), score, max, JSON(selections), JSON(nonNilResponses(responses)))
 		return err
 	})
 }

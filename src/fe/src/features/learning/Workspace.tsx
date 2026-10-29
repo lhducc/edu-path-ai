@@ -1,4 +1,6 @@
+import { NumberInput } from "../../shared/ui/NumberInput";
 import { AIFeedback } from "../assistant/AIFeedback";
+import { StudentExamResultModal } from "../assessments/StudentExamResult";
 import { FileInput } from "../../shared/ui/Feedback";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -69,6 +71,7 @@ export function Profile({
   studentId: string;
   embedded?: boolean;
 }) {
+  const [resultSession, setResultSession] = useState("");
   const [profile, setProfile] = useState<Row | null>(
     ctx.preview
       ? previewProfile
@@ -82,6 +85,7 @@ export function Profile({
   const [retry, setRetry] = useState(0);
   useEffect(() => {
     let current = true;
+    setResultSession("");
     setSummary("");
     setLoadError("");
     if (ctx.preview) {
@@ -230,7 +234,7 @@ export function Profile({
                   ctx.user.assignments.some((a) => a.role === "STUDENT") && (
                     <button
                       className="button secondary"
-                      onClick={() => ctx.navigate("exam", r.session_id)}
+                      onClick={() => setResultSession(r.session_id)}
                     >
                       Xem kết quả
                     </button>
@@ -244,6 +248,13 @@ export function Profile({
             <Section title="Nhận xét từ kết quả học tập">
               <AIFeedback key={studentId} studentId={studentId} />
             </Section>
+          )}
+          {resultSession && (
+            <StudentExamResultModal
+              key={resultSession}
+              sessionId={resultSession}
+              close={() => setResultSession("")}
+            />
           )}
           <Section title="Lời nhắn từ giáo viên">
             {profile.comments?.length ? (
@@ -831,8 +842,7 @@ export function Teacher({
               </label>
               <label>
                 Thời gian (phút)
-                <input
-                  type="number"
+                <NumberInput
                   min={1}
                   max={180}
                   value={editing.durationSeconds / 60}
@@ -906,9 +916,6 @@ export function Teacher({
                   )
                   .map((q) => (
                     <option key={q.version_id} value={q.version_id}>
-                      {q.purpose === "PRACTICE"
-                        ? "[Đã mở ôn luyện]"
-                        : "[Kiểm tra]"}{" "}
                       {q.body.stem}
                     </option>
                   ))}
@@ -1052,8 +1059,7 @@ export function Teacher({
                     </label>
                     <label>
                       Trọng số
-                      <input
-                        type="number"
+                      <NumberInput
                         min={1}
                         max={100}
                         value={q.weight}

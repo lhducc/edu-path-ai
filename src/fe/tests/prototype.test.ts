@@ -21,11 +21,16 @@ it("shows the complete Informatics 6 framework and rejects completion without pu
     "chưa có nội dung",
   );
   expect((await p.request("/lessons/p17")).completed).toBe(false);
-  await expect(p.request("/assistant", "POST", {
-    lessonId: "p17", message: "Giải thích bài học",
-  })).rejects.toThrow("chưa có nội dung");
+  await expect(
+    p.request("/assistant", "POST", {
+      lessonId: "p17",
+      message: "Giải thích bài học",
+    }),
+  ).rejects.toThrow("chưa có nội dung");
   p.role("TEACHER");
-  await expect(p.request("/lessons/p17/complete", "POST", {})).rejects.toThrow("Vai trò");
+  await expect(p.request("/lessons/p17/complete", "POST", {})).rejects.toThrow(
+    "Vai trò",
+  );
 });
 
 it("edits preview paths only while awaiting teacher review", async () => {
@@ -405,16 +410,25 @@ it("separates stop-joining, start, collect and release without exposing answers 
       {},
     ),
   ).rejects.toThrow("không còn nhận đáp án");
-  expect((await p.request(`/sessions/${s.id}`)).score).toBeUndefined();
-  expect((await p.request(`/sessions/${s.id}`)).result).toBeUndefined();
+  expect((await p.request(`/sessions/${s.id}`)).score).toBe(1);
+  expect((await p.request(`/sessions/${s.id}`)).result.questions).toEqual([]);
   p.role("TEACHER");
   await p.request(`/sessions/${s.id}/release`, "POST", {});
   p.role("STUDENT");
   expect((await p.request(`/sessions/${s.id}`)).score).toBe(1);
   const released = await p.request(`/sessions/${s.id}`);
   expect(released.result.correct_count).toBe(1);
-  expect(released.result.questions[0].outcome).toBe("CORRECT");
+  expect(released.result.questions).toEqual([]);
   expect(JSON.stringify(released)).not.toMatch(/"correct"|"explanation"/);
+  await expect(
+    p.request(`/sessions/${s.id}/allow-review`, "POST", {}),
+  ).rejects.toThrow();
+  p.role("TEACHER");
+  await p.request(`/sessions/${s.id}/allow-review`, "POST", {});
+  p.role("STUDENT");
+  const reviewed = await p.request(`/sessions/${s.id}`);
+  expect(reviewed.result.questions[0].outcome).toBe("CORRECT");
+  expect(reviewed.review[0].correctChoices).toEqual([1]);
   p.role("TEACHER");
   const analytics = await p.request(`/sessions/${s.id}/analytics`);
   expect(analytics.questions[0].correct_percentage).toBe(100);

@@ -19,6 +19,7 @@ type QuizDeck struct {
 	IntendedUse string            `json:"intendedUse"`
 	Reviewed    bool              `json:"reviewed"`
 	Revision    int               `json:"revision"`
+	ScoringMode string            `json:"scoringMode"`
 	Questions   []domain.Question `json:"questions"`
 }
 
@@ -30,7 +31,7 @@ func (a *App) QuizDecks(ctx context.Context, u domain.User) ([]QuizDeck, error) 
 	if !u.CanCourse("TEACHER", "") {
 		return nil, Forbidden
 	}
-	rows, err := a.DB.Query(ctx, `SELECT id,teacher_id,subject,grade,title,intended_use,reviewed,revision,questions FROM quiz_decks WHERE school_id=$1 AND teacher_id=$2 AND subject=$3 AND grade=$4 ORDER BY created_at,id`, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel())
+	rows, err := a.DB.Query(ctx, `SELECT id,teacher_id,subject,grade,title,intended_use,reviewed,revision,questions,scoring_mode FROM quiz_decks WHERE school_id=$1 AND teacher_id=$2 AND subject=$3 AND grade=$4 ORDER BY created_at,id`, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel())
 	if err != nil {
 		return nil, err
 	}
@@ -38,7 +39,7 @@ func (a *App) QuizDecks(ctx context.Context, u domain.User) ([]QuizDeck, error) 
 	for rows.Next() {
 		var d QuizDeck
 		var b []byte
-		if err = rows.Scan(&d.ID, &d.Owner, &d.Subject, &d.Grade, &d.Title, &d.IntendedUse, &d.Reviewed, &d.Revision, &b); err != nil {
+		if err = rows.Scan(&d.ID, &d.Owner, &d.Subject, &d.Grade, &d.Title, &d.IntendedUse, &d.Reviewed, &d.Revision, &b, &d.ScoringMode); err != nil {
 			return nil, err
 		}
 		if err = json.Unmarshal(b, &d.Questions); err != nil {
@@ -57,6 +58,13 @@ func (a *App) SaveQuizDeck(ctx context.Context, u domain.User, d QuizDeck) (Quiz
 	if d.IntendedUse == "" {
 		d.IntendedUse = "PRACTICE"
 	}
+	modeOmitted := d.ScoringMode == ""
+	if modeOmitted {
+		d.ScoringMode = "WEIGHTED"
+	}
+	if d.ScoringMode != "WEIGHTED" && d.ScoringMode != "POINTS_10" || d.ScoringMode == "POINTS_10" && d.IntendedUse != "TEST" {
+		return d, Fail(400, "VALIDATION", "Cách phân bổ điểm không hợp lệ.")
+	}
 	if len(d.Title) < 3 || len(d.Title) > 200 || len(d.Questions) < 1 || len(d.Questions) > 50 || (d.IntendedUse != "TEST" && d.IntendedUse != "PRACTICE") {
 		return d, Fail(400, "VALIDATION", "Nhập tên bộ câu hỏi, mục đích và từ 1–50 câu.")
 	}
@@ -68,11 +76,18 @@ func (a *App) SaveQuizDeck(ctx context.Context, u domain.User, d QuizDeck) (Quiz
 	err := a.Change(ctx, u, "QUIZ_DECK_SAVED", d.ID, func(tx pgx.Tx) error {
 		if !fresh {
 			var revision int
-			if err := tx.QueryRow(ctx, `SELECT revision FROM quiz_decks WHERE id=$1 AND school_id=$2 AND teacher_id=$3 AND subject=$4 AND grade=$5 FOR UPDATE`, d.ID, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel()).Scan(&revision); err != nil {
+			var previousMode string
+			if err := tx.QueryRow(ctx, `SELECT revision,scoring_mode FROM quiz_decks WHERE id=$1 AND school_id=$2 AND teacher_id=$3 AND subject=$4 AND grade=$5 FOR UPDATE`, d.ID, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel()).Scan(&revision, &previousMode); err != nil {
 				return Forbidden
 			}
 			if revision != d.Revision {
 				return Fail(409, "STALE_REVISION", "Bộ câu hỏi đã thay đổi. Tải lại trước khi sửa.")
+			}
+			if modeOmitted {
+				d.ScoringMode = previousMode
+			}
+			if previousMode == "POINTS_10" && d.ScoringMode != "POINTS_10" || d.ScoringMode == "POINTS_10" && d.IntendedUse != "TEST" {
+				return Fail(400, "VALIDATION", "Đề thang 10 cần giữ cách phân bổ điểm đã chọn.")
 			}
 			d.Revision = revision + 1
 		} else {
@@ -98,6 +113,9 @@ func (a *App) SaveQuizDeck(ctx context.Context, u domain.User, d QuizDeck) (Quiz
 			stems[key] = true
 			if err := q.Validate(); err != nil {
 				return Fail(400, "VALIDATION", err.Error())
+			}
+			if d.IntendedUse == "PRACTICE" && q.EffectiveKind() == domain.EssayQuestion {
+				return Fail(400, "VALIDATION", "Bài ôn phản hồi ngay chỉ dùng câu tự chấm. Tự luận thuộc đề kiểm tra.")
 			}
 			if len(q.Explanation) > 4000 {
 				return Fail(400, "VALIDATION", "Giải thích tối đa 4000 ký tự.")
@@ -129,11 +147,14 @@ func (a *App) SaveQuizDeck(ctx context.Context, u domain.User, d QuizDeck) (Quiz
 				return Forbidden
 			}
 		}
+		if d.Reviewed && d.ScoringMode == "POINTS_10" && !domain.TotalTenPoints(d.Questions) {
+			return Fail(400, "VALIDATION", "Phân bổ đủ 10 điểm trước khi duyệt đề.")
+		}
 		if fresh {
-			_, err := tx.Exec(ctx, `INSERT INTO quiz_decks(id,school_id,teacher_id,subject,grade,title,intended_use,reviewed,questions) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, d.ID, u.SchoolID, u.ID, d.Subject, d.Grade, d.Title, d.IntendedUse, d.Reviewed, JSON(d.Questions))
+			_, err := tx.Exec(ctx, `INSERT INTO quiz_decks(id,school_id,teacher_id,subject,grade,title,intended_use,reviewed,questions,scoring_mode) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, d.ID, u.SchoolID, u.ID, d.Subject, d.Grade, d.Title, d.IntendedUse, d.Reviewed, JSON(d.Questions), d.ScoringMode)
 			return err
 		}
-		_, err := tx.Exec(ctx, `UPDATE quiz_decks SET title=$2,intended_use=$3,reviewed=$4,questions=$5,revision=$6 WHERE id=$1`, d.ID, d.Title, d.IntendedUse, d.Reviewed, JSON(d.Questions), d.Revision)
+		_, err := tx.Exec(ctx, `UPDATE quiz_decks SET title=$2,intended_use=$3,reviewed=$4,questions=$5,revision=$6,scoring_mode=$7 WHERE id=$1`, d.ID, d.Title, d.IntendedUse, d.Reviewed, JSON(d.Questions), d.Revision, d.ScoringMode)
 		return err
 	})
 	return d, err
@@ -158,7 +179,7 @@ func (a *App) QuizDeliveries(ctx context.Context, u domain.User) ([]map[string]a
 		} else {
 			safe := []map[string]any{}
 			for _, q := range qs {
-				safe = append(safe, map[string]any{"id": q.ID, "stem": q.Stem, "choices": q.Choices, "unitId": q.UnitID})
+				safe = append(safe, publicQuestion(q))
 			}
 			d["questions"] = safe
 		}
@@ -180,8 +201,18 @@ func (a *App) DeliverQuiz(ctx context.Context, u domain.User, in QuizDeliveryInp
 	if !u.CanCourse("TEACHER", "") {
 		return Forbidden
 	}
-	if in.Type != "PRACTICE" || len(in.ClassIDs) != 1 {
-		return Fail(400, "VALIDATION", "Chọn một lớp để giao bài ôn.")
+	if in.Type != "PRACTICE" || len(in.ClassIDs) < 1 || len(in.ClassIDs) > 50 {
+		return Fail(400, "VALIDATION", "Chọn từ 1–50 lớp để giao bài ôn.")
+	}
+	seen := map[string]bool{}
+	for _, class := range in.ClassIDs {
+		if class == "" || !u.CanCourse("TEACHER", class) {
+			return Forbidden
+		}
+		if seen[class] {
+			return Fail(400, "VALIDATION", "Danh sách lớp không được trùng.")
+		}
+		seen[class] = true
 	}
 	return a.Change(ctx, u, "QUIZ_DELIVERED", in.DeckID, func(tx pgx.Tx) error {
 		if !u.CanCourse("TEACHER", in.ClassIDs[0]) {
@@ -201,8 +232,12 @@ func (a *App) DeliverQuiz(ctx context.Context, u domain.User, in QuizDeliveryInp
 		if err = a.validateDeckSources(ctx, tx, u, qs); err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO quiz_deliveries(id,deck_id,school_id,teacher_id,class_id,subject,grade,title,questions) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, ID(), in.DeckID, u.SchoolID, u.ID, in.ClassIDs[0], u.SubjectCode(), u.GradeLevel(), d["title"], d["questions"])
-		return err
+		for _, class := range in.ClassIDs {
+			if _, err = tx.Exec(ctx, `INSERT INTO quiz_deliveries(id,deck_id,school_id,teacher_id,class_id,subject,grade,title,questions) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`, ID(), in.DeckID, u.SchoolID, u.ID, class, u.SubjectCode(), u.GradeLevel(), d["title"], d["questions"]); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 
@@ -241,9 +276,12 @@ func (a *App) CloseQuizDelivery(ctx context.Context, u domain.User, id string) e
 }
 
 type QuizAttemptInput struct {
-	DeliveryID string         `json:"deliveryId"`
-	RequestID  string         `json:"requestId"`
-	Answers    map[string]int `json:"answers"`
+	RunID      string                             `json:"runId"`
+	DeliveryID string                             `json:"deliveryId"`
+	RequestID  string                             `json:"requestId"`
+	Answers    map[string]int                     `json:"answers"`
+	Selections map[string][]int                   `json:"selections"`
+	Responses  map[string]domain.QuestionResponse `json:"responses,omitempty"`
 }
 
 func (a *App) QuizAttempts(ctx context.Context, u domain.User) ([]map[string]any, error) {
@@ -251,7 +289,27 @@ func (a *App) QuizAttempts(ctx context.Context, u domain.User) ([]map[string]any
 	if !teacher && !u.CanCourse("STUDENT", "") {
 		return nil, Forbidden
 	}
-	return Rows(ctx, a.DB, `SELECT a.id,a.delivery_id "deliveryId",a.student_id "studentId",s.name "studentName",a.score,a.total,a.answers,a.submitted_at "submittedAt" FROM quiz_attempts a JOIN quiz_deliveries d ON d.id=a.delivery_id JOIN users s ON s.id=a.student_id WHERE d.school_id=$1 AND d.subject=$3 AND d.grade=$4 AND (($5 AND d.teacher_id=$2 AND EXISTS(SELECT 1 FROM effective_assignments t WHERE t.user_id=$2 AND t.role='TEACHER' AND t.class_id=d.class_id AND t.subject=d.subject)) OR (NOT $5 AND a.student_id=$2)) ORDER BY a.submitted_at,a.id`, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel(), teacher)
+	rows, err := Rows(ctx, a.DB, `SELECT a.id,a.delivery_id "deliveryId",a.student_id "studentId",s.name "studentName",a.score,a.total,a.answers,a.selections,a.responses,a.partial_count "partialCount",a.mode,d.questions,a.submitted_at "submittedAt",r.id "runId" FROM quiz_attempts a JOIN quiz_deliveries d ON d.id=a.delivery_id JOIN users s ON s.id=a.student_id LEFT JOIN practice_runs r ON r.attempt_id=a.id AND r.student_id=a.student_id WHERE d.school_id=$1 AND d.subject=$3 AND d.grade=$4 AND (($5 AND d.teacher_id=$2 AND EXISTS(SELECT 1 FROM effective_assignments t WHERE t.user_id=$2 AND t.role='TEACHER' AND t.class_id=d.class_id AND t.subject=d.subject)) OR (NOT $5 AND a.student_id=$2)) ORDER BY a.submitted_at,a.id`, u.SchoolID, u.ID, u.SubjectCode(), u.GradeLevel(), teacher)
+	if err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		if err := addPracticeCounts(row); err != nil {
+			return nil, err
+		}
+	}
+	if !teacher {
+		testing, e := assessmentBlocksPractice(ctx, a.DB, u, "")
+		if e != nil {
+			return nil, e
+		}
+		if testing {
+			for _, row := range rows {
+				delete(row, "questions")
+			}
+		}
+	}
+	return rows, nil
 }
 func (a *App) SubmitQuiz(ctx context.Context, u domain.User, in QuizAttemptInput) (map[string]any, error) {
 	if !u.CanCourse("STUDENT", "") {
@@ -277,7 +335,39 @@ func (a *App) SubmitQuiz(ctx context.Context, u domain.User, in QuizAttemptInput
 		if err = json.Unmarshal(JSON(d["questions"]), &qs); err != nil {
 			return err
 		}
-		previous, err := Rows(ctx, tx, "SELECT id,delivery_id,score,total,answers FROM quiz_attempts WHERE student_id=$1 AND request_id=$2", u.ID, in.RequestID)
+		mode := "STUDY"
+		if in.RunID != "" {
+			run, e := One(ctx, tx, `SELECT * FROM practice_runs WHERE id=$1 AND student_id=$2 AND delivery_id=$3 FOR UPDATE`, in.RunID, u.ID, in.DeliveryID)
+			if e != nil {
+				return Forbidden
+			}
+			if run["request_id"] != in.RequestID {
+				return Fail(409, "REQUEST_REUSED", "Mã lượt làm không khớp.")
+			}
+			if run["state"] == "ABANDONED" {
+				return InvalidState
+			}
+			mode = stringValue(run, "mode")
+		} else {
+			var active bool
+			if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM practice_runs WHERE student_id=$1 AND state='ACTIVE')`, u.ID).Scan(&active); err != nil {
+				return err
+			}
+			if active {
+				return Fail(409, "ACTIVE_ASSESSMENT", "Nộp đúng lượt đang làm hoặc thoát lượt trước.")
+			}
+		}
+		if err = validateQuizResponses(qs, in.Answers, in.Selections, in.Responses, mode == "SELF_TEST"); err != nil {
+			return err
+		}
+		testing, e := assessmentBlocksPractice(ctx, tx, u, in.RunID)
+		if e != nil {
+			return e
+		}
+		if testing {
+			return practiceDuringAssessment
+		}
+		previous, err := Rows(ctx, tx, "SELECT id,delivery_id,score,total,answers,selections,responses,partial_count FROM quiz_attempts WHERE student_id=$1 AND request_id=$2", u.ID, in.RequestID)
 		if err != nil {
 			return err
 		}
@@ -286,36 +376,63 @@ func (a *App) SubmitQuiz(ctx context.Context, u domain.User, in QuizAttemptInput
 			if err = json.Unmarshal(JSON(previous[0]["answers"]), &stored); err != nil {
 				return err
 			}
-			if previous[0]["delivery_id"] != in.DeliveryID || !sameAnswers(stored, in.Answers) {
+			var storedSelections map[string][]int
+			if err = json.Unmarshal(JSON(previous[0]["selections"]), &storedSelections); err != nil {
+				return err
+			}
+			var storedResponses map[string]domain.QuestionResponse
+			if err = json.Unmarshal(JSON(previous[0]["responses"]), &storedResponses); err != nil {
+				return err
+			}
+			if previous[0]["delivery_id"] != in.DeliveryID || !sameAnswers(stored, in.Answers) || !sameSelections(storedSelections, in.Selections) || !sameResponses(storedResponses, in.Responses) {
 				return Fail(409, "REQUEST_REUSED", "Mã lượt làm đã được sử dụng.")
 			}
 
 			result = previous[0]
+			result["partialCount"] = previous[0]["partial_count"]
 		} else {
 			if d["open"] != true {
 				return InvalidState
 			}
-			if len(in.Answers) != len(qs) {
-				return Fail(400, "VALIDATION", "Trả lời đủ các câu trước khi nộp.")
-			}
 			score := 0
+			partial := 0
 			for _, q := range qs {
 				choice, ok := in.Answers[q.ID]
-				if !ok || choice < 0 || choice >= len(q.Choices) {
-					return Fail(400, "VALIDATION", "Đáp án không hợp lệ.")
+				var response *domain.QuestionResponse
+				if r, present := in.Responses[q.ID]; present {
+					response = &r
 				}
-				if choice == q.Correct {
+				g := q.Evaluate(choice, in.Selections[q.ID], ok, response)
+				if g.Outcome == "CORRECT" {
 					score++
+				}
+				if g.Outcome == "PARTIAL" {
+					partial++
 				}
 			}
 			id := ID()
-			if _, err = tx.Exec(ctx, `INSERT INTO quiz_attempts(id,delivery_id,student_id,request_id,answers,score,total) VALUES($1,$2,$3,$4,$5,$6,$7)`, id, in.DeliveryID, u.ID, in.RequestID, JSON(in.Answers), score, len(qs)); err != nil {
+			if in.Selections == nil {
+				in.Selections = map[string][]int{}
+			}
+			if _, err = tx.Exec(ctx, `INSERT INTO quiz_attempts(id,delivery_id,student_id,request_id,answers,score,total,selections,mode,responses,partial_count) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, id, in.DeliveryID, u.ID, in.RequestID, JSON(in.Answers), score, len(qs), JSON(in.Selections), mode, JSON(nonNilResponses(in.Responses)), partial); err != nil {
 				return err
 			}
-			result = map[string]any{"id": id, "score": score, "total": len(qs)}
+			if in.RunID != "" {
+				if _, err = tx.Exec(ctx, `UPDATE practice_runs SET state='SUBMITTED',attempt_id=$2,ended_at=now() WHERE id=$1 AND state='ACTIVE'`, in.RunID, id); err != nil {
+					return err
+				}
+			}
+			result = map[string]any{"id": id, "score": score, "total": len(qs), "partialCount": partial}
 		}
 		result["questions"] = qs
 		result["deliveryId"] = in.DeliveryID
+		result["mode"] = mode
+		result["runId"] = in.RunID
+		result["responses"] = nonNilResponses(in.Responses)
+		result["answers"], result["selections"] = in.Answers, in.Selections
+		if err := addPracticeCounts(result); err != nil {
+			return err
+		}
 		return nil
 	})
 	return result, err

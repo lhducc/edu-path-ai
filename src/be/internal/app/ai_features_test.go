@@ -90,6 +90,16 @@ func TestPracticeAssistantContextAndFeedbackCache(t *testing.T) {
 		t.Fatal(err)
 	}
 	delivery := stringValue(ds[0], "id")
+	run, err := a.StartPracticeRun(ctx, student, PracticeRunInput{DeliveryID: delivery, RequestID: "assistant-explanation", Mode: "STUDY"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = a.AskAssistant(ctx, student, AssistantInput{DeliveryID: delivery, QuestionID: d.Questions[0].ID, Message: "Hỏi trước khi xem giải thích"}); err == nil {
+		t.Fatal("chat opened before explanation")
+	}
+	if _, err = a.PracticeExplanation(ctx, student, stringValue(run, "id"), d.Questions[0].ID); err != nil {
+		t.Fatal(err)
+	}
 	if _, err = a.AskAssistant(ctx, student, AssistantInput{DeliveryID: delivery, QuestionID: d.Questions[0].ID, Message: "Gợi ý câu này"}); err != nil {
 		t.Fatal(err)
 	}
@@ -98,6 +108,9 @@ func TestPracticeAssistantContextAndFeedbackCache(t *testing.T) {
 	}
 	if _, err = a.AskAssistant(ctx, testUser(t, a, "student2"), AssistantInput{DeliveryID: delivery, QuestionID: d.Questions[0].ID, Message: "Gợi ý"}); err == nil {
 		t.Fatal("foreign delivery accepted")
+	}
+	if err = a.AbandonPracticeRun(ctx, student, stringValue(run, "id")); err != nil {
+		t.Fatal(err)
 	}
 	answers := map[string]int{}
 	for _, q := range d.Questions {

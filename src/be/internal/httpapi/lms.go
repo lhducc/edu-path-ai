@@ -94,15 +94,20 @@ func (s Server) lmsRoutes(route func(string, Handler)) {
 	})
 	route("POST /api/practice/{id}/submit", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		var in struct {
-			Answers map[string]int `json:"answers"`
+			Answers    map[string]int                     `json:"answers"`
+			Selections map[string][]int                   `json:"selections"`
+			Responses  map[string]domain.QuestionResponse `json:"responses"`
 		}
 		if err := body(r, &in); err != nil {
 			return nil, err
 		}
-		return ok(s.App.SubmitPractice(r.Context(), u, r.PathValue("id"), in.Answers))
+		return ok(s.App.SubmitPracticeResponses(r.Context(), u, r.PathValue("id"), in.Answers, in.Selections, in.Responses))
 	})
 	route("GET /api/gradebook", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		return s.App.Gradebook(r.Context(), u, r.URL.Query().Get("studentId"))
+	})
+	route("GET /api/report-card", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
+		return s.App.ReportCard(r.Context(), u, r.URL.Query().Get("studentId"))
 	})
 	route("POST /api/gradebook", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		var in app.GradeInput
@@ -131,12 +136,13 @@ func (s Server) lmsRoutes(route func(string, Handler)) {
 	})
 	route("POST /api/sessions/{id}/record-grades", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		var in struct {
-			Semester int `json:"semester"`
+			Semester int    `json:"semester"`
+			Category string `json:"category"`
 		}
 		if err := body(r, &in); err != nil {
 			return nil, err
 		}
-		return ok(s.App.RecordSessionGrades(r.Context(), u, r.PathValue("id"), in.Semester))
+		return ok(s.App.RecordSessionGrades(r.Context(), u, r.PathValue("id"), in.Semester, in.Category))
 	})
 	route("POST /api/password", func(w http.ResponseWriter, r *http.Request, u domain.User) (any, error) {
 		var in struct {

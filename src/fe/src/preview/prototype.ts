@@ -1,11 +1,29 @@
+import { practiceCounts } from "../features/practice/practiceCounts";
 import { knowledgeWorkspaceRequest } from "./knowledgeWorkspace";
+import { validQuestionContent } from "../shared/quiz/QuestionEditor";
+import {
+  isStructured,
+  responseOutcome,
+  responsePoints,
+  responseComplete,
+  validResponse,
+  publicTakingQuestion,
+  type StructuredQuestion,
+} from "../shared/quiz/questionResponses";
+import {
+  isMultipleChoice,
+  correctChoices,
+  matchesChoices,
+} from "../shared/quiz/choiceAnswers";
 import { yearReadOnly } from "../features/school/setup/setupAdmission";
+import { pointsTotal } from "../shared/quiz/questionPoints";
 import { setLocalTransport, type Row, type User } from "../shared/api/api";
 import { previewOverview, previewUser } from "./preview";
 import { setupRequest, setupState } from "../features/school/setup/setupModel";
 import {
   createTestPlan,
   updateTestRoom,
+  settlePreviewGrades,
   testFixtureDecks,
   testFixtureRoster,
   type TestPlan,
@@ -177,6 +195,7 @@ export function createPrototype() {
         owner: "preview-teacher",
         questions: [question(1), question(2)],
         reviewed: true,
+        intendedUse: "PRACTICE",
       },
     ];
     data.deliveries = [
@@ -193,8 +212,11 @@ export function createPrototype() {
     data.decks.push(...testFixtureDecks());
     data.testPlans = [];
     data.quizAttempts = [];
+    data.practiceRuns = [];
+    data.explanationCache = {};
     data.sessions = [];
     data.sessionDetails = {};
+    data.explanationCache = {};
     const reportQuestions: Row[] = Array.from({ length: 10 }, (_, i) => ({
       ...question(i + 1),
       id: `preview-result-q${i + 1}`,
@@ -242,13 +264,17 @@ export function createPrototype() {
         grade: 6,
         academic_year_id: "preview-year",
         academic_year_name: "2026 – 2027",
+        year_name: "2026 – 2027",
+        class_id: "preview-6a",
+        teacher_id: "preview-teacher",
+        revision: 1,
         class_name: "6A1",
         semester: 1,
         title: "Đánh giá chủ đề 1",
         score: 7,
         max_score: 10,
         published_at: "2026-10-14",
-        category: "Đánh giá thường xuyên",
+        category: "REGULAR",
       },
     ];
     data.profile.paths = []; // Begin the prototype with a completed result, not an unearned assigned path.
@@ -277,6 +303,7 @@ export function createPrototype() {
       "testPlans",
       "deliveries",
       "quizAttempts",
+      "practiceRuns",
     ])
       data[key] = [];
     data.sessionDetails = {};
@@ -717,6 +744,22 @@ export function createPrototype() {
         ? Object.fromEntries(input.entries())
         : ((input || {}) as Row);
     const parts = path.split("/").filter(Boolean);
+    const practiceBlocked = (completingRun = "") =>
+      data.practiceRuns?.some(
+        (r: Row) =>
+          r.studentId === actor.id &&
+          r.mode === "SELF_TEST" &&
+          r.state === "ACTIVE" &&
+          r.id !== completingRun,
+      ) ||
+      Object.values(data.sessionDetails || {}).some(
+        (session: any) =>
+          session.state === "IN_PROGRESS" &&
+          new Date(session.end_at).getTime() > Date.now() &&
+          session.participants?.some(
+            (p: Row) => p.student_id === actor.id && !p.submitted_at,
+          ),
+      );
     if (
       path === "/knowledge-workspace" ||
       path === "/knowledge-permissions" ||
@@ -751,23 +794,34 @@ export function createPrototype() {
           )
         )
           throw new Error("Chọn lớp đúng môn/khối được phân công.");
+        if (new Set(v.classIds).size !== classes.length || classes.length > 50)
+          throw Error("Không chọn trùng lớp trong cùng đợt (tối đa 50 lớp).");
+        const parent = v.planId
+          ? teacherTestPlans().find((p) => p.id === v.planId)
+          : undefined;
+        if (v.planId && !parent)
+          throw Error("Hồ sơ kiểm tra nằm ngoài phạm vi.");
         if (
-          !v.sourceIds?.length ||
-          v.sourceIds.some((key: string) => {
-            const deck = find(data.decks, key);
-            return (
-              !deck.reviewed ||
-              deck.owner !== actor.id ||
-              deck.subject !== v.subject ||
-              deck.grade !== v.grade
-            );
-          })
+          !parent &&
+          (!v.sourceIds?.length ||
+            v.sourceIds.some((key: string) => {
+              const deck = find(data.decks, key);
+              return (
+                !deck.reviewed ||
+                deck.owner !== actor.id ||
+                deck.subject !== v.subject ||
+                deck.grade !== v.grade
+              );
+            }))
         )
           throw new Error("Chọn bộ câu hỏi đã duyệt đúng phạm vi.");
-        const sources = v.sourceIds.flatMap(
-          (key: string) => find(data.decks, key).questions,
-        );
+        const sources = parent
+          ? parent.variants.flatMap((v) => v.questions)
+          : v.sourceIds.flatMap(
+              (key: string) => find(data.decks, key).questions,
+            );
         if (
+          !parent &&
           v.variants?.some((variant: Row) =>
             variant.questions.some(
               (q: Row) =>
@@ -790,13 +844,31 @@ export function createPrototype() {
                 )
                 .map((e: Row) => ({ ...s, class_id: e.class_id })),
             );
-        const saved = createTestPlan(v.config, v.variants, classes, roster, {
-          id: id(),
-          owner: actor.id,
-          subject: v.subject,
-          grade: v.grade,
-          synthetic: v.synthetic,
+        const saved = createTestPlan(
+          v.config,
+          parent?.variants || v.variants,
+          classes,
+          roster,
+          {
+            id: id(),
+            owner: actor.id,
+            subject: v.subject,
+            grade: v.grade,
+            synthetic: v.synthetic,
+          },
+        );
+        saved.rooms.forEach((r) => {
+          r.round = parent
+            ? Math.max(...parent.rooms.map((r) => r.round || 1)) + 1
+            : 1;
+          r.config = { ...copy(v.config), title: `${v.config.title} - ${r.name}` };
+          r.variants = copy(saved.variants);
         });
+        if (parent) {
+          parent.rooms.push(...saved.rooms);
+          return copy(parent);
+        }
+        saved.sourceIds = v.sourceIds;
         data.testPlans.push(saved);
         return copy(saved);
       }
@@ -821,6 +893,151 @@ export function createPrototype() {
       }
       if (method === "GET" && parts.length === 2) return copy(plan);
       throw new Error("Không hỗ trợ thao tác bài kiểm tra này.");
+    }
+    if (
+      parts[0] === "sessions" &&
+      ["grading", "essay-grades", "essay-suggestions"].includes(parts[2])
+    ) {
+      requireRole("TEACHER");
+      const plan = teacherTestPlans().find((p) =>
+        p.rooms.some((r) => r.id === parts[1]),
+      );
+      const room = plan?.rooms.find((r) => r.id === parts[1]);
+      if (!plan || !room || !["GRADING", "COMPLETED"].includes(room.state))
+        throw Error("Phiên chưa sẵn sàng chấm hoặc ngoài phạm vi.");
+      const students = room.participants.filter((p) => p.submitted);
+      const questions = [
+        ...new Map(
+          students
+            .flatMap((p) =>
+              p.questions.map((q, position): Row => ({ ...q, position })),
+            )
+            .filter((q) => q.kind === "ESSAY")
+            .map((q) => [q.id, q]),
+        ).values(),
+      ];
+      if (parts[2] === "essay-grades" || parts[2] === "essay-suggestions") {
+        if (
+          method !== (parts[2] === "essay-suggestions" ? "POST" : "PUT") ||
+          room.released
+        )
+          throw Error("Kết quả đã công bố hoặc thao tác không hợp lệ.");
+        const student = students.find((p) => p.id === parts[3]),
+          q = student?.questions.find(
+            (q) => q.id === parts[4] && q.kind === "ESSAY",
+          );
+        if (!student || !q) throw Error("Bài hoặc câu không thuộc phiên.");
+        const revision = student.essayGrades?.[q.id]?.revision || 0;
+        const signature = JSON.stringify([
+          "essay-grading-v2-semantic-half-point",
+          actor.id,
+          room.id,
+          student.id,
+          q.id,
+          q.stem,
+          q.rubric,
+          q.weight,
+          student.responses?.[q.id],
+          revision,
+        ]);
+        data.essaySuggestions ||= [];
+        if (parts[2] === "essay-suggestions") {
+          if (!q.rubric?.trim())
+            throw Error(
+              "Câu này chưa có đáp án tham chiếu để AI đối chiếu. Thầy cô chấm tay.",
+            );
+          const prior = data.essaySuggestions.find(
+            (d: Row) => d.signature === signature,
+          );
+          if (prior) return copy({ ...prior, cached: true });
+          const blank = !student.responses?.[q.id]?.text?.trim();
+          const draft = {
+            artifactId: id(),
+            signature,
+            sessionId: room.id,
+            studentId: student.id,
+            questionId: q.id,
+            draft: true,
+            cached: false,
+            suggestion: {
+              score: blank ? 0 : Math.floor(q.weight) / 2,
+              achieved: [],
+              missing: ["Giáo viên đối chiếu từng ý trong đáp án tham chiếu."],
+              reason: blank
+                ? "Học sinh chưa viết câu trả lời. Giáo viên xem lại trước khi lưu điểm."
+                : "Gợi ý mẫu cho thao tác rà soát; giáo viên đối chiếu bài làm và điều chỉnh điểm trước khi lưu.",
+            },
+          };
+          data.essaySuggestions.push(draft);
+          return copy(draft);
+        }
+        if (
+          typeof v.score !== "number" ||
+          !Number.isFinite(v.score) ||
+          v.score < 0 ||
+          v.score > q.weight ||
+          Math.abs(v.score * 10000 - Math.round(v.score * 10000)) > 0.000001 ||
+          typeof v.comment !== "string" ||
+          [...v.comment].length > 4000
+        )
+          throw Error("Điểm hoặc nhận xét không hợp lệ.");
+        const current = student.essayGrades?.[q.id];
+        if ((current?.revision || 0) !== v.revision)
+          throw Error("Điểm đã thay đổi. Tải lại trước khi lưu.");
+        if (
+          v.suggestionId &&
+          !data.essaySuggestions.some(
+            (d: Row) =>
+              d.artifactId === v.suggestionId && d.signature === signature,
+          )
+        )
+          throw Error("Gợi ý không thuộc bài, câu hoặc phiên bản điểm này.");
+        student.essayGrades ||= {};
+        student.essayGrades[q.id] = {
+          score: v.score,
+          comment: v.comment,
+          revision: (current?.revision || 0) + 1,
+        };
+        settlePreviewGrades(room);
+        return copy({
+          score: student.score,
+          pending_count: student.pendingCount,
+          revision: student.essayGrades[q.id].revision,
+        });
+      }
+      return copy({
+        sessionId: room.id,
+        title: plan.title,
+        state: room.state,
+        published: room.released,
+        questions,
+        students: students.map((p) => ({
+          student_id: p.id,
+          name: p.name,
+          username: p.code,
+          score: p.score,
+          max_score: p.maxScore,
+          auto_score: p.autoScore,
+          auto_max_score: p.autoMaxScore,
+          pending_count: p.pendingCount,
+        })),
+        answers: students.flatMap((p) =>
+          questions
+            .filter((q) => p.responses?.[q.id])
+            .map((q) => ({
+              student_id: p.id,
+              question_id: q.id,
+              response: p.responses?.[q.id],
+            })),
+        ),
+        grades: students.flatMap((p) =>
+          Object.entries(p.essayGrades || {}).map(([question_id, g]) => ({
+            student_id: p.id,
+            question_id,
+            ...g,
+          })),
+        ),
+      });
     }
     if (path === "/setup" || path.startsWith("/setup/")) {
       requireRole("ADMIN");
@@ -1168,14 +1385,142 @@ export function createPrototype() {
       });
       return {};
     }
-    if (path === "/gradebook" && method === "GET")
-      return copy(
-        data.grades.filter(
-          (g: Row) =>
-            !params.get("studentId") ||
-            g.student_id === params.get("studentId"),
+    if (path === "/report-card" && method === "GET") {
+      const studentId = params.get("studentId") || "";
+      requireStudentAccess(studentId);
+      return copy({
+        courses: data.enrollments
+          .filter((e: Row) => e.student_id === studentId)
+          .flatMap((e: Row) =>
+            data.subjects.map((s: Row) => ({
+              academic_year_id: e.year_id,
+              year_name: e.year_name,
+              class_id: e.class_id,
+              class_name: e.class_name,
+              grade: e.grade,
+              subject: s.code,
+              subject_name: s.name,
+            })),
+          ),
+        entries: data.grades.filter(
+          (g: Row) => g.student_id === studentId && g.published_at,
         ),
+      });
+    }
+    if (path === "/gradebook" && method === "GET") {
+      const studentId = params.get("studentId");
+      if (studentId) requireStudentAccess(studentId);
+      else requireRole("TEACHER");
+      return copy(
+        data.grades
+          .filter((g: Row) =>
+            studentId
+              ? g.student_id === studentId && g.published_at
+              : (g.teacher_id === actor.id || !g.teacher_id) &&
+                g.subject === scope.subject,
+          )
+          .map((g: Row) => ({
+            ...g,
+            student_name: data.students.find((s: Row) => s.id === g.student_id)
+              ?.name,
+            student_code: data.students.find((s: Row) => s.id === g.student_id)
+              ?.student_code,
+          })),
       );
+    }
+    if (
+      (path === "/gradebook" || parts[0] === "gradebook") &&
+      method !== "GET"
+    ) {
+      requireRole("TEACHER");
+      const current = parts[1] ? find(data.grades, parts[1]) : null;
+      if (current && current.teacher_id && current.teacher_id !== actor.id)
+        throw Error("Điểm không thuộc giáo viên.");
+      if (
+        current &&
+        (current.subject !== scope.subject ||
+          !actor.assignments.some(
+            (a) =>
+              a.role === "TEACHER" &&
+              a.classId === current.class_id &&
+              a.subject === scope.subject,
+          ))
+      )
+        throw Error("Điểm nằm ngoài môn/lớp được phân công.");
+      if (current && current.revision !== v.revision)
+        throw Error("Điểm đã thay đổi. Tải lại trước khi sửa.");
+      if (parts[2] === "publish") {
+        if (!current) throw Error("Không tìm thấy điểm.");
+        if (!current.category)
+          throw Error("Thầy cô chọn loại điểm trước khi công bố.");
+        current.published_at ||= new Date().toISOString();
+        current.revision++;
+        return {};
+      }
+      if (
+        !["REGULAR", "MIDTERM", "FINAL"].includes(v.category) ||
+        !Number.isFinite(v.score) ||
+        !Number.isFinite(v.maxScore) ||
+        v.score < 0 ||
+        v.maxScore <= 0 ||
+        v.score > v.maxScore ||
+        v.title?.trim().length < 3 ||
+        ![1, 2].includes(v.semester)
+      )
+        throw Error("Kiểm tra loại điểm, học kỳ và điểm.");
+      const enrollment = data.enrollments.find(
+        (e: Row) =>
+          e.student_id === v.studentId &&
+          e.class_id === v.classId &&
+          !e.ended_at,
+      );
+      if (!enrollment) throw Error("Học sinh không thuộc lớp.");
+      if (
+        !actor.assignments.some(
+          (a) =>
+            a.role === "TEACHER" &&
+            a.classId === v.classId &&
+            a.subject === scope.subject,
+        )
+      )
+        throw Error("Lớp không thuộc phân công.");
+      if (
+        current &&
+        (current.student_id !== v.studentId ||
+          current.class_id !== v.classId ||
+          current.semester !== v.semester)
+      )
+        throw Error("Không đổi học sinh, lớp hoặc học kỳ.");
+      if (current?.published_at && v.reason?.trim().length < 5)
+        throw Error("Điều chỉnh điểm công bố cần lý do.");
+      if (
+        current?.session_id &&
+        (v.score !== current.score || v.maxScore !== current.max_score)
+      )
+        throw Error("Điểm bài kiểm tra giữ nguyên kết quả nguồn.");
+      const next = {
+        id: current?.id || id(),
+        teacher_id: actor.id,
+        student_id: v.studentId,
+        student_name: find(data.students, v.studentId).name,
+        class_id: v.classId,
+        class_name: enrollment.class_name,
+        academic_year_id: enrollment.year_id,
+        year_name: enrollment.year_name,
+        semester: v.semester,
+        subject: scope.subject,
+        subject_name: data.subjects.find((s: Row) => s.code === scope.subject)
+          ?.name,
+        title: v.title.trim(),
+        score: v.score,
+        max_score: v.maxScore,
+        category: v.category,
+        revision: (current?.revision || 0) + 1,
+      };
+      if (current) Object.assign(current, next);
+      else data.grades.push(next);
+      return { id: next.id };
+    }
     if (path === "/knowledge") {
       if (method === "GET")
         return copy(
@@ -1250,10 +1595,11 @@ export function createPrototype() {
         const published = data.knowledge.some(
           (book: Row) =>
             book.status === "PUBLISHED" &&
-            (book.chunks || []).some((chunk: Row) => chunk.lesson_id === lesson.id),
+            (book.chunks || []).some(
+              (chunk: Row) => chunk.lesson_id === lesson.id,
+            ),
         );
-        if (!published)
-          throw Error("Bài học chưa có nội dung được xuất bản.");
+        if (!published) throw Error("Bài học chưa có nội dung được xuất bản.");
         lesson.completed = true;
         return {};
       }
@@ -1278,12 +1624,35 @@ export function createPrototype() {
       };
     }
     if (path === "/assistant") {
+      if (practiceBlocked())
+        throw Error(
+          "Trợ lý tạm dừng trong bài kiểm tra hoặc lượt Tự kiểm tra.",
+        );
+      if (v.deliveryId) {
+        const eligibleRuns = (data.practiceRuns || [])
+          .filter(
+            (r: Row) =>
+              r.studentId === actor.id &&
+              r.deliveryId === v.deliveryId &&
+              ((r.mode === "STUDY" && r.state === "ACTIVE") ||
+                r.state === "SUBMITTED") &&
+              (!v.runId || r.id === v.runId),
+          )
+          .reverse();
+        const run =
+          eligibleRuns.find((r: Row) => r.state === "ACTIVE") ||
+          eligibleRuns[0];
+        if (!run?.explanations?.[v.questionId])
+          throw Error("Em hãy mở giải thích trước khi hỏi thêm.");
+      }
       if (
         v.lessonId &&
         !data.knowledge.some(
           (book: Row) =>
             book.status === "PUBLISHED" &&
-            (book.chunks || []).some((chunk: Row) => chunk.lesson_id === v.lessonId),
+            (book.chunks || []).some(
+              (chunk: Row) => chunk.lesson_id === v.lessonId,
+            ),
         )
       )
         throw Error("Bài học chưa có nội dung được xuất bản.");
@@ -1318,10 +1687,12 @@ export function createPrototype() {
           difficulty: "EASY",
           explanation:
             "Minh họa cách AI bổ sung giải thích. Bản xem thiết kế không gọi model; giáo viên cần kiểm tra nội dung trước khi lưu.",
+          explanationOrigin: "AI_ASSISTED",
         })),
       );
     }
     if (path === "/bank/import-word") {
+      // The teacher bank accepts essays; /decks still rejects ESSAY for PRACTICE.
       requireRole("TEACHER");
       if (
         !actor.assignments.some(
@@ -1331,18 +1702,15 @@ export function createPrototype() {
             a.subject === scope.subject &&
             Number(a.grade) === scope.grade,
         ) ||
-        !["TEST", "PRACTICE"].includes(v.purpose) ||
         !Array.isArray(v.questions) ||
         !v.questions.length ||
         v.questions.length > 20
       )
-        throw Error("Kiểm tra lớp, phạm vi và câu hỏi.");
+        throw Error("Kiểm tra lớp và câu hỏi.");
       for (const q of v.questions)
         if (
           !data.units.some((u: Row) => u.id === q.unitId) ||
-          q.choices?.length !== 4 ||
-          q.correct < 0 ||
-          q.correct > 3 ||
+          !validQuestionContent(q) ||
           !q.stem?.trim()
         )
           throw Error("Câu hỏi chưa hợp lệ.");
@@ -1350,7 +1718,7 @@ export function createPrototype() {
         ...copy(q),
         id: `word-${actor.id}-${v.importId}-${i}`,
         class_id: v.classId,
-        purpose: v.purpose,
+        purpose: "SHARED",
         status: "DRAFT",
         revision: 1,
       }));
@@ -1376,7 +1744,7 @@ export function createPrototype() {
             ...q,
             body: q,
             status: q.status || "READY",
-            purpose: q.purpose || "PRACTICE",
+            purpose: "SHARED",
             class_id: q.class_id || "preview-6a",
             revision: q.revision || 1,
             version_id: q.id,
@@ -1386,10 +1754,12 @@ export function createPrototype() {
           })),
         );
       requireRole("TEACHER");
+      if (!validQuestionContent(v.question))
+        throw Error("Câu hỏi không hợp lệ.");
       data.bank.push({
         ...copy(v.question),
         id: id(),
-        purpose: v.purpose,
+        purpose: "SHARED",
         class_id: v.classId,
         revision: 1,
         status: "DRAFT",
@@ -1399,8 +1769,10 @@ export function createPrototype() {
     if (parts[0] === "bank" && parts[1]) {
       requireRole("TEACHER");
       const current = find(data.bank, parts[1]);
+      if (!validQuestionContent(v.question))
+        throw Error("Câu hỏi không hợp lệ.");
       Object.assign(current, copy(v.question), {
-        purpose: v.purpose,
+        purpose: "SHARED",
         class_id: v.classId,
         revision: (current.revision || 1) + 1,
         status: "DRAFT",
@@ -1498,12 +1870,33 @@ export function createPrototype() {
       if (participant.submitted_at) return;
       participant.submitted_at = new Date().toISOString();
       const answers = s.answersByStudent[studentId] || {};
-      participant.score = s.questions.reduce(
-        (sum: number, q: Row) =>
-          sum + (answers[q.id]?.choice === q.correct ? 1 : 0),
+      participant.auto_score =
+        Math.round(
+          s.questions.reduce(
+            (sum: number, q: Row) =>
+              sum +
+              responsePoints(
+                q as StructuredQuestion,
+                answers[q.id]?.choice,
+                answers[q.id]?.selectedChoices,
+                answers[q.id]?.response,
+              ),
+            0,
+          ) * 10000,
+        ) / 10000;
+      participant.max_score = s.questions.reduce(
+        (sum: number, q: Row) => sum + (q.weight || 1),
         0,
       );
-      participant.max_score = s.questions.length;
+      participant.auto_max_score = s.questions
+        .filter((q: Row) => q.kind !== "ESSAY")
+        .reduce((sum: number, q: Row) => sum + (q.weight || 1), 0);
+      participant.pending_count = s.questions.filter(
+        (q: Row) => q.kind === "ESSAY",
+      ).length;
+      participant.score = participant.pending_count
+        ? null
+        : participant.auto_score;
     }
     if (parts[0] === "sessions") {
       const s = data.sessionDetails[parts[1]];
@@ -1527,21 +1920,22 @@ export function createPrototype() {
           )
         )
           throw new Error("Không có quyền xem phòng kiểm tra này.");
-        const released =
+        const reviewAllowed =
           s.state === "COMPLETED" &&
           !!participant.submitted_at &&
-          !!s.released_at;
+          !!s.review_released_at;
+        const submitted = !!participant.submitted_at;
         const selected = s.answersByStudent[actor.id] || {};
         const resultQuestions = s.questions.map((q: Row, position: number) => ({
           id: q.id,
           position,
           stem: q.stem,
-          outcome:
-            selected[q.id]?.choice == null
-              ? "UNANSWERED"
-              : selected[q.id].choice === q.correct
-                ? "CORRECT"
-                : "INCORRECT",
+          outcome: responseOutcome(
+            q as StructuredQuestion,
+            selected[q.id]?.choice,
+            selected[q.id]?.selectedChoices,
+            selected[q.id]?.response,
+          ),
         }));
         return {
           id: s.id,
@@ -1549,14 +1943,39 @@ export function createPrototype() {
           state: s.state,
           end_at: s.end_at,
           submitted_at: participant.submitted_at,
-          score: released ? participant.score : undefined,
-          max_score: released ? participant.max_score : undefined,
+          score: submitted ? participant.score : undefined,
+          max_score: submitted ? participant.max_score : undefined,
+          auto_score: submitted ? participant.auto_score : undefined,
+          auto_max_score: submitted ? participant.auto_max_score : undefined,
+          pending_count: submitted ? participant.pending_count : undefined,
           released_at: s.released_at,
-          result: released
+          review_released_at: reviewAllowed ? s.review_released_at : undefined,
+          review: reviewAllowed
+            ? s.questions.map((q: Row) => ({
+                ...copy(q),
+                response: copy(selected[q.id]?.response || {}),
+                id: q.id,
+                choices: q.choices,
+                correctChoices: q.correctAnswers?.length
+                  ? q.correctAnswers
+                  : [q.correct],
+                selectedChoices:
+                  selected[q.id]?.selectedChoices ||
+                  (selected[q.id]?.choice == null
+                    ? []
+                    : [selected[q.id].choice]),
+                explanation: q.explanation,
+              }))
+            : undefined,
+          result: submitted
             ? {
                 total: resultQuestions.length,
+                pending_count: participant.pending_count,
                 correct_count: resultQuestions.filter(
                   (q: Row) => q.outcome === "CORRECT",
+                ).length,
+                partial_count: resultQuestions.filter(
+                  (q: Row) => q.outcome === "PARTIAL",
                 ).length,
                 incorrect_count: resultQuestions.filter(
                   (q: Row) => q.outcome === "INCORRECT",
@@ -1564,20 +1983,26 @@ export function createPrototype() {
                 unanswered_count: resultQuestions.filter(
                   (q: Row) => q.outcome === "UNANSWERED",
                 ).length,
-                questions: resultQuestions,
+                questions: reviewAllowed ? resultQuestions : [],
               }
             : undefined,
-          questions: ["IN_PROGRESS", "COMPLETED"].includes(s.state)
-            ? s.questions.map((q: Row, position: number) => ({
-                id: q.id,
-                stem: q.stem,
-                choices: q.choices,
-                position,
-              }))
-            : [],
-          answers: Object.entries(s.answersByStudent[actor.id] || {}).map(
-            ([question_id, a]) => ({ question_id, ...(a as Row) }),
-          ),
+          questions:
+            !submitted && ["IN_PROGRESS", "COMPLETED"].includes(s.state)
+              ? s.questions.map((q: Row, position: number) => ({
+                  ...publicTakingQuestion(q as StructuredQuestion),
+                  position,
+                }))
+              : [],
+          answers: submitted
+            ? []
+            : Object.entries(s.answersByStudent[actor.id] || {}).map(
+                ([question_id, a]) => ({
+                  question_id,
+                  choice: null,
+                  ...(a as Row),
+                  selected_choices: (a as Row).selectedChoices || [],
+                }),
+              ),
         };
       }
       if (parts[2] === "answers") {
@@ -1594,11 +2019,25 @@ export function createPrototype() {
           delete (s.answersByStudent[actor.id] || {})[parts[3]];
           return {};
         }
+        const question = s.questions.find((q: Row) => q.id === parts[3]);
         if (
-          !s.questions.some((q: Row) => q.id === parts[3]) ||
-          !Number.isInteger(v.choice) ||
-          v.choice < 0 ||
-          v.choice > 3
+          !question ||
+          (isStructured(question)
+            ? !validResponse(question as StructuredQuestion, v.response) ||
+              v.choice !== undefined ||
+              v.selectedChoices !== undefined
+            : isMultipleChoice(question)
+              ? !v.selectedChoices?.length ||
+                new Set(v.selectedChoices).size !== v.selectedChoices.length ||
+                v.selectedChoices.some(
+                  (i: number) =>
+                    !Number.isInteger(i) ||
+                    i < 0 ||
+                    i >= question.choices.length,
+                )
+              : !Number.isInteger(v.choice) ||
+                v.choice < 0 ||
+                v.choice >= question.choices.length)
         )
           throw new Error("Đáp án không hợp lệ.");
         s.answersByStudent[actor.id] ||= {};
@@ -1625,9 +2064,14 @@ export function createPrototype() {
         if (s.state !== "IN_PROGRESS")
           throw new Error("Bài không đang diễn ra.");
         s.participants.forEach((p: Row) => submitStudent(s, p.student_id));
-        s.state = "COMPLETED";
+        s.state = s.participants.some((p: Row) => p.pending_count > 0)
+          ? "GRADING"
+          : "COMPLETED";
       } else if (parts[2] === "stop-joining") {
         s.accepting = false;
+      } else if (parts[2] === "allow-review") {
+        if (s.state !== "COMPLETED") throw new Error("Chưa kết thúc bài.");
+        s.review_released_at ||= new Date().toISOString();
       } else if (parts[2] === "release") {
         if (s.state !== "COMPLETED") throw new Error("Chưa kết thúc bài.");
         s.released_at = new Date().toISOString();
@@ -1653,9 +2097,12 @@ export function createPrototype() {
           unit_title: data.units.find((u: Row) => u.id === q.unitId)?.title,
           unit_id: q.unitId,
           submissions: submitted.length,
-          correct_count: submitted.filter(
-            (p: Row) =>
-              s.answersByStudent[p.student_id]?.[q.id]?.choice === q.correct,
+          correct_count: submitted.filter((p: Row) =>
+            matchesChoices(
+              q,
+              s.answersByStudent[p.student_id]?.[q.id]?.choice,
+              s.answersByStudent[p.student_id]?.[q.id]?.selectedChoices,
+            ),
           ).length,
         }));
         const knowledge = data.units.flatMap((unit: Row) => {
@@ -1801,6 +2248,27 @@ export function createPrototype() {
             : [],
         );
       requireRole("TEACHER");
+      const previousMode =
+        data.decks.find((d: Row) => d.id === v.id)?.scoringMode || "WEIGHTED";
+      const scoringMode = v.scoringMode || previousMode;
+      if (previousMode === "POINTS_10" && scoringMode !== "POINTS_10")
+        throw Error("Đề thang 10 cần giữ cách phân bổ điểm đã chọn.");
+      if (
+        !["WEIGHTED", "POINTS_10"].includes(scoringMode) ||
+        (scoringMode === "POINTS_10" && v.intendedUse !== "TEST")
+      )
+        throw Error("Cách phân bổ điểm không hợp lệ.");
+      if (
+        scoringMode === "POINTS_10" &&
+        v.reviewed &&
+        pointsTotal(v.questions || []) !== 10
+      )
+        throw Error("Phân bổ đủ 10 điểm trước khi duyệt đề.");
+      if (
+        scoringMode === "POINTS_10" &&
+        !Number.isFinite(pointsTotal(v.questions || []))
+      )
+        throw Error("Điểm câu hỏi cần là số dương, tối đa 4 chữ số thập phân.");
       if (
         !v.title?.trim() ||
         !v.questions?.length ||
@@ -1815,18 +2283,21 @@ export function createPrototype() {
       for (const q of v.questions)
         if (
           !q.stem?.trim() ||
-          q.choices?.length !== 4 ||
-          q.choices.some((c: string) => !c.trim()) ||
-          new Set(q.choices.map((c: string) => c.trim())).size !== 4 ||
-          !Number.isInteger(q.correct) ||
-          q.correct < 0 ||
-          q.correct > 3 ||
+          !validQuestionContent(q) ||
+          ((v.intendedUse || "PRACTICE") === "PRACTICE" &&
+            q.kind === "ESSAY") ||
           !data.units.some((u: Row) => u.id === q.unitId)
         )
           throw new Error(
-            "Kiểm tra nội dung, bốn đáp án khác nhau, đáp án đúng và kiến thức của từng câu.",
+            "Kiểm tra nội dung, các phương án khác nhau, đáp án đúng và kiến thức của từng câu.",
           );
-      const saved = { ...copy(v), id: v.id || id(), owner: actor.id };
+      const saved = {
+        ...copy(v),
+        intendedUse: v.intendedUse || "PRACTICE",
+        scoringMode,
+        id: v.id || id(),
+        owner: actor.id,
+      };
       if (v.id) Object.assign(find(data.decks, v.id), saved);
       else data.decks.push(saved);
       return copy(saved);
@@ -1835,9 +2306,15 @@ export function createPrototype() {
       if (method === "GET")
         return copy(
           actor.assignments[0].role === "STUDENT"
-            ? data.deliveries.filter((d: Row) =>
-                d.classIds.includes("preview-6a"),
-              )
+            ? data.deliveries
+                .filter((d: Row) => d.classIds.includes("preview-6a"))
+                .map((d: Row) => ({
+                  ...d,
+                  questions: d.questions.map((q: Row) => ({
+                    ...publicTakingQuestion(q as StructuredQuestion),
+                    unitId: q.unitId,
+                  })),
+                }))
             : data.deliveries,
         );
       requireRole("TEACHER");
@@ -1856,32 +2333,274 @@ export function createPrototype() {
         )
       )
         throw new Error("Lớp không thuộc môn/khối được phân công.");
-      const saved = {
+      if (
+        v.type !== "PRACTICE" ||
+        (deck.intendedUse || "PRACTICE") !== "PRACTICE" ||
+        new Set(v.classIds).size !== v.classIds.length
+      )
+        throw new Error("Chọn bài ôn và danh sách lớp không trùng.");
+      const saved = v.classIds.map((classId: string) => ({
         id: id(),
         ...copy(v),
+        classIds: [classId],
         title: deck.title,
         questions: copy(deck.questions),
         open: true,
-      };
-      data.deliveries.push(saved);
-      return copy(saved);
+      }));
+      data.deliveries.push(...saved);
+      return copy(saved[0]);
+    }
+    if (parts[0] === "deliveries" && parts[2] === "report") {
+      requireRole("TEACHER");
+      const mode = new URLSearchParams(query).get("mode") || "STUDY";
+      if (!["STUDY", "SELF_TEST"].includes(mode))
+        throw Error("Chế độ báo cáo không hợp lệ.");
+      const delivery = find(data.deliveries, parts[1]);
+      const students = data.students
+        .filter((s: Row) =>
+          data.enrollments.some(
+            (e: Row) =>
+              e.student_id === s.id &&
+              delivery.classIds.includes(e.class_id) &&
+              !e.ended_at,
+          ),
+        )
+        .map((s: Row) => {
+          const latest = data.quizAttempts
+            .filter(
+              (a: Row) =>
+                a.deliveryId === delivery.id &&
+                a.studentId === s.id &&
+                (a.mode || "STUDY") === mode,
+            )
+            .reverse()
+            .sort((a: Row, b: Row) =>
+              b.submittedAt.localeCompare(a.submittedAt),
+            )[0];
+          return {
+            studentId: s.id,
+            studentName: s.name,
+            ...(latest ? practiceCounts(latest) : {}),
+            attemptId: latest?.id ?? null,
+            score: latest?.score ?? null,
+            total: latest?.total ?? null,
+            submittedAt: latest?.submittedAt ?? null,
+          };
+        });
+      const completed = students.filter((s: Row) => s.attemptId).length;
+      return copy({
+        deliveryId: delivery.id,
+        title: delivery.title,
+        students,
+        assigned: students.length,
+        completed,
+        notStarted: students.length - completed,
+      });
     }
     if (parts[0] === "deliveries" && parts[2] === "close") {
       requireRole("TEACHER");
       find(data.deliveries, parts[1]).open = false;
       return {};
     }
+    if (path === "/question-explanations/draft") {
+      requireRole("TEACHER");
+      if (!validQuestionContent(v.question) || !v.question.unitId)
+        throw Error("Hoàn tất nội dung và đáp án trước khi nhờ AI.");
+      return {
+        text: `Gợi ý mô phỏng: Đáp án đúng là ${correctChoices(v.question)
+          .map((i: number) => v.question.choices[i])
+          .join(
+            "; ",
+          )}. Thầy cô rà soát và bổ sung lí do phù hợp trước khi sử dụng. Bản preview không gọi AI thật.`,
+        source: "AI_DRAFT",
+        draft: true,
+      };
+    }
+    if (parts[0] === "practice-runs" && parts[2] === "explanation") {
+      requireRole("STUDENT");
+      if (practiceBlocked())
+        throw Error("Chưa thể xem lời giải trong lúc kiểm tra.");
+      const run = find(data.practiceRuns || [], parts[1]);
+      if (
+        run.studentId !== actor.id ||
+        !(
+          run.state === "SUBMITTED" ||
+          (run.state === "ACTIVE" && run.mode === "STUDY")
+        )
+      )
+        throw Error("Không có quyền xem giải thích trong lượt này.");
+      const delivery = find(data.deliveries, run.deliveryId),
+        q = find(delivery.questions, v.questionId);
+      const key = JSON.stringify([
+        q.id,
+        q.kind,
+        q.stem,
+        q.choices,
+        correctChoices(q),
+        q.statements,
+        q.acceptedAnswers,
+        q.left,
+        q.correctMatches,
+      ]);
+      data.explanationCache ||= {};
+      const cached = !!data.explanationCache[key];
+      const reply = q.explanation?.trim()
+        ? {
+            text: q.explanation,
+            source:
+              q.explanationOrigin === "AI_ASSISTED"
+                ? "TEACHER_REVIEWED_AI"
+                : "TEACHER",
+            cached: false,
+          }
+        : {
+            text:
+              data.explanationCache[key] ||
+              `Giải thích mô phỏng: ${correctChoices(q)
+                .map((i: number) => q.choices[i])
+                .join(
+                  "; ",
+                )} là đáp án được giáo viên chọn cho câu này. Bản preview không gọi model thật.`,
+            source: "AI",
+            cached,
+          };
+      if (!q.explanation?.trim()) data.explanationCache[key] = reply.text;
+      run.explanations ||= {};
+      run.explanations[q.id] = copy(reply);
+      return copy(reply);
+    }
+    if (path === "/practice-runs/current") {
+      requireRole("STUDENT");
+      return copy(
+        data.practiceRuns?.find(
+          (r: Row) => r.studentId === actor.id && r.state === "ACTIVE",
+        ) || {},
+      );
+    }
+    if (path === "/practice-runs") {
+      requireRole("STUDENT");
+      data.practiceRuns ||= [];
+      const delivery = find(data.deliveries, v.deliveryId);
+      if (
+        !delivery.open ||
+        !delivery.classIds.includes("preview-6a") ||
+        !["STUDY", "SELF_TEST"].includes(v.mode)
+      )
+        throw Error("Chọn bài ôn và chế độ hợp lệ.");
+      const previous = data.practiceRuns.find(
+        (r: Row) => r.studentId === actor.id && r.requestId === v.requestId,
+      );
+      if (previous) {
+        if (previous.deliveryId !== v.deliveryId || previous.mode !== v.mode)
+          throw Error("Mã lượt làm đã được sử dụng.");
+        return copy(previous);
+      }
+      if (
+        practiceBlocked() ||
+        data.practiceRuns.some(
+          (r: Row) => r.studentId === actor.id && r.state === "ACTIVE",
+        )
+      )
+        throw Error("Hoàn tất hoặc thoát lượt đang làm trước.");
+      const run = {
+        id: id(),
+        studentId: actor.id,
+        deliveryId: v.deliveryId,
+        requestId: v.requestId,
+        mode: v.mode,
+        title: delivery.title,
+        state: "ACTIVE",
+      };
+      data.practiceRuns.push(run);
+      return copy(run);
+    }
+    if (parts[0] === "practice-runs" && parts[2] === "check") {
+      requireRole("STUDENT");
+      if (practiceBlocked())
+        throw Error("Chưa thể xem phản hồi trong lúc kiểm tra.");
+      const run = find(data.practiceRuns || [], parts[1]);
+      if (
+        run.studentId !== actor.id ||
+        run.state !== "ACTIVE" ||
+        run.mode !== "STUDY"
+      )
+        throw Error("Không có quyền xem phản hồi.");
+      const delivery = find(data.deliveries, run.deliveryId);
+      const q = find(delivery.questions, v.questionId);
+      const outcome = responseOutcome(
+        q as StructuredQuestion,
+        v.choice,
+        v.selections,
+        v.response,
+      );
+      return {
+        correct: outcome === "CORRECT",
+        partial: outcome === "PARTIAL",
+        answered: outcome !== "UNANSWERED",
+      };
+    }
+    if (parts[0] === "practice-runs" && parts[2] === "abandon") {
+      requireRole("STUDENT");
+      const run = find(data.practiceRuns || [], parts[1]);
+      if (run.studentId !== actor.id) throw Error("Không có quyền.");
+      if (run.state === "SUBMITTED") throw Error("Lượt đã nộp.");
+      run.state = "ABANDONED";
+      return {};
+    }
     if (path === "/quiz-attempts") {
-      if (method === "GET")
-        return copy(
+      if (method === "GET") {
+        const rows = copy(
           data.quizAttempts.filter(
             (a: Row) =>
               actor.assignments[0].role === "TEACHER" ||
               a.studentId === actor.id,
           ),
         );
+        if (actor.assignments[0].role !== "TEACHER" && practiceBlocked())
+          for (const row of rows) delete row.questions;
+        return rows;
+      }
       requireRole("STUDENT");
+      if (practiceBlocked(v.runId || ""))
+        throw Error(
+          "Hoàn tất lượt kiểm tra đang làm trước khi xem lời giải ôn.",
+        );
       const delivery = find(data.deliveries, v.deliveryId);
+      const run = v.runId ? find(data.practiceRuns || [], v.runId) : undefined;
+      if (
+        run &&
+        (run.studentId !== actor.id ||
+          run.deliveryId !== delivery.id ||
+          run.requestId !== v.requestId ||
+          run.state === "ABANDONED")
+      )
+        throw Error("Lượt làm không hợp lệ.");
+      if (
+        !run &&
+        data.practiceRuns?.some(
+          (r: Row) => r.studentId === actor.id && r.state === "ACTIVE",
+        )
+      )
+        throw Error("Nộp đúng lượt đang làm.");
+      const mode = run?.mode || "STUDY";
+      const previous =
+        v.requestId &&
+        data.quizAttempts.find(
+          (a: Row) => a.studentId === actor.id && a.requestId === v.requestId,
+        );
+      if (previous) {
+        if (
+          previous.deliveryId !== delivery.id ||
+          JSON.stringify(previous.answers) !==
+            JSON.stringify(v.answers || {}) ||
+          JSON.stringify(previous.selections) !==
+            JSON.stringify(v.selections || {}) ||
+          JSON.stringify(previous.responses || {}) !==
+            JSON.stringify(v.responses || {})
+        )
+          throw Error("Mã lượt làm đã được sử dụng.");
+        return copy(previous);
+      }
       if (
         !delivery.open ||
         delivery.type !== "PRACTICE" ||
@@ -1889,16 +2608,44 @@ export function createPrototype() {
       )
         throw new Error("Bài ôn tập chưa mở cho lớp của em.");
       if (
-        delivery.questions.some(
-          (q: Row) =>
-            !Number.isInteger(v.answers?.[q.id]) ||
-            v.answers[q.id] < 0 ||
-            v.answers[q.id] > 3,
+        delivery.questions.some((q: Row) =>
+          isStructured(q)
+            ? v.answers?.[q.id] !== undefined ||
+              v.selections?.[q.id] !== undefined ||
+              (v.responses?.[q.id]
+                ? !validResponse(q as StructuredQuestion, v.responses[q.id]) ||
+                  (mode !== "SELF_TEST" &&
+                    !responseComplete(
+                      q as StructuredQuestion,
+                      v.responses[q.id],
+                    ))
+                : mode !== "SELF_TEST")
+            : mode === "SELF_TEST" &&
+                v.answers?.[q.id] === undefined &&
+                v.selections?.[q.id] === undefined
+              ? false
+              : isMultipleChoice(q)
+                ? !v.selections?.[q.id]?.length ||
+                  new Set(v.selections[q.id]).size !==
+                    v.selections[q.id].length ||
+                  v.selections[q.id].some(
+                    (i: number) =>
+                      !Number.isInteger(i) || i < 0 || i >= q.choices.length,
+                  )
+                : !Number.isInteger(v.answers?.[q.id]) ||
+                  v.answers[q.id] < 0 ||
+                  v.answers[q.id] >= q.choices.length,
         )
       )
         throw new Error("Em cần trả lời tất cả câu trước khi nộp.");
       const score = delivery.questions.filter(
-        (q: Row) => v.answers[q.id] === q.correct,
+        (q: Row) =>
+          responseOutcome(
+            q as StructuredQuestion,
+            v.answers?.[q.id],
+            v.selections?.[q.id],
+            v.responses?.[q.id],
+          ) === "CORRECT",
       ).length;
       const attempt = {
         id: id(),
@@ -1907,11 +2654,31 @@ export function createPrototype() {
         studentName: actor.name,
         score,
         total: delivery.questions.length,
-        answers: copy(v.answers),
+        mode,
+        requestId: v.requestId,
+        runId: run?.id,
+        questions: copy(delivery.questions),
+        answers: copy(v.answers || {}),
+        selections: copy(v.selections || {}),
+        responses: copy(v.responses || {}),
+        partialCount: delivery.questions.filter(
+          (q: Row) =>
+            responseOutcome(
+              q as StructuredQuestion,
+              v.answers?.[q.id],
+              v.selections?.[q.id],
+              v.responses?.[q.id],
+            ) === "PARTIAL",
+        ).length,
         submittedAt: new Date().toISOString(),
       };
+      Object.assign(attempt, practiceCounts(attempt));
       data.quizAttempts.push(attempt);
-      return copy(attempt);
+      if (run) {
+        run.state = "SUBMITTED";
+        run.attemptId = attempt.id;
+      }
+      return copy({ ...attempt, questions: delivery.questions });
     }
     if (path === "/budget/calls") return [];
     if (path === "/prototype-budget") {

@@ -1,0 +1,105 @@
+.practice-answer-feedback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 4px;
+  padding: 12px 14px;
+  border: 1px solid #cfe0eb;
+  border-left-width: 4px;
+  border-radius: 14px;
+  background: #f1f8fc;
+  color: #24546c;
+  animation: practice-feedback-enter 240ms ease-out both;
+}
+.practice-answer-feedback-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #fff9;
+}
+.practice-answer-feedback strong {
+  font-size: 1rem;
+}
+.practice-answer-feedback p {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: inherit;
+}
+.practice-answer-feedback--correct {
+  color: #146447;
+  background: #ecf9f1;
+  border-color: #99d8b4;
+}
+.practice-answer-feedback--correct .practice-answer-feedback-icon {
+  animation: practice-feedback-check 340ms ease-out;
+}
+.practice-answer-feedback--retry,
+.practice-answer-feedback--error {
+  color: #80500c;
+  background: #fff7e8;
+  border-color: #edcc8a;
+}
+.practice-answer-feedback--loading .practice-answer-feedback-icon svg {
+  animation: practice-feedback-spin 1s linear infinite;
+}
+.quiz-question[data-answer-state="correct"] .quiz-choice.selected {
+  color: #146447;
+  border-color: #50ad7d;
+  background: #ecf9f1;
+  box-shadow: 0 0 0 2px #50ad7d18;
+}
+.quiz-question[data-answer-state="correct"] .quiz-choice.selected > span {
+  background: #16734e;
+  color: white;
+}
+.quiz-question[data-answer-state="incorrect"] .quiz-choice.selected {
+  color: #80500c;
+  border-color: #d9ad5a;
+  background: #fff8eb;
+}
+.quiz-question[data-answer-state] .quiz-choice.selected input {
+  accent-color: currentColor;
+}
+@keyframes practice-feedback-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes practice-feedback-check {
+  0% {
+    transform: scale(0.8);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes practice-feedback-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-answer-feedback,
+  .practice-answer-feedback-icon,
+  .practice-answer-feedback-icon svg {
+    animation: none !important;
+  }
+}
+@media (max-width: 600px) {
+  .practice-answer-feedback {
+    padding: 12px;
+    gap: 10px;
+    align-items: flex-start;
+  }
+}

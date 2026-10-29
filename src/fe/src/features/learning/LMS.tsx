@@ -1,5 +1,8 @@
+import { NumberInput } from "../../shared/ui/NumberInput";
 import { Pagination } from "../../shared/ui/Pagination";
 import { WordQuestionImport } from "../practice/WordQuestionImport";
+import { TeacherExplanationEditor } from "../practice/TeacherExplanationEditor";
+import { QuestionEditor } from "../../shared/quiz/QuestionEditor";
 import {
   QuestionDetail,
   bankQuestionForBrowser,
@@ -17,6 +20,7 @@ import {
   SearchSelect,
 } from "../../shared/ui/components";
 import { PageTitle } from "../school/School";
+import { GradeCategorySelect, gradeCategories } from "./gradeCategories";
 
 export function CredentialSlip({
   rows,
@@ -577,7 +581,6 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
   const [items, setItems] = useState<Row[]>([]),
     [editing, setEditing] = useState<Row | null>(null),
     [busy, setBusy] = useState(false),
-    [purpose, setPurpose] = useState(""),
     [search, setSearch] = useState(""),
     [detail, setDetail] = useState<Row | null>(null),
     [page, setPage] = useState(1);
@@ -607,7 +610,6 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
   }
   const blank = () => ({
     class_id: ctx.data.classes?.[0]?.id || "",
-    purpose: "PRACTICE",
     body: {
       unitId: ctx.data.units?.[0]?.id || "",
       stem: "",
@@ -618,12 +620,10 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
       explanation: "",
     },
   });
-  const filtered = items.filter(
-    (q) =>
-      (!purpose || q.purpose === purpose) &&
-      q.body.stem
-        .toLocaleLowerCase("vi")
-        .includes(search.toLocaleLowerCase("vi")),
+  const filtered = items.filter((q) =>
+    q.body.stem
+      .toLocaleLowerCase("vi")
+      .includes(search.toLocaleLowerCase("vi")),
   );
   const currentPage = Math.min(
     page,
@@ -633,7 +633,7 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
     <>
       <PageTitle
         title="Ngân hàng câu hỏi"
-        description="Soạn → kiểm tra → duyệt sử dụng. Câu ôn luyện và câu kiểm tra có phạm vi riêng."
+        description="Nguồn câu hỏi dùng chung cho ôn luyện và kiểm tra."
       />
       <div className="toolbar">
         <button className="button" onClick={() => setEditing(blank())}>
@@ -651,13 +651,12 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
           ctx={ctx}
           bank
           close={() => setImportingWord(false)}
-          add={async (questions, classId, purpose, importId) => {
+          add={async (questions, classId, importId) => {
             if (ctx.preview)
               throw Error("Đăng nhập tài khoản giáo viên để lưu ngân hàng.");
             await api("/bank/import-word", "POST", {
               questions,
               classId,
-              purpose,
               importId,
             });
             await load();
@@ -685,7 +684,6 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
                   editing.id ? "PUT" : "POST",
                   {
                     classId: editing.class_id,
-                    purpose: editing.purpose,
                     question: editing.body,
                     revision: editing.revision || 0,
                   },
@@ -709,18 +707,6 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
                       {c.name}
                     </option>
                   ))}
-                </select>
-              </label>
-              <label>
-                Phạm vi
-                <select
-                  value={editing.purpose}
-                  onChange={(e) =>
-                    setEditing({ ...editing, purpose: e.target.value })
-                  }
-                >
-                  <option value="PRACTICE">Ôn luyện công khai</option>
-                  <option value="TEST">Dành cho kiểm tra</option>
                 </select>
               </label>
               <label>
@@ -759,46 +745,14 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
                 }
               />
             </label>
-            {editing.body.choices.map((c: string, i: number) => (
-              <label key={i}>
-                Đáp án {String.fromCharCode(65 + i)}
-                <input
-                  required
-                  maxLength={2000}
-                  value={c}
-                  onChange={(e) => {
-                    const choices = [...editing.body.choices];
-                    choices[i] = e.target.value;
-                    setEditing({
-                      ...editing,
-                      body: { ...editing.body, choices },
-                    });
-                  }}
-                />
-              </label>
-            ))}
+            <QuestionEditor
+              question={editing.body}
+              allowEssay
+              update={(patch) =>
+                setEditing({ ...editing, body: { ...editing.body, ...patch } })
+              }
+            />
             <div className="form-grid">
-              <label>
-                Đáp án đúng
-                <select
-                  value={editing.body.correct}
-                  onChange={(e) =>
-                    setEditing({
-                      ...editing,
-                      body: {
-                        ...editing.body,
-                        correct: Number(e.target.value),
-                      },
-                    })
-                  }
-                >
-                  {[0, 1, 2, 3].map((i) => (
-                    <option key={i} value={i}>
-                      {String.fromCharCode(65 + i)}
-                    </option>
-                  ))}
-                </select>
-              </label>
               <label>
                 Độ khó
                 <select
@@ -817,8 +771,7 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
               </label>
               <label>
                 Trọng số
-                <input
-                  type="number"
+                <NumberInput
                   required
                   min={1}
                   max={100}
@@ -832,19 +785,19 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
                 />
               </label>
             </div>
-            <label>
-              Giải thích
-              <textarea
-                value={editing.body.explanation}
-                maxLength={4000}
-                onChange={(e) =>
-                  setEditing({
-                    ...editing,
-                    body: { ...editing.body, explanation: e.target.value },
-                  })
-                }
-              />
-            </label>
+            <TeacherExplanationEditor
+              question={editing.body}
+              onChange={(text, origin) =>
+                setEditing({
+                  ...editing,
+                  body: {
+                    ...editing.body,
+                    explanation: text,
+                    explanationOrigin: origin,
+                  },
+                })
+              }
+            />
             <button className="button" disabled={busy}>
               Lưu bản nháp
             </button>{" "}
@@ -872,20 +825,6 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
               }}
             />
           </label>
-          <label>
-            Phạm vi
-            <select
-              value={purpose}
-              onChange={(e) => {
-                setPurpose(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">Tất cả</option>
-              <option value="PRACTICE">Ôn luyện</option>
-              <option value="TEST">Kiểm tra</option>
-            </select>
-          </label>
         </div>
         {!filtered.length && (
           <Empty
@@ -896,9 +835,6 @@ export function QuestionBank({ ctx }: { ctx: Context }) {
           {filtered.slice((currentPage - 1) * 8, currentPage * 8).map((q) => (
             <article className="panel bank-question-card" key={q.id}>
               <div className="bank-card-meta">
-                <span className="badge blue">
-                  {q.purpose === "PRACTICE" ? "Ôn luyện" : "Kiểm tra"}
-                </span>
                 <Difficulty value={q.body.difficulty} />
                 <span
                   className={`badge ${q.status === "READY" ? "green" : "amber"}`}
@@ -1029,6 +965,7 @@ export function GradeImportForm({
             });
           const input = {
             classId: f.get("class"),
+            category: f.get("category"),
             semester: Number(f.get("semester")),
             title: f.get("title"),
             rows,
@@ -1061,6 +998,7 @@ export function GradeImportForm({
               ))}
             </select>
           </label>
+          <GradeCategorySelect />
           <label>
             Học kỳ
             <select name="semester">
@@ -1217,7 +1155,7 @@ export function Gradebook({
     return () => {
       request.current++;
     };
-  }, [student]);
+  }, [student, ctx.data.subject?.code, ctx.data.subject?.grade]);
   async function run(fn: () => Promise<void>) {
     if (ctx.preview) {
       ctx.notify(
@@ -1364,7 +1302,10 @@ export function Gradebook({
                 await api(
                   `/sessions/${f.get("session")}/record-grades`,
                   "POST",
-                  { semester: Number(f.get("semester")) },
+                  {
+                    semester: Number(f.get("semester")),
+                    category: f.get("category"),
+                  },
                 );
                 ctx.notify(
                   "Đã ghi bản nháp vào sổ điểm. Rà soát trước khi công bố.",
@@ -1394,10 +1335,13 @@ export function Gradebook({
                   <option value="2">Học kỳ 2</option>
                 </select>
               </label>
+              <GradeCategorySelect />
             </div>
-            <button className="button secondary" disabled={busy}>
-              Xác nhận ghi kết quả vào sổ điểm
-            </button>
+            <div className="word-import-actions">
+              <button className="button primary" disabled={busy}>
+                Xác nhận ghi kết quả vào sổ điểm
+              </button>
+            </div>
           </form>
         </Modal>
       )}
@@ -1419,6 +1363,7 @@ export function Gradebook({
                     studentId: f.get("student"),
                     classId: f.get("class"),
                     semester: Number(f.get("semester")),
+                    category: f.get("category"),
                     title: f.get("title"),
                     score: Number(f.get("score")),
                     maxScore: Number(f.get("max")),
@@ -1478,6 +1423,7 @@ export function Gradebook({
                   ))}
                 </select>
               </label>
+              <GradeCategorySelect value={editing.category} />
             </div>
             <label>
               Tên cột điểm
@@ -1525,16 +1471,18 @@ export function Gradebook({
                 maxLength={500}
               />
             </label>
-            <button className="button" disabled={busy}>
-              Lưu điểm
-            </button>{" "}
-            <button
-              type="button"
-              className="text-button"
-              onClick={() => setEditing(null)}
-            >
-              Hủy
-            </button>
+            <div className="word-import-actions">
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => setEditing(null)}
+              >
+                Hủy
+              </button>
+              <button className="button primary" disabled={busy}>
+                Lưu điểm
+              </button>
+            </div>
           </form>
         </Modal>
       )}
@@ -1623,6 +1571,10 @@ export function Gradebook({
                       {r.title}
                       <br />
                       <small>
+                        {gradeCategories[r.category] || "Chưa phân loại"}
+                      </small>
+                      <br />
+                      <small>
                         {r.session_id
                           ? "Từ bài kiểm tra"
                           : "Nhập ngoài hệ thống"}
@@ -1648,9 +1600,13 @@ export function Gradebook({
                           <button
                             className="button secondary"
                             disabled={busy}
-                            onClick={() => setPublishTarget(r)}
+                            onClick={() =>
+                              r.category ? setPublishTarget(r) : setEditing(r)
+                            }
                           >
-                            Công bố điểm này
+                            {r.category
+                              ? "Công bố điểm này"
+                              : "Phân loại để công bố"}
                           </button>
                         )}
                       </td>

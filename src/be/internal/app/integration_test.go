@@ -128,10 +128,10 @@ func TestIntegrationExamOwnershipReleaseAndIdempotency(t *testing.T) {
 		t.Fatal("answer leaked")
 	}
 	qid := q["id"].(string)
-	if err = a.SaveAnswer(ctx, student, sid, qid, AnswerInput{0, 2}); err != nil {
+	if err = a.SaveAnswer(ctx, student, sid, qid, AnswerInput{Choice: 0, Revision: 2}); err != nil {
 		t.Fatal(err)
 	}
-	if err = a.SaveAnswer(ctx, student, sid, qid, AnswerInput{3, 1}); err != nil {
+	if err = a.SaveAnswer(ctx, student, sid, qid, AnswerInput{Choice: 3, Revision: 1}); err != nil {
 		t.Fatal(err)
 	}
 	if err = a.Submit(ctx, student, sid); err != nil {
@@ -140,7 +140,7 @@ func TestIntegrationExamOwnershipReleaseAndIdempotency(t *testing.T) {
 	if err = a.Submit(ctx, student, sid); err != nil {
 		t.Fatal("duplicate submission", err)
 	}
-	if err = a.SaveAnswer(ctx, student, sid, qid, AnswerInput{2, 3}); err == nil {
+	if err = a.SaveAnswer(ctx, student, sid, qid, AnswerInput{Choice: 2, Revision: 3}); err == nil {
 		t.Fatal("changed submitted answer")
 	}
 	p, err := a.Profile(ctx, parent, "student")
@@ -179,7 +179,7 @@ func TestIntegrationExamOwnershipReleaseAndIdempotency(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertStudentExamHasNoKey(t, full)
-	if result := full["result"].(studentExamResult); result.Correct != 1 || result.Questions[0].Outcome != "CORRECT" {
+	if result := full["result"].(studentExamResult); result.Correct != 1 || len(result.Questions) != 0 {
 		t.Fatal("released grading result missing", result)
 	}
 }
@@ -309,7 +309,7 @@ func TestIntegrationFortyStudentsSubmitTogether(t *testing.T) {
 		wg.Add(1)
 		go func(u domain.User) {
 			defer wg.Done()
-			if err := a.SaveAnswer(ctx, u, session, qs[0].ID, AnswerInput{1, 1}); err != nil {
+			if err := a.SaveAnswer(ctx, u, session, qs[0].ID, AnswerInput{Choice: 1, Revision: 1}); err != nil {
 				errs <- err
 				return
 			}
@@ -451,7 +451,7 @@ func fullImprovementLoop(t *testing.T, subject string, grade int) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err = a.SaveAnswer(ctx, student, sid, qs[0].ID, AnswerInput{choice, 1}); err != nil {
+		if err = a.SaveAnswer(ctx, student, sid, qs[0].ID, AnswerInput{Choice: choice, Revision: 1}); err != nil {
 			t.Fatal(err)
 		}
 		if err = a.Submit(ctx, student, sid); err != nil {

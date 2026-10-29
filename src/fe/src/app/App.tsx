@@ -5,6 +5,7 @@ import { KnowledgeWorkspace } from "../features/knowledge/KnowledgeWorkspace";
 import { Login } from "../features/auth/Login";
 import { PasswordForm } from "../features/auth/PasswordForm";
 import { useAuthSession } from "../features/auth/useAuthSession";
+import { rememberCourse } from "../features/auth/courseSelection";
 import { LessonAssistant } from "../features/assistant/LessonAssistant";
 import {
   Toast,
@@ -48,7 +49,6 @@ import {
   QuizWorkspace,
   TeacherClasses,
   TeacherOverview,
-  SchoolReport,
   PrototypeBudget,
 } from "../features/practice/QuizWorkspace";
 import { previewOverview, previewUser } from "../preview/preview";
@@ -81,6 +81,7 @@ import {
   StaffOverview,
 } from "../features/school/School";
 import { QuestionBank, Gradebook } from "../features/learning/LMS";
+import { ReportCard } from "../features/learning/ReportCard";
 
 export type Context = {
   supportDrafts?: SupportDrafts;
@@ -245,6 +246,12 @@ export default function App() {
       const next = await api("/overview");
       if (request !== subjectRequest.current) return;
       setData(next);
+      if (user && !preview)
+        rememberCourse(
+          user,
+          next.subject?.code || code,
+          next.subject?.grade || grade,
+        );
       navigate(
         destination ||
           (role === "PARENT" || role === "SUBJECT_HEAD" ? page : "map"),
@@ -315,7 +322,7 @@ export default function App() {
             { id: "home", label: "Tổng quan lớp", icon: Home },
             {
               id: "teacher",
-              label: "Soạn bộ câu hỏi",
+              label: "Ôn luyện",
               icon: FileText,
             },
             { id: "test-plans", label: "Kiểm tra", icon: ClipboardCheck },
@@ -383,7 +390,7 @@ export default function App() {
     <ClearFeedbackContext.Provider value={() => setNotice("")}>
       <FeedbackContext.Provider value={notice}>
         <div
-          className={`app-shell role-${role.toLowerCase()} ${compactNav ? "compact-nav" : ""} ${activeTest ? "exam-shell" : ""} ${activeTest || studying || (page === "practice" && practiceFocused) || (["test-plans", "test-room"].includes(page) && testFocused) ? "focus-shell" : ""}`}
+          className={`app-shell role-${role.toLowerCase()} ${compactNav ? "compact-nav" : ""} ${activeTest ? "exam-shell" : ""} ${activeTest || studying || (["practice", "teacher", "exam-author"].includes(page) && practiceFocused) || (["test-plans", "test-room", "exam-author"].includes(page) && testFocused) ? "focus-shell" : ""}`}
         >
           <aside className={`sidebar ${menu ? "open" : ""}`}>
             <button
@@ -950,7 +957,17 @@ export default function App() {
                   }
                 />
               )}
-              {page === "teacher" && <QuizWorkspace ctx={ctx} teacher />}
+              {page === "teacher" && role === "TEACHER" && (
+                <QuizWorkspace
+                  key="practice"
+                  ctx={ctx}
+                  teacher
+                  onFocusChange={setPracticeFocused}
+                />
+              )}
+              {page === "exam-author" && role === "TEACHER" && (
+                <TestWorkspace key={`author-${entity}`} ctx={ctx} initialCreating={entity === "new"} onFocusChange={setTestFocused} />
+              )}
               {page === "sessions" && (
                 <Teacher ctx={ctx} sessionsOnly initialSessionId={entity} />
               )}
@@ -979,14 +996,17 @@ export default function App() {
                 <QuizWorkspace ctx={ctx} onFocusChange={setPracticeFocused} />
               )}
               {page === "gradebook" &&
-                (isPrototype() && role !== "TEACHER" ? (
-                  <SchoolReport ctx={ctx} />
+                (role !== "TEACHER" ? (
+                  <ReportCard
+                    key={role === "PARENT" ? ctx.parentStudentId : ctx.user.id}
+                    ctx={ctx}
+                  />
                 ) : (
                   <Gradebook
-                    key={role === "PARENT" ? ctx.parentStudentId : role}
+                    key={role}
                     ctx={ctx}
                     teacher={role === "TEACHER"}
-                    parent={role === "PARENT"}
+                    parent={false}
                   />
                 ))}
               {page === "students" && (
@@ -1347,9 +1367,7 @@ export function Lesson({ ctx, id }: { ctx: Context; id: string }) {
               }}
             />
           ) : (
-            <Empty
-              title="Đang chuẩn bị nội dung"
-            >
+            <Empty title="Đang chuẩn bị nội dung">
               Em có thể quay lại khi nhà trường hoàn thành kiểm tra nguồn.
             </Empty>
           )}

@@ -430,6 +430,9 @@
   color: #148ab7;
   font-size: 13px;
 }
+.quiz-question:has(.quiz-choice-instruction) legend { margin-bottom: 6px; }
+.quiz-question > .quiz-choice-instruction { margin: 0 0 8px; font-size: 14px; line-height: 1.4; color: #607787; }
+.quiz-choice-instruction + .quiz-choice { margin-top: 0; }
 .quiz-choice {
   display: flex;
   align-items: center;
@@ -449,7 +452,8 @@
   flex-direction: row;
   align-items: center;
 }
-.quiz-choice input[type="radio"] {
+.quiz-choice input[type="radio"],
+.quiz-choice input[type="checkbox"] {
   width: 18px;
   min-height: 18px;
   height: 18px;
@@ -494,6 +498,22 @@
 .quiz-choice > input,
 .confirmation-label > input {
   flex-shrink: 0;
+}
+.choice-editor {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.choice-editor > .panel {
+  padding: 16px;
+  margin: 0;
+}
+.choice-editor .toolbar {
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.choice-editor > .button {
+  justify-self: start;
 }
 .quiz-choice > span {
   color: #56839a;
