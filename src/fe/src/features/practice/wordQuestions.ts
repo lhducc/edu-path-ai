@@ -1,5 +1,20 @@
+import type { StructuredQuestion } from "../../shared/quiz/questionResponses";
+import { structuredWordQuestion } from "./structuredWordQuestions";
 export type WordRun = { text: string; underline?: boolean };
-export type WordQuestion = { stem: string; choices: string[]; correct: number };
+export type WordQuestion = {
+  stem: string;
+  choices: string[];
+  correct: number;
+  correctAnswers?: number[];
+  multiple?: boolean;
+  kind?: StructuredQuestion["kind"];
+  statements?: StructuredQuestion["statements"];
+  left?: StructuredQuestion["left"];
+  acceptedAnswers?: string[];
+  correctMatches?: Record<string, number>;
+  weight?: number;
+  rubric?: string;
+};
 
 // Formatting spans are kept across Word runs: a choice letter may be its own run.
 export function parseWordParagraphs(paragraphs: WordRun[][]): WordQuestion[] {
@@ -13,20 +28,38 @@ export function parseWordParagraphs(paragraphs: WordRun[][]): WordQuestion[] {
     text += "\n";
     marked.push(false);
   }
-  const starts = [
-    ...text.matchAll(/(?:^|\n)[ \t]*(?:Câu\s+)?\d+\s*[.:)]\s*/gi),
-  ];
+  let starts = [...text.matchAll(/(?:^|\n)[ \t]*(?:Câu\s+)?\d+\s*[.:)]\s*/gi)];
+  if (starts.some((start) => /Câu\s+\d+/iu.test(start[0]))) {
+    if (!/Câu\s+\d+/iu.test(starts[0][0]))
+      throw Error("Đánh số các câu nhất quán bằng Câu 1, Câu 2 theo file mẫu.");
+    starts = starts.filter((start) => /Câu\s+\d+/iu.test(start[0]));
+  }
   if (!starts.length || starts.length > 20)
     throw Error(
-      "Cần 1–20 câu dạng ‘Câu 1:’, mỗi câu có A. B. C. D. và gạch chân nhãn đáp án đúng.",
+      "Cần 1–20 câu dạng ‘Câu 1:’, mỗi câu có 2–26 phương án A. B. … và gạch chân đáp án đúng.",
     );
   return starts.map((start, index) => {
-    const offset = start.index! + start[0].length;
-    const body = text.slice(offset, starts[index + 1]?.index ?? text.length);
-    const options = [...body.matchAll(/(?:^|\s)([A-D])[.)]\s*/g)];
-    if (options.length !== 4 || options.some((m, i) => m[1] !== "ABCD"[i]))
+    let offset = start.index! + start[0].length;
+    let body = text.slice(offset, starts[index + 1]?.index ?? text.length);
+    const points = body.match(/^\[Điểm:\s*(\d+(?:[.,]\d{1,4})?)\]\s*/iu);
+    const weight = points ? Number(points[1].replace(",", ".")) : undefined;
+    if (points) {
+      if (!weight || weight > 100)
+        throw Error(`Câu ${index + 1}: điểm phải lớn hơn0 và không quá100.`);
+      offset += points[0].length;
+      body = body.slice(points[0].length);
+    }
+    const structured = structuredWordQuestion(body, index + 1);
+    if (structured)
+      return { ...structured, ...(weight === undefined ? {} : { weight }) };
+    const options = [...body.matchAll(/(?:^|\s)([A-Z])[.)]\s*/g)];
+    if (
+      options.length < 2 ||
+      options.length > 26 ||
+      options.some((m, i) => m[1] !== String.fromCharCode(65 + i))
+    )
       throw Error(
-        `Câu ${index + 1}: chưa nhận đủ bốn nhãn A–D theo thứ tự. Hãy kiểm tra định dạng Word.`,
+        `Câu ${index + 1}: cần 2–26 nhãn liên tiếp từ A, không trùng hoặc thiếu nhãn. Hãy kiểm tra định dạng Word.`,
       );
     const answers: number[] = [];
     const choices = options.map((m, i) => {
@@ -45,7 +78,11 @@ export function parseWordParagraphs(paragraphs: WordRun[][]): WordQuestion[] {
     return {
       stem: body.slice(0, options[0].index).trim().replace(/\s+/g, " "),
       choices,
-      correct: answers.length === 1 ? answers[0] : -1,
+      correct: answers[0] ?? -1,
+      ...(weight === undefined ? {} : { weight }),
+      ...(answers.length > 1
+        ? { correctAnswers: answers, multiple: true }
+        : {}),
     };
   });
 }

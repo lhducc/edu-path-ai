@@ -52,6 +52,7 @@ func TestClassroomRejectsInvalidConfigurationBeforeDatabase(t *testing.T) {
 	ctx := context.Background()
 	u := domain.User{ID: "teacher", SchoolID: "school", Assignments: []domain.Assignment{{Role: "TEACHER", Subject: "TIN6", ClassID: "6A", Grade: 6}}}
 	for _, config := range []ClassroomTestInput{
+		{Config: ClassroomTestConfig{AutoCollectAfter: -1}},
 		{Subject: "TIN6", Grade: 6, Synthetic: true},
 		{Subject: "TIN6", Grade: 6, Config: ClassroomTestConfig{Mode: "RANDOM"}},
 		{Subject: "OTHER", Grade: 6},
@@ -225,8 +226,8 @@ func TestClassroomTestLifecycleAndAnswerPrivacy(t *testing.T) {
 		t.Fatal("submit not idempotent", err)
 	}
 	s, err = a.Session(ctx, student, sid)
-	if err != nil || s["score"] != nil {
-		t.Fatal("unreleased score exposed", err)
+	if err != nil || intValue(s, "score") != 14 || len(s["result"].(studentExamResult).Questions) != 0 {
+		t.Fatal("submitted summary missing or details exposed", err)
 	}
 	if _, err = a.ClassroomAction(ctx, u, pid, sid, "CLOSE"); err != nil {
 		t.Fatal(err)

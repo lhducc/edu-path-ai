@@ -18,8 +18,9 @@ BEGIN
   FOR item IN SELECT tablename FROM pg_tables WHERE schemaname=current_schema() ORDER BY tablename LOOP
     EXECUTE format('LOCK TABLE %I IN SHARE ROW EXCLUSIVE MODE',item.tablename);
   END LOOP;
-  IF (SELECT max(version) FROM schema_migrations)<>'021_school_setup_workspace.sql' OR (SELECT count(*) FROM schema_migrations)<>21 THEN
-    RAISE EXCEPTION 'Schema differs from reviewed migration021; review reset dependencies again';
+  -- Essay grades must be removed before participants/questions and AI artifacts.
+  IF (SELECT max(version) FROM schema_migrations)<>'032_session_collection_rule.sql' OR (SELECT count(*) FROM schema_migrations)<>32 THEN
+    RAISE EXCEPTION 'Schema differs from reviewed migration032; review reset dependencies again';
   END IF;
   IF NOT EXISTS(SELECT 1 FROM users u JOIN school_roles r ON r.user_id=u.id AND r.school_id=u.school_id JOIN reset_scope s ON s.school_id=u.school_id AND s.actor_id=u.id WHERE u.active AND r.role='ADMIN') THEN
     RAISE EXCEPTION 'Reset actor must be an active school admin';
@@ -34,7 +35,7 @@ BEGIN
     RAISE EXCEPTION 'Unexpected class inventory; review scope again';
   END IF;
   IF EXISTS(SELECT 1 FROM classes c JOIN reset_scope s ON c.school_id=s.school_id LEFT JOIN academic_years y ON y.id=c.academic_year_id WHERE y.id IS NULL OR y.status<>'ACTIVE' OR y.end_date<CURRENT_DATE)
-     OR EXISTS(SELECT 1 FROM test_sessions t JOIN assessments a ON a.id=t.assessment_id JOIN reset_scope s ON a.school_id=s.school_id WHERE t.state='IN_PROGRESS')
+     OR EXISTS(SELECT 1 FROM test_sessions t JOIN assessments a ON a.id=t.assessment_id JOIN reset_scope s ON a.school_id=s.school_id WHERE t.state IN ('IN_PROGRESS','GRADING'))
      OR EXISTS(SELECT 1 FROM ai_requests r JOIN users u ON u.id=r.user_id JOIN reset_scope s ON u.school_id=s.school_id WHERE r.state='STARTED')
      OR EXISTS(SELECT 1 FROM ai_calls a JOIN users u ON u.id=a.user_id JOIN reset_scope s ON u.school_id=s.school_id WHERE a.state='RESERVED') THEN
     RAISE EXCEPTION 'Closed year or active exam/AI work; stop writers and review first';
@@ -57,6 +58,8 @@ END $$;
 CREATE TEMP TABLE reset_classes ON COMMIT DROP AS SELECT to_jsonb(c) body FROM classes c,reset_scope s WHERE c.id<>s.empty_class;
 CREATE TEMP TABLE reset_subjects ON COMMIT DROP AS SELECT to_jsonb(c) body FROM class_subjects c,reset_scope s WHERE c.class_id<>s.empty_class;
 CREATE TEMP TABLE reset_counts(name text PRIMARY KEY, removed bigint) ON COMMIT DROP;
+WITH removed AS (DELETE FROM essay_grades target USING reset_scope s WHERE target.session_id IN (SELECT t.id FROM test_sessions t JOIN assessments a ON a.id=t.assessment_id WHERE a.school_id=s.school_id) RETURNING 1)
+INSERT INTO reset_counts SELECT 'essay_grades',count(*) FROM removed;
 WITH removed AS (DELETE FROM path_items target USING reset_scope s WHERE target.path_id IN (SELECT id FROM learning_paths WHERE school_id=s.school_id) RETURNING 1)
 INSERT INTO reset_counts SELECT 'path_items',count(*) FROM removed;
 WITH removed AS (DELETE FROM learning_paths target USING reset_scope s WHERE target.school_id=s.school_id RETURNING 1)
@@ -65,10 +68,14 @@ WITH removed AS (DELETE FROM teacher_comments target USING reset_scope s WHERE t
 INSERT INTO reset_counts SELECT 'teacher_comments',count(*) FROM removed;
 WITH removed AS (DELETE FROM assistant_turns target USING reset_scope s WHERE target.school_id=s.school_id RETURNING 1)
 INSERT INTO reset_counts SELECT 'assistant_turns',count(*) FROM removed;
+WITH removed AS (DELETE FROM practice_explanation_cache target USING reset_scope s WHERE target.school_id=s.school_id RETURNING 1)
+INSERT INTO reset_counts SELECT 'practice_explanation_cache',count(*) FROM removed;
 WITH removed AS (DELETE FROM progress target USING reset_scope s WHERE target.student_id IN (SELECT id FROM users WHERE school_id=s.school_id) RETURNING 1)
 INSERT INTO reset_counts SELECT 'progress',count(*) FROM removed;
 WITH removed AS (DELETE FROM practice_attempts target USING reset_scope s WHERE target.school_id=s.school_id RETURNING 1)
 INSERT INTO reset_counts SELECT 'practice_attempts',count(*) FROM removed;
+WITH removed AS (DELETE FROM practice_runs target USING reset_scope s WHERE target.delivery_id IN (SELECT id FROM quiz_deliveries WHERE school_id=s.school_id) RETURNING 1)
+INSERT INTO reset_counts SELECT 'practice_runs',count(*) FROM removed;
 WITH removed AS (DELETE FROM quiz_attempts target USING reset_scope s WHERE target.delivery_id IN (SELECT id FROM quiz_deliveries WHERE school_id=s.school_id) RETURNING 1)
 INSERT INTO reset_counts SELECT 'quiz_attempts',count(*) FROM removed;
 WITH removed AS (DELETE FROM grade_entries target USING reset_scope s WHERE target.school_id=s.school_id RETURNING 1)
@@ -91,6 +98,8 @@ WITH removed AS (DELETE FROM classroom_roster target USING reset_scope s WHERE t
 INSERT INTO reset_counts SELECT 'classroom_roster',count(*) FROM removed;
 WITH removed AS (DELETE FROM classroom_tests target USING reset_scope s WHERE target.school_id=s.school_id RETURNING 1)
 INSERT INTO reset_counts SELECT 'classroom_tests',count(*) FROM removed;
+WITH removed AS (DELETE FROM classroom_test_plans target USING reset_scope s WHERE target.school_id=s.school_id RETURNING 1)
+INSERT INTO reset_counts SELECT 'classroom_test_plans',count(*) FROM removed;
 WITH removed AS (DELETE FROM quiz_deliveries target USING reset_scope s WHERE target.school_id=s.school_id RETURNING 1)
 INSERT INTO reset_counts SELECT 'quiz_deliveries',count(*) FROM removed;
 WITH removed AS (DELETE FROM questions target USING reset_scope s WHERE target.assessment_id IN (SELECT id FROM assessments WHERE school_id=s.school_id) RETURNING 1)

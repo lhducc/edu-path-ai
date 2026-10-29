@@ -34,7 +34,7 @@ func TestStudentExamReportPublicationPrivacyAndWeightedScore(t *testing.T) {
 	d := classroomDeck(t, a, teacher, "TEST")
 	d.Questions = d.Questions[:3]
 	for i, weight := range []int{2, 3, 5} {
-		d.Questions[i].Weight = weight
+		d.Questions[i].Weight = float64(weight)
 		d.Questions[i].ShuffleSafe = true
 	}
 	d, err := a.SaveQuizDeck(ctx, teacher, d)
@@ -97,12 +97,18 @@ func TestStudentExamReportPublicationPrivacyAndWeightedScore(t *testing.T) {
 	checkHidden := func() {
 		t.Helper()
 		s, e := a.Session(ctx, student, sid)
-		if e != nil || s["result"] != nil || s["score"] != nil {
-			t.Fatal("unpublished result leaked", s, e)
+		if e != nil || s["result"] == nil || intValue(s, "score") != 5 {
+			t.Fatal("submitted summary missing", s, e)
+		}
+		if len(s["result"].(studentExamResult).Questions) != 0 || len(s["questions"].([]map[string]any)) != 0 || len(s["answers"].([]map[string]any)) != 0 || s["review"] != nil {
+			t.Fatal("question detail exposed before review permission", s)
 		}
 		assertStudentExamHasNoKey(t, s)
 	}
 	checkHidden()
+	if _, err = a.ClassroomAction(ctx, teacher, pid, sid, "ALLOW_REVIEW"); err == nil {
+		t.Fatal("review opened during active test")
+	}
 	if _, err = a.ClassroomAction(ctx, teacher, pid, sid, "CLOSE"); err != nil {
 		t.Fatal(err)
 	}
@@ -115,13 +121,34 @@ func TestStudentExamReportPublicationPrivacyAndWeightedScore(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertStudentExamHasNoKey(t, s)
+	checkHidden()
 	r := s["result"].(studentExamResult)
 	if r.Total != 3 || r.Correct != 1 || r.Incorrect != 1 || r.Unanswered != 1 || intValue(s, "score") != 5 || intValue(s, "max_score") != 10 {
 		t.Fatal("wrong weighted result", s)
 	}
+	if err = a.SessionAction(ctx, student, sid, "allow-review"); err == nil {
+		t.Fatal("student opened answer review")
+	}
+	for i := 0; i < 2; i++ {
+		if _, err = a.ClassroomAction(ctx, teacher, pid, sid, "ALLOW_REVIEW"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s, err = a.Session(ctx, student, sid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r = s["result"].(studentExamResult)
+	review := s["review"].([]map[string]any)
+	if len(review) != 3 {
+		t.Fatal("review missing", s)
+	}
 	for i, outcome := range []string{"CORRECT", "INCORRECT", "UNANSWERED"} {
 		if r.Questions[i].ID != delivered[i].ID || r.Questions[i].Outcome != outcome {
 			t.Fatal("wrong delivery result", r)
+		}
+		if stringValue(review[i], "id") != delivered[i].ID || string(JSON(review[i]["choices"])) != string(JSON(delivered[i].Choices)) || string(JSON(review[i]["correctChoices"])) != string(JSON([]int{delivered[i].Correct})) {
+			t.Fatal("review keys do not match delivered choices", review[i])
 		}
 	}
 	for _, id := range []string{"student2", "parent", "head"} {

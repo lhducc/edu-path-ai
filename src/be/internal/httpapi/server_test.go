@@ -13,7 +13,7 @@ func TestUnauthenticatedAndOriginBoundaries(t *testing.T) {
 	for _, v := range []struct {
 		method, path, origin, body string
 		status                     int
-	}{{"GET", "/api/me", "", "", 401}, {"POST", "/api/login", "https://evil.example", `{}`, 403}, {"POST", "/api/sessions/a/submit", "https://school.example", `{}`, 401}, {"POST", "/api/paths/p/approve", "https://school.example", `{}`, 401}} {
+	}{{"GET", "/api/me", "", "", 401}, {"GET", "/api/report-card?studentId=student", "", "", 401}, {"POST", "/api/login", "https://evil.example", `{}`, 403}, {"POST", "/api/sessions/a/submit", "https://school.example", `{}`, 401}, {"POST", "/api/paths/p/approve", "https://school.example", `{}`, 401}} {
 		r := httptest.NewRequest(v.method, v.path, strings.NewReader(v.body))
 		r.Header.Set("Origin", v.origin)
 		w := httptest.NewRecorder()

@@ -22,6 +22,7 @@ type GradeImport struct {
 	Rows     []GradeRow `json:"rows"`
 	BatchID  string     `json:"batchId"`
 	Confirm  bool       `json:"confirm"`
+	Category string     `json:"category"`
 }
 
 func (a *App) ImportGrades(ctx context.Context, u domain.User, in GradeImport) (map[string]any, error) {
@@ -31,7 +32,7 @@ func (a *App) ImportGrades(ctx context.Context, u domain.User, in GradeImport) (
 	if len(in.Rows) < 1 || len(in.Rows) > 100 {
 		return nil, Fail(400, "VALIDATION", "Nhập 1–100 dòng điểm.")
 	}
-	if !validGrade(GradeInput{Title: in.Title, Semester: in.Semester, MaxScore: 10}) {
+	if !validGrade(GradeInput{Title: in.Title, Semester: in.Semester, MaxScore: 10, Category: in.Category}) {
 		return nil, Fail(400, "VALIDATION", "Chọn tiêu đề và học kỳ hợp lệ.")
 	}
 	tx, err := a.DB.Begin(ctx)
@@ -84,7 +85,8 @@ func (a *App) ImportGrades(ctx context.Context, u domain.User, in GradeImport) (
 		Class, Subject, Title string
 		Grade, Semester       int
 		Rows                  []GradeRow
-	}{in.ClassID, u.SubjectCode(), strings.TrimSpace(in.Title), u.GradeLevel(), in.Semester, in.Rows}
+		Category              string `json:"category,omitempty"`
+	}{in.ClassID, u.SubjectCode(), strings.TrimSpace(in.Title), u.GradeLevel(), in.Semester, in.Rows, in.Category}
 	h := sha256.Sum256(JSON(digestInput))
 	checksum := hex.EncodeToString(h[:])
 	var previous string
@@ -109,11 +111,11 @@ func (a *App) ImportGrades(ctx context.Context, u domain.User, in GradeImport) (
 		return nil, err
 	}
 	for _, r := range rows {
-		if _, err = tx.Exec(ctx, "INSERT INTO grade_entries(id,school_id,student_id,teacher_id,class_id,subject,grade,academic_year_id,semester,title,score,max_score) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)", ID(), u.SchoolID, r["studentId"], u.ID, in.ClassID, u.SubjectCode(), u.GradeLevel(), year, in.Semester, strings.TrimSpace(in.Title), r["score"], r["maxScore"]); err != nil {
+		if _, err = tx.Exec(ctx, "INSERT INTO grade_entries(id,school_id,student_id,teacher_id,class_id,subject,grade,academic_year_id,semester,title,score,max_score,category) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NULLIF($13,''))", ID(), u.SchoolID, r["studentId"], u.ID, in.ClassID, u.SubjectCode(), u.GradeLevel(), year, in.Semester, strings.TrimSpace(in.Title), r["score"], r["maxScore"], in.Category); err != nil {
 			return nil, err
 		}
 	}
-	if err = a.Audit(ctx, tx, u, "GRADES_IMPORTED", in.BatchID, map[string]any{"classId": in.ClassID, "count": len(rows)}); err != nil {
+	if err = a.Audit(ctx, tx, u, "GRADES_IMPORTED", in.BatchID, map[string]any{"classId": in.ClassID, "count": len(rows), "category": in.Category}); err != nil {
 		return nil, err
 	}
 	if err = tx.Commit(ctx); err != nil {

@@ -1,3 +1,4 @@
+import { NumberInput } from "../../shared/ui/NumberInput";
 import "./AIQuestionSource.css";
 import { useRef, useState } from "react";
 import { api, type Row } from "../../shared/api/api";
@@ -45,8 +46,7 @@ export function AIQuestionSource({
         </label>
         <label>
           Số câu
-          <input
-            type="number"
+          <NumberInput
             min={1}
             max={10}
             value={count}

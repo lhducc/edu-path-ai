@@ -1,3 +1,4 @@
+import { NumberInput } from "../../shared/ui/NumberInput";
 import { sourceVersionLabel } from "./sourcePresentation";
 import { formatExtractedText } from "./extractedText";
 import { LearningText } from "../assistant/LearningText";
@@ -661,8 +662,7 @@ function FrameworkForm({
         </label>
         <label>
           Thứ tự
-          <input
-            type="number"
+          <NumberInput
             required
             min={1}
             max={isLesson ? 1000 : 100}
@@ -1073,8 +1073,7 @@ function SourceDetail({
               <div className="knowledge-page-fields">
                 <label>
                   Trang PDF
-                  <input
-                    type="number"
+                  <NumberInput
                     required
                     min={1}
                     max={10000}
@@ -1090,8 +1089,7 @@ function SourceDetail({
                 </label>
                 <label>
                   Trang in (0 nếu chưa xác định)
-                  <input
-                    type="number"
+                  <NumberInput
                     min={0}
                     max={10000}
                     value={p.printedPage}

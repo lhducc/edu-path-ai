@@ -1,87 +1,199 @@
 .student-exam-report {
-  width: 100%;
-  max-width: 1040px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
+  width: 100%;
+  margin: 0;
 }
-.student-exam-report > .text-button {
-  align-self: flex-start;
+.school-dialog:has(.student-exam-result-modal) {
+  width: min(840px, calc(100vw - 28px));
+  max-height: calc(100dvh - 32px);
+}
+.school-dialog[open]:has(.student-exam-result-modal) {
+  display: flex;
+  flex-direction: column;
+}
+.school-dialog:has(.student-exam-result-modal) > .dialog-body {
+  min-height: 0;
+  overflow: auto;
+}
+.school-dialog:has(.student-exam-result-modal) > .dialog-heading {
+  flex-shrink: 0;
+  background: linear-gradient(110deg, #edf9ff, #fff);
+}
+.school-dialog:has(.student-exam-result-modal) > .dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 12px;
+  border-top: 1px solid #e3eef4;
+  padding: 16px 22px;
 }
 .student-exam-report-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  border-top: 4px solid var(--accent-shadow);
+  padding: 22px;
+  border: 1px solid #d9edf6;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #f0fbff, #fff);
 }
 .student-exam-report-heading > div:first-child {
   min-width: 0;
 }
-.student-exam-report h1 {
-  margin: 12px 0;
-  font-size: 26px;
+.student-result-heading-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: #dbf4ff;
+  color: #139ac8;
+}
+.student-exam-result-modal .student-exam-report-heading h3 {
+  margin: 12px 0 6px;
+  font-size: 23px;
+  color: #173e52;
+  line-height: 1.4;
   overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 .student-exam-report p {
   margin: 8px 0 0;
-  color: #526b7b;
-  font-size: 16px;
+  color: #607787;
+  font-size: 14px;
   line-height: 1.6;
 }
 .student-exam-report-score {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 16px 24px;
-  background: #edf8fd;
-  border-radius: 14px;
+  align-items: center;
+  gap: 10px;
+  color: #38677e;
+  font-size: 13px;
+  font-weight: 600;
 }
-.student-exam-report-score strong {
-  font-size: 34px;
-  line-height: 1.3;
+.student-exam-score-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  box-shadow: 0 6px 18px #159bc51a;
 }
-.student-exam-report-score strong small {
-  margin-left: 4px;
-  font-size: 18px;
+.student-exam-score-ring::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: #fff;
 }
-.student-exam-report-score > small {
-  color: #526b7b;
-  font-size: 14px;
+.student-exam-score-ring strong {
+  position: relative;
+  z-index: 1;
+  color: #125478;
+  font-size: 35px;
+  font-weight: 800;
+}
+.student-exam-score-ring small {
+  font-size: 16px;
+  margin-left: 2px;
+  color: #6c8b9c;
 }
 .student-exam-report-counts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
   margin: 0;
 }
-.student-exam-report-counts dt {
+.student-exam-report-counts:has(.is-partial) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.student-exam-report-counts:has(.is-pending) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.student-result-metric.is-pending {
+  grid-column: 1/-1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  background: #edf8ff;
+  border-color: #cce8f5;
+  color: #19658a;
+}
+.student-result-metric.is-pending dd {
+  margin: 0;
+}
+.student-result-metric.is-partial {
+  background: #fff8e8;
+  color: #8b650b;
+  border-color: #f0dfb6;
+}
+.student-result-metric {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dbeaf1;
+  border-radius: 15px;
+  padding: 16px;
+  animation: student-result-reveal 220ms ease-out both;
+}
+.student-result-metric dt {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
+  font-size: 14px;
 }
-.student-exam-report-counts dd {
-  margin: 8px 0 0;
-  font-size: 28px;
+.student-result-metric dt svg {
+  padding: 5px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #ffffffb3;
+}
+.student-result-metric dd {
+  margin: 10px 0 0;
+  font-size: 30px;
   font-weight: 800;
+  line-height: 1.2;
+}
+.student-result-metric.is-correct {
+  color: #1f7957;
+  background: #edf9f2;
+  border-color: #c9e9d7;
+}
+.student-result-metric.is-incorrect {
+  color: #a25142;
+  background: #fff3ee;
+  border-color: #f2d9cf;
+  animation-delay: 40ms;
+}
+.student-result-metric.is-unanswered {
+  color: #62778c;
+  background: #f2f6fb;
+  border-color: #dce6ef;
+  animation-delay: 80ms;
+}
+.student-exam-report-questions {
+  padding: 18px;
 }
 .student-exam-report-questions h2 {
   margin: 0;
+  font-size: 18px;
 }
 .student-exam-report-questions ol {
   list-style: none;
-  margin: 20px 0 0;
+  margin: 16px 0 0;
   padding: 0;
 }
 .student-exam-report-questions li {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
-  padding: 20px 0;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 0;
   border-top: 1px solid var(--line);
 }
 .student-exam-report-questions li > div {
@@ -90,43 +202,90 @@
 }
 .student-exam-report-questions h3 {
   margin: 6px 0 0;
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 .student-exam-report-number {
-  font-size: 14px;
-  font-weight: 800;
-  color: #526b7b;
+  font-size: 13px;
+  font-weight: 700;
+  color: #607787;
 }
 .student-exam-report-questions .badge {
   flex-shrink: 0;
 }
-@media (max-width: 600px) {
-  .student-exam-report-heading {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
+.student-exam-review-detail {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+.student-exam-review-detail .question-explanation-focus {
+  margin-top: 12px;
+}
+@keyframes student-result-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
-  .student-exam-report h1 {
-    font-size: 23px;
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 600px) {
+  .student-exam-report {
+    gap: 14px;
+  }
+  .student-exam-report-heading {
+    padding: 16px;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .student-exam-result-modal .student-exam-report-heading h3 {
+    font-size: 19px;
+  }
+  .student-result-heading-icon {
+    width: 38px;
+    height: 38px;
+  }
+  .student-exam-score-ring {
+    width: 90px;
+    height: 90px;
+  }
+  .student-exam-score-ring strong {
+    font-size: 27px;
+  }
+  .student-exam-score-ring::before {
+    inset: 7px;
+  }
+  .student-exam-report-score {
+    font-size: 11px;
+    max-width: 105px;
+    text-align: center;
   }
   .student-exam-report-counts {
-    grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 8px;
   }
-  .student-exam-report-counts > div {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 16px;
+  .student-result-metric {
+    padding: 12px 9px;
   }
-  .student-exam-report-counts dd {
-    margin: 0;
+  .student-result-metric dt {
+    font-size: 13px;
+    gap: 4px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .student-result-metric dd {
+    font-size: 25px;
+    margin-top: auto;
+    padding-top: 10px;
   }
   .student-exam-report-questions li {
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .student-result-metric {
+    animation: none;
   }
 }

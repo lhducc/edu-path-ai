@@ -1,3 +1,6 @@
+import { QuizWorkspace } from "../practice/QuizWorkspace";
+import { SessionCollectionSettings } from "./SessionCollectionSettings";
+import { NumberInput } from "../../shared/ui/NumberInput";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -34,12 +37,15 @@ import {
 import { QuestionStepControls } from "../../shared/quiz/QuestionNavigation";
 import {
   createTestPlan,
+  sessionTitle,
   generateVariants,
   modeNames,
   roomNames,
   eventNames,
   needsAttention,
+  prioritizeParticipants,
   participantScore,
+  participantQuestionOutcome,
   validateVariants,
   type Allocation,
   type Participant,
@@ -50,6 +56,10 @@ import {
   type Variant,
 } from "./testModel";
 import "./TestWorkspace.css";
+import { type StructuredQuestion } from "../../shared/quiz/questionResponses";
+import { ResponseReview } from "../../shared/quiz/ResponseReview";
+import { participantAnswered } from "./testModel";
+import { EssayGrading } from "./EssayGrading";
 
 const clock = (n: number) =>
   `${Math.floor(Math.max(0, n) / 60)
@@ -89,22 +99,30 @@ export function TestWorkspace({
   ctx,
   sourceId = "",
   initialSessionId = "",
+  initialCreating = false,
   onFocusChange,
 }: {
   ctx: Context;
   sourceId?: string;
   initialSessionId?: string;
+  initialCreating?: boolean;
   onFocusChange?: (active: boolean) => void;
 }) {
   const [plans, setPlans] = useState<TestPlan[]>([]);
   const [decks, setDecks] = useState<Row[]>([]);
   const [creating, setCreating] = useState(!!sourceId);
+  const [creationSource, setCreationSource] = useState(sourceId);
+  const [authoring, setAuthoring] = useState(false);
   const [planId, setPlanId] = useState("");
   const [roomId, setRoomId] = useState("");
+  const catalogTop = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    onFocusChange?.(!!roomId);
+    catalogTop.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [roomId, authoring, creating]);
+  useEffect(() => {
+    onFocusChange?.(!!roomId || authoring);
     return () => onFocusChange?.(false);
-  }, [!!roomId, onFocusChange]);
+  }, [!!roomId, authoring, onFocusChange]);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -135,7 +153,7 @@ export function TestWorkspace({
             d.filter(
               (q) =>
                 q.reviewed &&
-                (ctx.prototype || q.intendedUse === "TEST") &&
+                q.intendedUse === "TEST" &&
                 q.owner === ctx.user.id &&
                 q.subject === ctx.data.subject?.code &&
                 q.grade === ctx.data.subject?.grade,
@@ -231,11 +249,11 @@ export function TestWorkspace({
         ctx={ctx}
         decks={decks}
         classes={eligibleClasses}
-        sourceId={sourceId}
+        sourceId={creationSource}
         close={() => setCreating(false)}
         created={(p) => {
-          setPlans((prev) => [...prev, p]);
-          setPlanId(p.id);
+          setPlans((prev) => [...prev.filter((item) => item.id !== p.id), p]);
+          setPlanId("");
           setCreating(false);
         }}
       />
@@ -244,7 +262,12 @@ export function TestWorkspace({
     return (
       <RoomDashboard
         key={room.id}
-        plan={plan}
+        plan={{
+          ...plan,
+          ...room.config,
+          title: sessionTitle(plan, room),
+          variants: room.variants || plan.variants,
+        }}
         preview={!!ctx.prototype}
         room={room}
         busy={busy}
@@ -252,173 +275,132 @@ export function TestWorkspace({
         update={update}
         back={() => {
           setRoomId("");
+          setPlanId("");
           setError("");
         }}
       />
     );
-  if (plan)
-    return (
-      <div className="test-workspace">
-        <button
-          className="text-button"
-          onClick={() => {
-            setPlanId("");
-            setError("");
-          }}
-        >
-          <ArrowLeft size={17} /> Danh sách bài kiểm tra
-        </button>
-        <div className="page-heading page-title">
-          <div>
-            <h1>{plan.title}</h1>
-            <p>
-              {modeNames[plan.mode]} · {plan.questionCount} câu ·{" "}
-              {plan.duration} phút · {plan.variants.length} mã đề
-            </p>
-          </div>
-          {ctx.prototype && <Badge tone="blue">Dữ liệu minh họa</Badge>}
-        </div>
-        <div className="test-class-grid">
-          {plan.rooms.map((r) => (
-            <article className="panel test-class-card" key={r.id}>
-              <div className="test-card-top">
-                <span className="subject-symbol">
-                  <Users size={23} />
-                </span>
-                <Badge
-                  tone={
-                    r.state === "IN_PROGRESS"
-                      ? "amber"
-                      : r.state === "COMPLETED"
-                        ? "green"
-                        : "blue"
-                  }
-                >
-                  {roomNames[r.state]}
-                </Badge>
-              </div>
-              <h2>Lớp {r.name}</h2>
-              <p>
-                {r.participants.length} học sinh ·{" "}
-                {r.participants.filter((p) => p.submitted).length} đã nộp
-              </p>
-              <button
-                className="button primary"
-                onClick={() => {
-                  setRoomId(r.id);
-                  setError("");
-                }}
-              >
-                {r.state === "COMPLETED" ? "Xem kết quả lớp" : "Mở phiên lớp"}
-                <ArrowRight size={16} />
-              </button>
-            </article>
-          ))}
-        </div>
-        <TestReport plan={plan} />
-        <details className="panel test-snapshot">
-          <summary>Đề đã duyệt · {plan.variants.length} mã đề</summary>
-          <VariantReview variants={plan.variants} />
-        </details>
-      </div>
-    );
   return (
-    <div className="test-workspace">
-      <div className="page-heading page-title">
-        <div>
-          <h1 className="sr-only">Kiểm tra</h1>
-        </div>
-        <button className="button primary" onClick={() => setCreating(true)}>
-          <Plus size={18} /> Tạo bài kiểm tra
-        </button>
-      </div>
-      {displayError && (
-        <p className="test-error" role="alert">
-          {displayError}
-        </p>
-      )}
-      <div className="test-toolbar">
-        <label className="search-control">
-          <Search size={18} />
-          <input
-            aria-label="Tìm bài kiểm tra"
-            placeholder="Tìm tên bài kiểm tra…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </label>
-        <button
-          className="button secondary"
-          onClick={() => ctx.navigate("teacher")}
+    <div
+      ref={catalogTop}
+      className={authoring ? "test-authoring" : "test-workspace"}
+    >
+      {!authoring && <h1 className="sr-only">Kiểm tra</h1>}
+      <QuizWorkspace
+        ctx={ctx}
+        teacher
+        purpose="TEST"
+        embeddedTest
+        initialCreating={initialCreating}
+        onFocusChange={setAuthoring}
+        onOpenTest={(deck) => {
+          setDecks((old) => [...old.filter((d) => d.id !== deck.id), deck]);
+          setCreationSource(deck.id);
+          setCreating(true);
+        }}
+      />
+      {!authoring && (
+        <section
+          aria-label="Các phiên kiểm tra"
+          className="test-session-catalog"
         >
-          <FileText size={17} /> Soạn bộ câu hỏi
-        </button>
-      </div>
-      {plans.length ? (
-        <div className="test-class-grid">
-          {plans
-            .filter((p) =>
-              p.title
-                .toLocaleLowerCase("vi")
-                .includes(search.toLocaleLowerCase("vi")),
-            )
-            .map((p) => (
-              <article className="panel test-class-card" key={p.id}>
-                <div className="test-card-top">
-                  <span className="subject-symbol">
-                    <ClipboardCheck size={24} />
-                  </span>
-                  <Badge tone="blue">{p.rooms.length} lớp</Badge>
-                </div>
-                <h2>{p.title}</h2>
-                <p>
-                  {p.questionCount} câu · {p.duration} phút ·{" "}
-                  {p.variants.length} mã đề
-                </p>
-                <small>
-                  {modeNames[p.mode]} ·{" "}
-                  {p.rooms.filter((r) => r.state === "COMPLETED").length}/
-                  {p.rooms.length} lớp đã kết thúc
-                </small>
-                <button
-                  className="button primary"
-                  onClick={() => setPlanId(p.id)}
-                >
-                  Mở bài kiểm tra
-                  <ArrowRight size={16} />
-                </button>
-              </article>
-            ))}
-        </div>
-      ) : (
-        <section className="panel test-start">
-          <ClipboardCheck size={38} />
-          <h2>Sẵn sàng cho giờ kiểm tra</h2>
-          <p>
-            Chọn bộ câu hỏi đã soạn, chuẩn bị mã đề và tổ chức cho từng lớp.
-          </p>
-          <button className="button primary" onClick={() => setCreating(true)}>
-            Chuẩn bị bài kiểm tra đầu tiên
-            <ArrowRight size={17} />
-          </button>
-          <small></small>
+          <div className="section-heading">
+            <h2>Các phiên kiểm tra</h2>
+            <label className="search-control">
+              <Search size={18} />
+              <input
+                aria-label="Tìm phiên kiểm tra"
+                placeholder="Tìm tên đề hoặc lớp…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </label>
+          </div>
+          {displayError && (
+            <p className="test-error" role="alert">
+              {displayError}
+            </p>
+          )}
+          <div className="test-class-grid">
+            {plans
+              .flatMap((p) => p.rooms.map((r) => ({ p, r })))
+              .filter(({ p, r }) =>
+                `${sessionTitle(p, r)} ${p.title} ${r.name}`
+                  .toLocaleLowerCase("vi")
+                  .includes(search.toLocaleLowerCase("vi")),
+              )
+              .map(({ p, r }) => (
+                <article className="panel test-class-card" key={r.id}>
+                  <div className="test-card-top">
+                    <span className="subject-symbol">
+                      <ClipboardCheck size={24} />
+                    </span>
+                    <Badge
+                      tone={
+                        r.state === "IN_PROGRESS"
+                          ? "amber"
+                          : r.state === "COMPLETED"
+                            ? "green"
+                            : "blue"
+                      }
+                    >
+                      {roomNames[r.state]}
+                    </Badge>
+                  </div>
+                  <h3>{sessionTitle(p, r)}</h3>
+                  <small>Đề: {p.title}</small>
+                  <p>
+                    Lớp {r.name} · {r.config?.questionCount ?? p.questionCount}{" "}
+                    câu · {r.config?.duration ?? p.duration} phút
+                  </p>
+                  <small>
+                    {
+                      r.participants.filter((student) => student.submitted)
+                        .length
+                    }
+                    /{r.participants.length} đã nộp · Đợt {r.round || 1}
+                  </small>
+                  <button
+                    className="button primary"
+                    onClick={() => {
+                      setPlanId(p.id);
+                      setRoomId(r.id);
+                      setError("");
+                    }}
+                  >
+                    {["GRADING", "COMPLETED", "CANCELLED"].includes(r.state)
+                      ? "Mở bài kiểm tra"
+                      : "Mở phiên lớp"}
+                    <ArrowRight size={16} />
+                  </button>
+                </article>
+              ))}
+          </div>
+          {!plans.some((p) => p.rooms.length) && (
+            <Empty title="Chưa có phiên kiểm tra">
+              Chọn Tạo phiên kiểm tra trên một đề đã duyệt để giao cho lớp.
+            </Empty>
+          )}
+          {!!search &&
+            !plans.some((p) =>
+              p.rooms.some((r) =>
+                `${sessionTitle(p, r)} ${p.title} ${r.name}`
+                  .toLocaleLowerCase("vi")
+                  .includes(search.toLocaleLowerCase("vi")),
+              ),
+            ) && <Empty title="Không có phiên phù hợp" />}
         </section>
       )}
-      {plans.length > 0 &&
-        !plans.some((p) =>
-          p.title
-            .toLocaleLowerCase("vi")
-            .includes(search.toLocaleLowerCase("vi")),
-        ) && <Empty title="Không có bài kiểm tra phù hợp" />}
     </div>
   );
 }
 
-function TestBuilder({
+export function TestBuilder({
   ctx,
   decks,
   classes,
   sourceId,
+  reusePlan,
   close,
   created,
 }: {
@@ -426,6 +408,7 @@ function TestBuilder({
   decks: Row[];
   classes: Row[];
   sourceId: string;
+  reusePlan?: TestPlan;
   close: () => void;
   created: (p: TestPlan) => void;
 }) {
@@ -433,7 +416,9 @@ function TestBuilder({
     decks.find((d) => d.id === sourceId) ||
     decks.find((d) => d.id === "test-common") ||
     decks[0];
-  const [step, setStep] = useState(0);
+  const reuseSource = !!sourceId;
+  const firstStep = reuseSource ? 2 : 0;
+  const [step, setStep] = useState(firstStep);
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     top.current?.scrollIntoView({ block: "start", behavior: "instant" });
@@ -446,6 +431,18 @@ function TestBuilder({
     allocation: "BALANCED",
     shuffleQuestions: false,
     shuffleChoices: false,
+    ...(reusePlan
+      ? {
+          title: reusePlan.title,
+          mode: reusePlan.mode,
+          duration: reusePlan.duration,
+          questionCount: reusePlan.questionCount,
+          allocation: reusePlan.allocation,
+          shuffleQuestions: reusePlan.shuffleQuestions,
+          shuffleChoices: reusePlan.shuffleChoices,
+          autoCollectAfter: 0,
+        }
+      : {}),
   });
   const [source, setSource] = useState(defaultSource?.id || "");
   const [amount, setAmount] = useState(4);
@@ -471,8 +468,14 @@ function TestBuilder({
     },
   ]);
   const [picking, setPicking] = useState<number | null>(null);
-  const [variants, setVariants] = useState<Variant[]>([]);
-  const [reviewed, setReviewed] = useState(false);
+  const [variants, setVariants] = useState<Variant[]>(
+    reusePlan
+      ? structuredClone(reusePlan.variants)
+      : reuseSource && defaultSource
+        ? [{ code: "101", questions: structuredClone(defaultSource.questions) }]
+        : [],
+  );
+  const [reviewed, setReviewed] = useState(reuseSource);
   const [seen, setSeen] = useState<string[]>([]);
   const [classIds, setClassIds] = useState<string[]>([]);
   const [synthetic, setSynthetic] = useState(false);
@@ -554,7 +557,8 @@ function TestBuilder({
           ? [...new Set(manual.map((m) => m.source))]
           : [source];
       const payload = {
-        config,
+        planId: reusePlan?.id,
+        config: { ...config, autoCollectAfter: 0 },
         variants,
         sourceIds,
         classIds,
@@ -583,6 +587,19 @@ function TestBuilder({
       setBusy(false);
     }
   }
+  if (reuseSource && !decks.some((d) => d.id === sourceId && d.reviewed))
+    return (
+      <div className="test-workspace">
+        <Empty title="Đề này chưa sẵn sàng mở phiên">
+          Mở lại danh sách đề đã duyệt để chọn phiên bản hiện hành.
+        </Empty>
+        <div className="toolbar practice-confirm-actions">
+          <button className="button secondary" onClick={close}>
+            Quay lại
+          </button>
+        </div>
+      </div>
+    );
   return (
     <div ref={top} className="test-workspace test-builder">
       <header className="test-builder-heading">
@@ -595,23 +612,26 @@ function TestBuilder({
         >
           <ArrowLeft size={20} />
         </button>
-        <h1>Tạo bài kiểm tra</h1>
+        <h1>{reuseSource ? "Tạo phiên kiểm tra" : "Tạo bài kiểm tra"}</h1>
       </header>
       <ol className="test-steps" aria-label="Các bước tạo bài kiểm tra">
-        {["Chuẩn bị đề", "Duyệt mã đề", "Chọn lớp", "Xác nhận"].map(
-          (label, i) => (
-            <li
-              key={label}
-              data-state={
-                i < step ? "complete" : i === step ? "current" : "upcoming"
-              }
-              aria-current={i === step ? "step" : undefined}
-            >
-              <span>{i < step ? <Check size={16} /> : i + 1}</span>
-              {label}
-            </li>
-          ),
-        )}
+        {["Chuẩn bị đề", "Duyệt mã đề", "Chọn lớp", "Xác nhận"]
+          .slice(firstStep)
+          .map((label, index) => {
+            const i = index + firstStep;
+            return (
+              <li
+                key={label}
+                data-state={
+                  i < step ? "complete" : i === step ? "current" : "upcoming"
+                }
+                aria-current={i === step ? "step" : undefined}
+              >
+                <span>{i < step ? <Check size={16} /> : index + 1}</span>
+                {label}
+              </li>
+            );
+          })}
       </ol>
       {error && (
         <p className="test-error" role="alert">
@@ -635,8 +655,7 @@ function TestBuilder({
               </label>
               <label>
                 Thời lượng (phút)
-                <input
-                  type="number"
+                <NumberInput
                   min={1}
                   max={180}
                   value={config.duration}
@@ -710,8 +729,7 @@ function TestBuilder({
               <div className="form-grid">
                 <label>
                   Số câu mỗi mã đề
-                  <input
-                    type="number"
+                  <NumberInput
                     min={1}
                     max={100}
                     value={config.questionCount}
@@ -726,8 +744,7 @@ function TestBuilder({
                 {config.mode === "RANDOM" && (
                   <label>
                     Số mã đề
-                    <input
-                      type="number"
+                    <NumberInput
                       min={2}
                       max={8}
                       value={amount}
@@ -767,9 +784,8 @@ function TestBuilder({
                           {difficultyNames[g.difficulty]} · Có {available} câu
                         </small>
                       </span>
-                      <input
+                      <NumberInput
                         aria-label={`${g.unitId} ${g.difficulty}`}
-                        type="number"
                         min={0}
                         max={available}
                         value={g.count}
@@ -957,6 +973,50 @@ function TestBuilder({
       )}
       {step === 2 && (
         <section className="panel test-section">
+          {reuseSource && (
+            <div className="test-reused-source">
+              <ShieldCheck size={24} />
+              <div>
+                <small>Đề đã duyệt · {config.questionCount} câu</small>
+                <strong>{defaultSource.title}</strong>
+              </div>
+            </div>
+          )}
+          {reuseSource && (
+            <div className="form-grid">
+              <label>
+                Thời lượng (phút)
+                <NumberInput
+                  min={1}
+                  max={180}
+                  value={config.duration}
+                  onChange={(e) =>
+                    setConfig({ ...config, duration: Number(e.target.value) })
+                  }
+                />
+              </label>
+              <label className="confirmation-label">
+                <input
+                  type="checkbox"
+                  checked={config.shuffleQuestions}
+                  onChange={(e) =>
+                    setConfig({ ...config, shuffleQuestions: e.target.checked })
+                  }
+                />
+                Đảo thứ tự câu
+              </label>
+              <label className="confirmation-label">
+                <input
+                  type="checkbox"
+                  checked={config.shuffleChoices}
+                  onChange={(e) =>
+                    setConfig({ ...config, shuffleChoices: e.target.checked })
+                  }
+                />
+                Đảo phương án được cho phép
+              </label>
+            </div>
+          )}
           <h2>Chọn lớp và cách phân mã</h2>
           <p>Mỗi lớp có phòng chờ, thời điểm bắt đầu và kết quả riêng.</p>
           <div className="test-class-options">
@@ -968,9 +1028,7 @@ function TestBuilder({
                   onChange={(e) =>
                     setClassIds(
                       e.target.checked
-                        ? ctx.prototype
-                          ? [...classIds, c.id]
-                          : [c.id]
+                        ? [...classIds, c.id]
                         : classIds.filter((id) => id !== c.id),
                     )
                   }
@@ -1090,7 +1148,7 @@ function TestBuilder({
       <div className="test-builder-actions">
         <button
           className="button secondary"
-          disabled={busy || step === 0}
+          disabled={busy || step === firstStep}
           onClick={() => {
             setError("");
             setStep(step - 1);
@@ -1124,7 +1182,7 @@ function TestBuilder({
                 ? "Sinh và xem mã đề"
                 : "Xem mã đề"
               : step === 3
-                ? "Tạo bài kiểm tra"
+                ? "Tạo phiên kiểm tra"
                 : "Tiếp tục"}
           <ArrowRight size={16} />
         </button>
@@ -1259,6 +1317,7 @@ function VariantReview({
         </div>
       </nav>
       <QuestionDetail
+        showExplanation={false}
         question={variant.questions[index] || variant.questions[0]}
       />
     </div>
@@ -1297,6 +1356,15 @@ function RoomDashboard({
   const [now, setNow] = useState(Date.now());
   const [confirm, setConfirm] = useState("");
   const [assigning, setAssigning] = useState(false);
+  const [collecting, setCollecting] = useState<string[] | null>(null);
+  const [grading, setGrading] = useState(false);
+  const [rulePending, setRulePending] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    top.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [room.id]);
+  const [priorityIds, setPriorityIds] = useState<string[]>([]);
+  useEffect(() => setPriorityIds([]), [room.id]);
   const [admission, setAdmission] = useState<{
     id: string;
     name: string;
@@ -1308,6 +1376,9 @@ function RoomDashboard({
   const roomRef = useRef(room);
   roomRef.current = room;
   const joined = room.participants.filter((p) => p.joined);
+  const collectionIds = (collecting || []).filter((id) =>
+    joined.some((p) => p.id === id && !p.submitted),
+  );
   const submitted = room.participants.filter((p) => p.submitted);
   const attention = room.participants.filter(needsAttention);
   const student = room.participants.find((p) => p.id === detail);
@@ -1360,7 +1431,10 @@ function RoomDashboard({
     }, 2200);
     return () => clearInterval(timer);
   }, [playing]);
-  const visible = room.participants
+  const visible = prioritizeParticipants(
+    room.participants,
+    project ? [] : priorityIds,
+  )
     .filter(
       (p) =>
         p.name
@@ -1379,13 +1453,16 @@ function RoomDashboard({
   const remaining = room.endAt
     ? Math.ceil((room.endAt - now) / 1000)
     : plan.duration * 60;
+  if (grading)
+    return <EssayGrading sessionId={room.id} close={() => setGrading(false)} />;
   return (
     <div
+      ref={top}
       className={`test-workspace test-dashboard ${project ? "test-projection" : ""}`}
     >
       <div className="test-room-nav">
         <button className="text-button" onClick={back}>
-          <ArrowLeft size={17} /> Hồ sơ bài kiểm tra
+          <ArrowLeft size={17} /> Kiểm tra
         </button>
         {!project && (
           <div className="test-session-actions">
@@ -1402,7 +1479,7 @@ function RoomDashboard({
             {room.state === "WAITING_ROOM" && (
               <button
                 className="button primary"
-                disabled={busy || !joined.length}
+                disabled={busy || !joined.length || rulePending}
                 onClick={() => setConfirm("START")}
               >
                 <Play size={17} /> Bắt đầu kiểm tra
@@ -1444,6 +1521,11 @@ function RoomDashboard({
             <Badge tone={room.state === "IN_PROGRESS" ? "amber" : "blue"}>
               {roomNames[room.state]}
             </Badge>
+            {!!room.autoCollectAfter && (
+              <Badge tone="amber">
+                Tự thu sau {room.autoCollectAfter} lần rời màn hình
+              </Badge>
+            )}
           </p>
         </div>
         {["WAITING_ROOM", "IN_PROGRESS"].includes(room.state) && (
@@ -1465,6 +1547,15 @@ function RoomDashboard({
             </div>
             {!project && (
               <button
+                className="button secondary"
+                disabled={busy || expired || !joined.some((p) => !p.submitted)}
+                onClick={() => setCollecting([])}
+              >
+                <ClipboardCheck size={17} /> Thu bài được chọn
+              </button>
+            )}
+            {!project && (
+              <button
                 className="button danger"
                 disabled={busy}
                 onClick={() => setConfirm("CLOSE")}
@@ -1475,6 +1566,15 @@ function RoomDashboard({
           </div>
         )}
       </header>
+      {!project && (
+        <SessionCollectionSettings
+          room={room}
+          busy={busy}
+          onPendingChange={setRulePending}
+          save={(limit) => update("SET_COLLECTION_RULE", "", String(limit))}
+        />
+      )}
+
       {error && !project && (
         <p role="alert" className="test-error">
           {error}
@@ -1722,7 +1822,36 @@ function RoomDashboard({
             </span>
           </div>
         )}
-      {room.state !== "COMPLETED" && (
+      {!project &&
+        (room.state === "GRADING" || room.state === "COMPLETED") &&
+        plan.variants.some((v) =>
+          v.questions.some((q) => q.kind === "ESSAY"),
+        ) && (
+          <section className="panel test-section">
+            <div className="test-card-top">
+              <div>
+                <h2>Chấm tự luận</h2>
+                <p>
+                  {room.participants.reduce(
+                    (n, p) => n + Number(p.pendingCount || 0),
+                    0,
+                  )}{" "}
+                  câu còn chờ giáo viên chấm.
+                </p>
+              </div>
+              <button
+                className="button primary"
+                onClick={() => setGrading(true)}
+              >
+                {room.released ? "Xem bài đã chấm" : "Mở bàn chấm"}
+              </button>
+            </div>
+          </section>
+        )}
+      {room.state === "GRADING" && !project && (
+        <TestReport plan={plan} onlyRoom={room} />
+      )}
+      {room.state !== "COMPLETED" && room.state !== "GRADING" && (
         <>
           {!project && (
             <div className="test-toolbar">
@@ -1747,6 +1876,29 @@ function RoomDashboard({
                   <option value="NOT_JOINED">Chưa vào phòng</option>
                 </select>
               </label>
+              {room.state === "IN_PROGRESS" && (
+                <div className="test-priority-actions">
+                  <button
+                    className="button secondary"
+                    disabled={!attention.length}
+                    onClick={() => setPriorityIds(attention.map((p) => p.id))}
+                  >
+                    <TriangleAlert size={17} />{" "}
+                    {priorityIds.length
+                      ? "Cập nhật ưu tiên"
+                      : "Ưu tiên cần chú ý"}{" "}
+                    ({attention.length})
+                  </button>
+                  {!!priorityIds.length && (
+                    <button
+                      className="text-button"
+                      onClick={() => setPriorityIds([])}
+                    >
+                      Bỏ ghim ({priorityIds.length})
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
           <div className="test-student-grid">
@@ -1805,13 +1957,12 @@ function RoomDashboard({
                       <div className="test-progress">
                         <span
                           style={{
-                            width: `${(Object.keys(p.answers).length / plan.questionCount) * 100}%`,
+                            width: `${(participantAnswered(p) / plan.questionCount) * 100}%`,
                           }}
                         />
                       </div>
                       <small>
-                        Đã lưu {Object.keys(p.answers).length}/
-                        {plan.questionCount} câu
+                        Đã lưu {participantAnswered(p)}/{plan.questionCount} câu
                       </small>
                     </>
                   )}
@@ -1891,6 +2042,15 @@ function RoomDashboard({
               >
                 Công bố điểm lớp
               </button>
+              <button
+                className="button secondary"
+                disabled={busy || room.reviewAllowed}
+                onClick={() => setConfirm("ALLOW_REVIEW")}
+              >
+                {room.reviewAllowed
+                  ? "Đã cho xem bài làm"
+                  : "Cho học sinh xem bài làm và đáp án"}
+              </button>
             </section>
           </>
         ))}
@@ -1951,8 +2111,7 @@ function RoomDashboard({
                 </Badge>
                 <Badge tone="blue">
                   <ClipboardCheck size={15} aria-hidden="true" />
-                  Đã lưu {Object.keys(student.answers).length}/
-                  {plan.questionCount} câu
+                  Đã lưu {participantAnswered(student)}/{plan.questionCount} câu
                 </Badge>
               </div>
             </section>
@@ -1991,6 +2150,87 @@ function RoomDashboard({
           </div>
         </Modal>
       )}
+      {collecting !== null && !project && (
+        <Modal
+          title="Thu bài học sinh"
+          close={() => setCollecting(null)}
+          busy={busy}
+        >
+          <p>
+            Chọn học sinh cần thu bài. Hệ thống chấm các đáp án đã lưu; các em
+            được chọn sẽ kết thúc lượt làm.
+          </p>
+          <div
+            className="test-collection-list"
+            role="group"
+            aria-label="Học sinh cần thu bài"
+          >
+            {joined
+              .filter((p) => !p.submitted)
+              .map((p) => (
+                <label
+                  key={p.id}
+                  className={collecting.includes(p.id) ? "is-selected" : ""}
+                >
+                  <input
+                    type="checkbox"
+                    checked={collecting.includes(p.id)}
+                    disabled={busy}
+                    onChange={(e) =>
+                      setCollecting(
+                        e.target.checked
+                          ? [...collecting, p.id]
+                          : collecting.filter((id) => id !== p.id),
+                      )
+                    }
+                  />
+                  <span>
+                    <strong>{p.name}</strong>
+                    <small>
+                      {p.code} · Đã lưu {participantAnswered(p)}/
+                      {plan.questionCount} câu
+                    </small>
+                  </span>
+                </label>
+              ))}
+            {!joined.some((p) => !p.submitted) && (
+              <p>Tất cả học sinh đã nộp bài.</p>
+            )}
+          </div>
+          {error && (
+            <p className="test-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="toolbar practice-confirm-actions">
+            <button
+              className="button secondary"
+              disabled={busy}
+              onClick={() => setCollecting(null)}
+            >
+              Quay lại
+            </button>
+            <button
+              className="button primary"
+              disabled={
+                busy ||
+                expired ||
+                room.state !== "IN_PROGRESS" ||
+                !collectionIds.length
+              }
+              onClick={async () => {
+                if (await update("COLLECT", "", "", collectionIds))
+                  setCollecting(null);
+              }}
+            >
+              <ClipboardCheck size={17} />{" "}
+              {collectionIds.length
+                ? `Thu ${collectionIds.length} bài`
+                : "Thu bài"}
+            </button>
+          </div>
+        </Modal>
+      )}
       {confirm && !project && (
         <Modal
           title={
@@ -2002,7 +2242,9 @@ function RoomDashboard({
                   ? "Kết thúc và thu bài?"
                   : confirm === "CANCEL"
                     ? "Hủy phiên lớp?"
-                    : "Công bố điểm lớp?"
+                    : confirm === "ALLOW_REVIEW"
+                      ? "Cho học sinh xem bài làm và đáp án?"
+                      : "Công bố điểm lớp?"
           }
           close={() => setConfirm("")}
           busy={busy}
@@ -2013,10 +2255,12 @@ function RoomDashboard({
               : confirm === "START"
                 ? `${joined.length}/${room.participants.length} học sinh đã vào. Đồng hồ ${plan.duration} phút bắt đầu cùng lúc; học sinh vào trễ cần được duyệt và dùng thời gian còn lại. Mã đề được giữ nguyên khi kết nối lại.`
                 : confirm === "CLOSE"
-                  ? `Còn ${joined.length - submitted.length} học sinh đã vào nhưng chưa nộp. Thu các đáp án đã lưu, câu chưa trả lời không có điểm. Chưa tự công bố kết quả.`
+                  ? `Còn ${joined.length - submitted.length} học sinh đã vào nhưng chưa nộp. Thu toàn bộ bài làm đã lưu. Chưa công bố kết quả.`
                   : confirm === "CANCEL"
                     ? "Phiên lớp này sẽ đóng. Các lớp khác trong bài kiểm tra tiếp tục giữ trạng thái hiện tại."
-                    : "Học sinh được xem điểm sau khi công bố. Đáp án tiếp tục được giữ kín."}
+                    : confirm === "ALLOW_REVIEW"
+                      ? "Học sinh đã nộp được xem kết quả từng câu, lựa chọn đã nộp và đáp án đúng. Quyền này áp dụng cho cả lớp trong phiên này."
+                      : "Công bố điểm chính thức cho lớp. Học sinh đã xem được tổng quan phần tự chấm sau nộp; quyền xem đáp án do giáo viên mở riêng."}
           </p>
           {error && (
             <p className="test-error" role="alert">
@@ -2199,25 +2443,35 @@ function TestReport({
   onlyRoom?: TestRoom;
 }) {
   const rooms = onlyRoom ? [onlyRoom] : plan.rooms;
-  const completed = rooms.filter((r) => r.state === "COMPLETED");
+  const completed = rooms.filter(
+    (r) => r.state === "COMPLETED" || r.state === "GRADING",
+  );
   const participants = completed.flatMap((r) =>
     r.participants.filter((p) => p.submitted),
   );
-  const average = participants.length
-    ? participants.reduce((n, p) => n + participantScore(p), 0) /
-      participants.length
+  const scored = participants.filter((p) => participantScore(p) !== null);
+  const average = scored.length
+    ? scored.reduce((n, p) => n + (participantScore(p) ?? 0), 0) / scored.length
     : null;
   const [detail, setDetail] = useState<Participant | null>(null);
   const stats = new Map<
     string,
-    { title: string; received: number; correct: number }
+    { title: string; received: number; correct: number; pending: number }
   >();
   participants.forEach((p) =>
     p.questions.forEach((q) => {
-      const s = stats.get(q.id) || { title: q.stem, received: 0, correct: 0 };
+      const key = `${q.sourceQuestionId || q.id}|${q.position ?? ""}`;
+      const s = stats.get(key) || {
+        title: q.stem,
+        received: 0,
+        correct: 0,
+        pending: 0,
+      };
       s.received++;
-      if (p.answers[q.id] === q.correct) s.correct++;
-      stats.set(q.id, s);
+      const outcome = participantQuestionOutcome(p, q);
+      if (outcome === "CORRECT") s.correct++;
+      if (outcome === "PENDING") s.pending++;
+      stats.set(key, s);
     }),
   );
   return (
@@ -2229,9 +2483,9 @@ function TestReport({
         </Badge>
       </div>
       <p>
-        {completed.length}/{rooms.length} lớp đã kết thúc. Trung bình chỉ tính
-        bài đã thu ở các lớp kết thúc; học sinh chưa vào và lớp chưa thi không
-        bị tính điểm 0.
+        {completed.length}/{rooms.length} phiên đã kết thúc. Trung bình chỉ tính
+        bài đã chấm xong; còn {participants.length - scored.length} bài chờ giáo
+        viên chấm.
       </p>
       <div className="test-stats">
         <div>
@@ -2265,18 +2519,26 @@ function TestReport({
           <tbody>
             {rooms.map((r) => {
               const results = r.participants.filter((p) => p.submitted);
+              const graded = results.filter(
+                (p) => participantScore(p) !== null,
+              );
               return (
                 <tr key={r.id}>
-                  <td>{r.name}</td>
+                  <td>
+                    {r.name} · Đợt {r.round || 1}
+                  </td>
                   <td>{roomNames[r.state]}</td>
                   <td>
                     {results.length}/{r.participants.length}
                   </td>
                   <td>
-                    {r.state === "COMPLETED" && results.length
+                    {(r.state === "COMPLETED" || r.state === "GRADING") &&
+                    graded.length
                       ? (
-                          results.reduce((n, p) => n + participantScore(p), 0) /
-                          results.length
+                          graded.reduce(
+                            (n, p) => n + (participantScore(p) ?? 0),
+                            0,
+                          ) / graded.length
                         ).toFixed(1)
                       : "—"}
                   </td>
@@ -2310,11 +2572,13 @@ function TestReport({
                   </td>
                   <td>{p.variant || "—"}</td>
                   <td>
-                    {Object.keys(p.answers).length}/{plan.questionCount}
+                    {participantAnswered(p)}/{plan.questionCount}
                   </td>
                   <td>
                     {p.submitted
-                      ? participantScore(p).toFixed(1)
+                      ? (participantScore(p)?.toLocaleString("vi-VN", {
+                          maximumFractionDigits: 2,
+                        }) ?? "Chờ giáo viên chấm")
                       : "Chưa tham gia"}
                   </td>
                   <td>
@@ -2362,8 +2626,10 @@ function TestReport({
                   <td>{s.title}</td>
                   <td>{s.received}</td>
                   <td>
-                    {s.correct}/{s.received} ·{" "}
-                    {Math.round((s.correct / s.received) * 100)}%
+                    {s.received > s.pending
+                      ? `${s.correct}/${s.received - s.pending} · ${Math.round((s.correct / (s.received - s.pending)) * 100)}%`
+                      : "—"}
+                    {!!s.pending && <small> · {s.pending} lượt chờ chấm</small>}
                   </td>
                 </tr>
               ))}
@@ -2374,7 +2640,11 @@ function TestReport({
       {detail && (
         <Modal title={`Bài làm · ${detail.name}`} close={() => setDetail(null)}>
           <p>
-            Mã {detail.variant} · {participantScore(detail).toFixed(1)}/10
+            Mã {detail.variant} ·{" "}
+            {participantScore(detail)?.toLocaleString("vi-VN", {
+              maximumFractionDigits: 2,
+            }) ?? "Chờ giáo viên chấm"}
+            {participantScore(detail) !== null && "/10"}
             {isPrototype() && " · Kết quả mô phỏng"}
           </p>
           <details className="test-question-stats">
@@ -2395,10 +2665,23 @@ function TestReport({
               <article key={q.id}>
                 <h3>Câu {i + 1}</h3>
                 <p>{q.stem}</p>
-                <p>
-                  Đã chọn: {q.choices[detail.answers[q.id]] ?? "Chưa trả lời"}
-                </p>
-                <p>Đáp án đúng: {q.choices[q.correct]}</p>
+                <ResponseReview
+                  question={q as StructuredQuestion}
+                  answer={detail.answers[q.id]}
+                  selections={detail.selections?.[q.id]}
+                  response={detail.responses?.[q.id]}
+                  correct={participantQuestionOutcome(detail, q) === "CORRECT"}
+                />
+                {q.kind === "ESSAY" && (
+                  <div className="notice">
+                    {detail.essayGrades?.[q.id]
+                      ? `Điểm giáo viên chấm: ${detail.essayGrades[q.id].score.toLocaleString("vi-VN")}/${q.weight || 1}`
+                      : "Chờ giáo viên chấm"}
+                    {detail.essayGrades?.[q.id]?.comment && (
+                      <p>{detail.essayGrades[q.id].comment}</p>
+                    )}
+                  </div>
+                )}
                 <small>{q.explanation}</small>
               </article>
             ))}

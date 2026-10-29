@@ -1438,6 +1438,9 @@ dialog:has(.question-browser) {
 .school-dialog .practice-confirm-actions .button {
   margin: 0;
 }
+.school-dialog .practice-confirm-actions:has(.button.primary) .button.secondary {
+  box-shadow: 0 4px 0 #d4e5ed;
+}
 
 /* Class context and roster are one workspace, without stacked introductory headings. */
 .teacher-class-workspace {

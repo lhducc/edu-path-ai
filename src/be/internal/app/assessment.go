@@ -88,7 +88,7 @@ func (a *App) SaveAssessment(ctx context.Context, u domain.User, id string, in A
 					return Fail(400, "VALIDATION", "Nguồn câu hỏi không thuộc bài học đã được xuất bản.")
 				}
 			}
-			if _, err := tx.Exec(ctx, "INSERT INTO questions(id,assessment_id,unit_id,stem,choices,correct,explanation,weight,difficulty,origin,source_ids,position,bank_version_id,shuffle_safe,group_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NULLIF($13,''),$14,$15)", ID(), id, q.UnitID, q.Stem, JSON(q.Choices), q.Correct, q.Explanation, q.Weight, q.Difficulty, q.Origin, JSON(q.SourceIDs), i, q.BankVersionID, q.ShuffleSafe, q.GroupID); err != nil {
+			if _, err := tx.Exec(ctx, "INSERT INTO questions(id,assessment_id,unit_id,stem,choices,correct,explanation,weight,difficulty,origin,source_ids,position,bank_version_id,shuffle_safe,group_id,correct_answers,kind,content) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,NULLIF($13,''),$14,$15,$16,$17,$18)", ID(), id, q.UnitID, q.Stem, JSON(questionChoices(q)), q.Correct, q.Explanation, q.Weight, q.Difficulty, q.Origin, JSON(q.SourceIDs), i, q.BankVersionID, q.ShuffleSafe, q.GroupID, JSON(nonNilChoices(q.CorrectAnswers)), q.EffectiveKind(), storedQuestionContent(q)); err != nil {
 				return err
 			}
 		}
@@ -97,7 +97,7 @@ func (a *App) SaveAssessment(ctx context.Context, u domain.User, id string, in A
 	return id, err
 }
 func questions(ctx context.Context, q Queryer, id string) ([]domain.Question, error) {
-	rows, err := q.Query(ctx, "SELECT id,unit_id,stem,choices,correct,explanation,weight,difficulty,source_ids,position,origin,COALESCE(bank_version_id,''),shuffle_safe,group_id FROM questions WHERE assessment_id=$1 ORDER BY position", id)
+	rows, err := q.Query(ctx, "SELECT id,unit_id,stem,choices,correct,explanation,weight,difficulty,source_ids,position,origin,COALESCE(bank_version_id,''),shuffle_safe,group_id,correct_answers,kind,content FROM questions WHERE assessment_id=$1 ORDER BY position", id)
 	if err != nil {
 		return nil, err
 	}
@@ -105,14 +105,20 @@ func questions(ctx context.Context, q Queryer, id string) ([]domain.Question, er
 	out := []domain.Question{}
 	for rows.Next() {
 		var v domain.Question
-		var choices, sources []byte
-		if err = rows.Scan(&v.ID, &v.UnitID, &v.Stem, &choices, &v.Correct, &v.Explanation, &v.Weight, &v.Difficulty, &sources, &v.Position, &v.Origin, &v.BankVersionID, &v.ShuffleSafe, &v.GroupID); err != nil {
+		var choices, sources, correctAnswers, content []byte
+		if err = rows.Scan(&v.ID, &v.UnitID, &v.Stem, &choices, &v.Correct, &v.Explanation, &v.Weight, &v.Difficulty, &sources, &v.Position, &v.Origin, &v.BankVersionID, &v.ShuffleSafe, &v.GroupID, &correctAnswers, &v.Kind, &content); err != nil {
+			return nil, err
+		}
+		if err = readQuestionContent(&v, content); err != nil {
 			return nil, err
 		}
 		if err = json.Unmarshal(choices, &v.Choices); err != nil {
 			return nil, err
 		}
 		json.Unmarshal(sources, &v.SourceIDs)
+		if err = json.Unmarshal(correctAnswers, &v.CorrectAnswers); err != nil {
+			return nil, err
+		}
 		out = append(out, v)
 	}
 	return out, rows.Err()
@@ -290,15 +296,17 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 	if _, err = a.DB.Exec(ctx, "UPDATE participants SET last_seen=now() WHERE session_id=$1 AND student_id=$2", id, u.ID); err != nil {
 		return nil, err
 	}
-	p, err := One(ctx, a.DB, "SELECT submitted_at,score,max_score FROM participants WHERE session_id=$1 AND student_id=$2", id, u.ID)
+	p, err := One(ctx, a.DB, "SELECT submitted_at,score,max_score,auto_score,auto_max_score,pending_count FROM participants WHERE session_id=$1 AND student_id=$2", id, u.ID)
 	if err != nil {
 		return nil, err
 	}
 	m["submitted_at"] = p["submitted_at"]
-	released := m["released_at"] != nil && p["submitted_at"] != nil && stringValue(m, "state") == "COMPLETED"
-	if released {
+	submitted := p["submitted_at"] != nil
+	reviewAllowed := submitted && m["review_released_at"] != nil && stringValue(m, "state") == "COMPLETED"
+	if submitted {
 		m["score"] = p["score"]
 		m["max_score"] = p["max_score"]
+		m["auto_score"], m["auto_max_score"], m["pending_count"] = p["auto_score"], p["auto_max_score"], p["pending_count"]
 	}
 	delete(m, "join_code")
 	if stringValue(m, "state") == "WAITING_ROOM" || stringValue(m, "state") == "CANCELLED" {
@@ -310,11 +318,11 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 	}
 	safe := []map[string]any{}
 	for _, v := range q {
-		item := map[string]any{"id": v.ID, "stem": v.Stem, "choices": v.Choices, "position": v.Position}
+		item := publicQuestion(v)
 		safe = append(safe, item)
 	}
 	m["questions"] = safe
-	ans, err := Rows(ctx, a.DB, "SELECT question_id,choice,revision,saved_at FROM answers WHERE session_id=$1 AND student_id=$2", id, u.ID)
+	ans, err := Rows(ctx, a.DB, "SELECT question_id,choice,selected_choices,response,revision,saved_at FROM answers WHERE session_id=$1 AND student_id=$2", id, u.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -323,7 +331,33 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 		return nil, err
 	}
 	selected := map[string]int{}
+	multiple := map[string][]int{}
+	responses := map[string]domain.QuestionResponse{}
 	for _, v := range ans {
+		if v["response"] != nil {
+			var response domain.QuestionResponse
+			if err = json.Unmarshal(JSON(v["response"]), &response); err != nil {
+				return nil, err
+			}
+			response, err = translateResponse(canonical, q, stringValue(v, "question_id"), response)
+			if err != nil {
+				return nil, err
+			}
+			v["response"] = response
+			responses[stringValue(v, "question_id")] = response
+		}
+		var values []int
+		if err = json.Unmarshal(JSON(v["selected_choices"]), &values); err != nil {
+			return nil, err
+		}
+		if len(values) > 0 {
+			values, err = translateSelections(canonical, q, stringValue(v, "question_id"), values)
+			if err != nil {
+				return nil, err
+			}
+			v["selected_choices"] = values
+			multiple[stringValue(v, "question_id")] = values
+		}
 		if v["choice"] != nil {
 			choice, e := translateChoice(canonical, q, stringValue(v, "question_id"), intValue(v, "choice"))
 			if e != nil {
@@ -334,8 +368,56 @@ func (a *App) Session(ctx context.Context, u domain.User, id string) (map[string
 		}
 	}
 	m["answers"] = ans
-	if released {
-		m["result"] = examResult(q, selected)
+	if submitted {
+		graded, err := Rows(ctx, a.DB, "SELECT question_id,score::float8 score,comment FROM essay_grades WHERE session_id=$1 AND student_id=$2", id, u.ID)
+		if err != nil {
+			return nil, err
+		}
+		scores := map[string]float64{}
+		comments := map[string]string{}
+		for _, g := range graded {
+			qid := stringValue(g, "question_id")
+			scores[qid] = numberValue(g["score"])
+			comments[qid] = stringValue(g, "comment")
+		}
+		result := examResultGraded(q, selected, multiple, responses, scores)
+		if !reviewAllowed {
+			result.Questions = []studentExamQuestionResult{}
+		}
+		m["result"] = result
+		m["questions"] = []map[string]any{}
+		m["answers"] = []map[string]any{}
+		if reviewAllowed {
+			review := []map[string]any{}
+			for _, question := range q {
+				keys := question.CorrectAnswers
+				if len(keys) == 0 {
+					keys = []int{question.Correct}
+				}
+				chosen := multiple[question.ID]
+				if value, ok := selected[question.ID]; ok {
+					chosen = []int{value}
+				}
+				item := publicQuestion(question)
+				item["explanation"] = question.Explanation
+				item["response"] = responses[question.ID]
+				switch question.EffectiveKind() {
+				case domain.ChoiceQuestion:
+					item["correctChoices"] = keys
+					item["selectedChoices"] = nonNilChoices(chosen)
+				case domain.TrueFalseQuestion:
+					item["statements"] = question.Statements
+				case domain.ShortAnswerQuestion:
+					item["acceptedAnswers"] = question.AcceptedAnswers
+				case domain.MatchingQuestion:
+					item["correctMatches"] = question.CorrectMatches
+				case domain.EssayQuestion:
+					item["earned"], item["possible"], item["teacherComment"] = scores[question.ID], question.Weight, comments[question.ID]
+				}
+				review = append(review, item)
+			}
+			m["review"] = review
+		}
 	}
 	return m, err
 }
@@ -359,7 +441,7 @@ func (a *App) SessionAction(ctx context.Context, u domain.User, id, action strin
 			_, err = tx.Exec(ctx, "UPDATE test_sessions SET state='IN_PROGRESS',started_at=now(),end_at=now()+make_interval(secs=>$2) WHERE id=$1", id, intValue(m, "duration_seconds"))
 			return err
 		case "close":
-			if stringValue(m, "state") == "COMPLETED" {
+			if state := stringValue(m, "state"); state == "COMPLETED" || state == "GRADING" {
 				return nil
 			}
 			if stringValue(m, "state") != "IN_PROGRESS" {
@@ -372,18 +454,26 @@ func (a *App) SessionAction(ctx context.Context, u domain.User, id, action strin
 			}
 			_, err = tx.Exec(ctx, "UPDATE test_sessions SET released_at=COALESCE(released_at,now()) WHERE id=$1", id)
 			return err
+		case "allow-review":
+			if stringValue(m, "state") != "COMPLETED" {
+				return InvalidState
+			}
+			_, err = tx.Exec(ctx, "UPDATE test_sessions SET review_released_at=COALESCE(review_released_at,now()) WHERE id=$1", id)
+			return err
 		}
 		return InvalidState
 	})
 }
 
 type AnswerInput struct {
-	Choice   int   `json:"choice"`
-	Revision int64 `json:"revision"`
+	Choice          int                      `json:"choice"`
+	SelectedChoices []int                    `json:"selectedChoices,omitempty"`
+	Revision        int64                    `json:"revision"`
+	Response        *domain.QuestionResponse `json:"response,omitempty"`
 }
 
 func (a *App) SaveAnswer(ctx context.Context, u domain.User, id, qid string, in AnswerInput) error {
-	if in.Choice < 0 || in.Choice > 3 || in.Revision < 1 {
+	if in.Choice < 0 || in.Choice > 25 || in.Revision < 1 {
 		return Fail(400, "VALIDATION", "Đáp án không hợp lệ.")
 	}
 	tx, err := a.DB.Begin(ctx)
@@ -420,11 +510,44 @@ func (a *App) SaveAnswer(ctx context.Context, u domain.User, id, qid string, in 
 	if err != nil {
 		return err
 	}
-	in.Choice, err = translateChoice(delivered, canonical, qid, in.Choice)
+	var single, responseValue any
+	for _, q := range delivered {
+		if q.ID == qid {
+			if q.EffectiveKind() != domain.ChoiceQuestion {
+				if in.Response == nil || in.Choice != 0 || len(in.SelectedChoices) > 0 {
+					return Fail(400, "VALIDATION", "Câu này cần trả lời theo đúng dạng câu hỏi.")
+				}
+				if e := q.ValidateResponse(in.Response); e != nil {
+					return Fail(400, "VALIDATION", e.Error())
+				}
+				translated, e := translateResponse(delivered, canonical, qid, *in.Response)
+				if e != nil {
+					return e
+				}
+				responseValue = JSON(translated)
+				continue
+			}
+			if in.Response != nil {
+				return Fail(400, "VALIDATION", "Câu trắc nghiệm cần chọn đáp án.")
+			}
+			if len(q.CorrectAnswers) > 0 {
+				if !validSelection(in.SelectedChoices, len(q.Choices)) {
+					return Fail(400, "VALIDATION", "Các đáp án đã chọn không hợp lệ.")
+				}
+				in.SelectedChoices, err = translateSelections(delivered, canonical, qid, in.SelectedChoices)
+			} else {
+				if len(in.SelectedChoices) > 0 {
+					return Fail(400, "VALIDATION", "Câu này chỉ chọn một đáp án.")
+				}
+				in.Choice, err = translateChoice(delivered, canonical, qid, in.Choice)
+				single = in.Choice
+			}
+		}
+	}
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO answers(session_id,student_id,question_id,choice,revision) VALUES($1,$2,$3,$4,$5) ON CONFLICT(session_id,student_id,question_id) DO UPDATE SET choice=EXCLUDED.choice,revision=EXCLUDED.revision,saved_at=now() WHERE answers.revision<EXCLUDED.revision`, id, u.ID, qid, in.Choice, in.Revision)
+	_, err = tx.Exec(ctx, `INSERT INTO answers(session_id,student_id,question_id,choice,revision,selected_choices,response) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(session_id,student_id,question_id) DO UPDATE SET choice=EXCLUDED.choice,selected_choices=EXCLUDED.selected_choices,response=EXCLUDED.response,revision=EXCLUDED.revision,saved_at=now() WHERE answers.revision<EXCLUDED.revision`, id, u.ID, qid, single, in.Revision, JSON(nonNilChoices(in.SelectedChoices)), responseValue)
 	if err != nil {
 		return err
 	}
@@ -442,29 +565,54 @@ func (a *App) grade(ctx context.Context, tx pgx.Tx, m map[string]any, student st
 	if err != nil {
 		return err
 	}
-	answers, err := Rows(ctx, tx, "SELECT question_id,choice FROM answers WHERE session_id=$1 AND student_id=$2 AND choice IS NOT NULL", m["id"], student)
+	answers, err := Rows(ctx, tx, "SELECT question_id,choice,selected_choices,response FROM answers WHERE session_id=$1 AND student_id=$2", m["id"], student)
 	if err != nil {
 		return err
 	}
 	selected := map[string]int{}
+	multiple := map[string][]int{}
+	responses := map[string]domain.QuestionResponse{}
 	for _, ans := range answers {
-		selected[stringValue(ans, "question_id")] = intValue(ans, "choice")
-	}
-	earned, max := domain.Grade(q, selected)
-	for _, v := range q {
-		score := 0
-		if choice, ok := selected[v.ID]; ok && choice == v.Correct {
-			score = v.Weight
+		if ans["response"] != nil {
+			var response domain.QuestionResponse
+			if err = json.Unmarshal(JSON(ans["response"]), &response); err != nil {
+				return err
+			}
+			responses[stringValue(ans, "question_id")] = response
 		}
+		if ans["choice"] != nil {
+			selected[stringValue(ans, "question_id")] = intValue(ans, "choice")
+		}
+		var values []int
+		if err = json.Unmarshal(JSON(ans["selected_choices"]), &values); err != nil {
+			return err
+		}
+		multiple[stringValue(ans, "question_id")] = values
+	}
+	earned, max, pending := domain.GradeResponses(q, selected, multiple, responses)
+	total := max
+	for _, v := range q {
+		if v.EffectiveKind() == domain.EssayQuestion {
+			total += v.Weight
+			continue
+		}
+		choice, ok := selected[v.ID]
+		var response *domain.QuestionResponse
+		if r, present := responses[v.ID]; present {
+			response = &r
+		}
+		score := v.Evaluate(choice, multiple[v.ID], ok, response).Earned
 		if _, err = tx.Exec(ctx, "INSERT INTO mastery_evidence(student_id,question_id,session_id,unit_id,earned,possible) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING", student, v.ID, m["id"], v.UnitID, score, v.Weight); err != nil {
 			return err
 		}
 	}
-	_, err = tx.Exec(ctx, "UPDATE participants SET submitted_at=now(),score=$3,max_score=$4 WHERE session_id=$1 AND student_id=$2", m["id"], student, earned, max)
+	_, err = tx.Exec(ctx, "UPDATE participants SET submitted_at=now(),auto_score=$3::numeric,auto_max_score=$4::numeric,pending_count=$5::int,score=CASE WHEN $5::int=0 THEN $3::numeric ELSE NULL END,max_score=$6::numeric WHERE session_id=$1 AND student_id=$2", m["id"], student, earned, max, pending, total)
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, "UPDATE learning_paths SET status='COMPLETED' WHERE student_id=$1 AND status='REASSESSMENT' AND reassessment_session_id=$2", student, m["id"])
+	if pending == 0 {
+		_, err = tx.Exec(ctx, "UPDATE learning_paths SET status='COMPLETED' WHERE student_id=$1 AND status='REASSESSMENT' AND reassessment_session_id=$2", student, m["id"])
+	}
 	return err
 }
 func (a *App) Submit(ctx context.Context, u domain.User, id string) error {
@@ -505,7 +653,7 @@ func (a *App) closeSession(ctx context.Context, tx pgx.Tx, m map[string]any) err
 			return err
 		}
 	}
-	_, err = tx.Exec(ctx, "UPDATE test_sessions SET state='COMPLETED' WHERE id=$1", m["id"])
+	_, err = tx.Exec(ctx, "UPDATE test_sessions SET state=CASE WHEN EXISTS(SELECT 1 FROM participants WHERE session_id=$1 AND pending_count>0) THEN 'GRADING' ELSE 'COMPLETED' END WHERE id=$1", m["id"])
 	return err
 }
 
@@ -545,7 +693,12 @@ func (a *App) Event(ctx context.Context, u domain.User, id string, in EventInput
 	if !allowed[in.Type] || len(in.ID) != 32 || in.ClientAt.IsZero() {
 		return Fail(400, "VALIDATION", "Sự kiện không hợp lệ.")
 	}
-	m, teacher, err := a.sessionScope(ctx, a.DB, u, id, false)
+	tx, err := a.DB.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	m, teacher, err := a.sessionScope(ctx, tx, u, id, true)
 	if err != nil {
 		return err
 	}
@@ -555,8 +708,24 @@ func (a *App) Event(ctx context.Context, u domain.User, id string, in EventInput
 	if stringValue(m, "state") != "IN_PROGRESS" {
 		return nil
 	}
-	_, err = a.DB.Exec(ctx, "INSERT INTO suspicious_events(id,session_id,student_id,type,client_at) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING", in.ID, id, u.ID, in.Type, in.ClientAt)
-	return err
+	var submitted *time.Time
+	if err = tx.QueryRow(ctx, "SELECT submitted_at FROM participants WHERE session_id=$1 AND student_id=$2 FOR UPDATE", id, u.ID).Scan(&submitted); err != nil {
+		return err
+	}
+	if submitted != nil || !asTime(m["end_at"]).After(time.Now()) {
+		return nil
+	}
+	tag, err := tx.Exec(ctx, "INSERT INTO suspicious_events(id,session_id,student_id,type,client_at) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING", in.ID, id, u.ID, in.Type, in.ClientAt)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return nil
+	}
+	if err = a.applyCollectionRule(ctx, tx, u, m, in.Type); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
 }
 func (a *App) Analytics(ctx context.Context, u domain.User, id string) (map[string]any, error) {
 	m, teacher, err := a.sessionScope(ctx, a.DB, u, id, false)

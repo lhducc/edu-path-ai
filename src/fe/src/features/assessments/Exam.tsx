@@ -21,7 +21,11 @@ import type { Context } from "../../app/App";
 import { useFocusMode } from "../../app/useFocusMode";
 import { QuizTakingTemplate } from "../../shared/quiz/QuizTakingTemplate";
 import { ExamSaveStatus } from "./ExamSaveStatus";
-import { StudentExamResult, type ExamResult } from "./StudentExamResult";
+import { StudentExamResultModal, type ExamResult } from "./StudentExamResult";
+import {
+  answeredQuestions,
+  type QuestionResponse,
+} from "../../shared/quiz/questionResponses";
 const previewQuestions = [
   {
     id: "pq1",
@@ -55,16 +59,30 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   const [index, setIndex] = useState(0);
   const [loadError, setLoadError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [resultOpen, setResultOpen] = useState(true);
+  useEffect(() => setResultOpen(true), [id]);
   useFocusMode(
     session?.state === "IN_PROGRESS" &&
       !session?.admission_status &&
       !session?.submitted_at,
   );
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [selections, setSelections] = useState<Record<string, number[]>>({});
+  const [responses, setResponses] = useState<Record<string, QuestionResponse>>(
+    {},
+  );
   const [flags, setFlags] = useState<Record<string, boolean>>({});
   const [clearing, setClearing] = useState(false);
   const [pending, setPending] = useState<
-    Record<string, { choice: number; revision: number }>
+    Record<
+      string,
+      {
+        choice?: number;
+        selectedChoices?: number[];
+        response?: QuestionResponse;
+        revision: number;
+      }
+    >
   >({});
   const pendingRef = useRef(pending);
   const [saving, setSaving] = useState(false);
@@ -82,6 +100,7 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   const [now, setNow] = useState(Date.now());
   const offset = useRef(0);
   const away = useRef(false);
+  const eventSerial = useRef(Promise.resolve());
   const serial = useRef(Promise.resolve());
   const latestRevision = useRef(Date.now());
   const hydrated = useRef(false);
@@ -93,14 +112,21 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
     if (s.server_now) offset.current = Date.parse(s.server_now) - Date.now();
     if (!hydrated.current && s.answers) {
       const restored: Record<string, number> = {};
+      const restoredSelections: Record<string, number[]> = {};
+      const restoredResponses: Record<string, QuestionResponse> = {};
       for (const a of s.answers) {
         if (a.choice !== null) restored[a.question_id] = a.choice;
+        if (a.selected_choices?.length)
+          restoredSelections[a.question_id] = a.selected_choices;
+        if (a.response) restoredResponses[a.question_id] = a.response;
         latestRevision.current = Math.max(
           latestRevision.current,
           Number(a.revision),
         );
       }
       setAnswers(restored);
+      setSelections(restoredSelections);
+      setResponses(restoredResponses);
       hydrated.current = true;
     }
   }, []);
@@ -174,11 +200,19 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
       )
         return;
       const eventId = crypto.randomUUID().replaceAll("-", "");
-      void api(`/sessions/${id}/events`, "POST", {
-        id: eventId,
-        type,
-        clientAt: new Date().toISOString(),
-      }).catch(() => {});
+      const clientAt = new Date().toISOString();
+      eventSerial.current = eventSerial.current
+        .then(() =>
+          api(`/sessions/${id}/events`, "POST", {
+            id: eventId,
+            type,
+            clientAt,
+          }),
+        )
+        .then(
+          () => {},
+          () => {},
+        );
     },
     [
       id,
@@ -189,6 +223,9 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
     ],
   );
   useEffect(() => {
+    // Restore a focus boundary after reload before recording the next departure.
+    away.current = document.hidden;
+    sendEvent(document.hidden ? "TAB_BLUR" : "FOCUS_RETURN");
     const reportAway = (value: boolean) => {
       if (away.current === value) return;
       away.current = value;
@@ -242,6 +279,35 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
     setAnswers((old) => ({ ...old, [qid]: choice }));
     if (ctx.preview) return;
     const value = { choice, revision: ++latestRevision.current };
+    setPending((old) => {
+      const next = { ...old, [qid]: value };
+      pendingRef.current = next;
+      return next;
+    });
+    savePending();
+  }
+  function chooseMultiple(qid: string, values: number[]) {
+    if (!values.length) {
+      void clearQuestion(qid);
+      return;
+    }
+    setSelections((old) => ({ ...old, [qid]: values }));
+    if (ctx.preview) return;
+    const value = {
+      selectedChoices: values,
+      revision: ++latestRevision.current,
+    };
+    setPending((old) => {
+      const next = { ...old, [qid]: value };
+      pendingRef.current = next;
+      return next;
+    });
+    savePending();
+  }
+  function chooseResponse(qid: string, response: QuestionResponse) {
+    setResponses((old) => ({ ...old, [qid]: response }));
+    if (ctx.preview) return;
+    const value = { response, revision: ++latestRevision.current };
     setPending((old) => {
       const next = { ...old, [qid]: value };
       pendingRef.current = next;
@@ -363,18 +429,6 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   }
   if (session.state === "CANCELLED")
     return <Empty title="Phòng kiểm tra đã được hủy" />;
-  if (
-    session.state === "COMPLETED" &&
-    session.submitted_at &&
-    session.released_at &&
-    session.result
-  )
-    return (
-      <StudentExamResult
-        session={session as Row & { result: ExamResult }}
-        onBack={() => ctx.navigate("profile")}
-      />
-    );
   if (session.state === "WAITING_ROOM")
     return (
       <div className="exam-state-page">
@@ -388,6 +442,13 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
             Em hãy giữ trang này mở và chuẩn bị sẵn sàng.
           </p>
           <span className="spinner" />
+          {!!session.auto_collect_after && (
+            <div className="join-note">
+              <ShieldCheck size={20} />
+              Bài làm sẽ được tự thu sau {session.auto_collect_after} lần rời
+              màn hình.
+            </div>
+          )}
           <div className="join-note">
             <ShieldCheck size={20} />
             Câu hỏi chỉ được gửi khi giáo viên bắt đầu.
@@ -398,6 +459,12 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   if (session.submitted_at || session.state === "COMPLETED")
     return (
       <div className="exam-state-page">
+        {session.submitted_at && session.result && resultOpen && (
+          <StudentExamResultModal
+            session={session as Row & { result: ExamResult }}
+            close={() => setResultOpen(false)}
+          />
+        )}
         <section className="panel waiting-room">
           <div className="exam-submitted-icon" aria-hidden="true">
             <CheckCheck size={40} />
@@ -412,13 +479,21 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
               ? "Các lựa chọn vừa rồi chỉ dùng để thử thiết kế, không tạo kết quả học tập."
               : session.released_at
                 ? "Giáo viên đã công bố kết quả. Em có thể xem trong mục Tiến bộ."
-                : "Giáo viên sẽ công bố kết quả sau khi xem xét bài làm."}
+                : "Bài làm của em đã được ghi nhận."}
           </p>
           {Object.keys(pending).length > 0 && (
             <p className="danger-note">
               Có đáp án chưa kịp lưu trước khi hết giờ. Bài làm chỉ tính các đáp
               án đã lưu thành công.
             </p>
+          )}
+          {session.result && (
+            <button
+              className="button secondary"
+              onClick={() => setResultOpen(true)}
+            >
+              Xem kết quả
+            </button>
           )}
           <button
             className="button primary"
@@ -433,9 +508,14 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
   const questions: Row[] = session.questions || [];
   const question = questions[index];
   if (!question) return <Empty title="Chưa có câu hỏi được phép hiển thị" />;
-  const answered = questions.filter((q) => answers[q.id] !== undefined).length;
+  const answered = questions.filter(
+    (q) =>
+      answeredQuestions(answers, selections, responses)[q.id] !== undefined,
+  ).length;
   async function clearAnswer() {
-    const qid = question.id;
+    await clearQuestion(question.id);
+  }
+  async function clearQuestion(qid: string) {
     setClearing(true);
     try {
       if (!ctx.preview) {
@@ -455,6 +535,16 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
         delete next[qid];
         return next;
       });
+      setSelections((old) => {
+        const next = { ...old };
+        delete next[qid];
+        return next;
+      });
+      setResponses((old) => {
+        const next = { ...old };
+        delete next[qid];
+        return next;
+      });
     } catch (error) {
       ctx.notify((error as Error).message);
     } finally {
@@ -466,7 +556,12 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
       <div className="exam-heading">
         <div>
           <h1>{session.title}</h1>
-          <p>{questions.length} câu hỏi · Chọn một đáp án đúng</p>
+          <p>{questions.length} câu hỏi</p>
+          {!!session.auto_collect_after && (
+            <Badge tone="amber">
+              Tự thu sau {session.auto_collect_after} lần rời màn hình
+            </Badge>
+          )}
         </div>
         <div className="exam-timer" aria-label={`Còn ${timeLabel(seconds)}`}>
           <Clock3 size={20} />
@@ -480,10 +575,14 @@ export function Exam({ ctx, id }: { ctx: Context; id: string }) {
         }
         index={index}
         answers={answers}
+        selections={selections}
+        onSelections={chooseMultiple}
+        responses={responses}
+        onResponse={chooseResponse}
         flags={flags}
         onQuestionChange={setIndex}
         onAnswer={choose}
-        onClear={ctx.preview || ctx.prototype ? clearAnswer : undefined}
+        onClear={clearAnswer}
         onFlag={() =>
           setFlags((previous) => ({
             ...previous,

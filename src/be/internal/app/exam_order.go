@@ -9,7 +9,7 @@ import (
 	"regexp"
 )
 
-var positionalChoice = regexp.MustCompile(`(?i)(đáp án|phương án|cả|câu)\s+[ABCD](\b|\s)|[ABCD]\s+(và|hoặc)\s+[ABCD]|tất cả.*trên|các.*trên.*đúng`)
+var positionalChoice = regexp.MustCompile(`(?i)(đáp án|phương án|cả|câu)\s+[A-Z](\b|\s)|(^|\s)[A-Z]\s+(và|hoặc)\s+[A-Z]($|\s|[.,;:!?])|tất cả.*trên|các.*trên.*đúng`)
 
 func permute[T any](items []T) error {
 	for i := len(items) - 1; i > 0; i-- {
@@ -32,6 +32,9 @@ func shuffleExam(qs []domain.Question, questionOrder, choiceOrder bool) ([]domai
 	for i := range out {
 		q := &out[i]
 		q.Position = i
+		if q.EffectiveKind() != domain.ChoiceQuestion && q.EffectiveKind() != domain.MatchingQuestion {
+			continue
+		}
 		if !choiceOrder || !q.ShuffleSafe || q.GroupID != "" {
 			continue
 		}
@@ -44,15 +47,45 @@ func shuffleExam(qs []domain.Question, questionOrder, choiceOrder bool) ([]domai
 		if positional {
 			continue
 		}
-		original := q.Choices[q.Correct]
+		original := ""
+		if q.EffectiveKind() == domain.ChoiceQuestion {
+			original = q.Choices[q.Correct]
+		}
+		originalMatches := map[string]string{}
+		for id, index := range q.CorrectMatches {
+			originalMatches[id] = q.Choices[index]
+		}
+		originalCorrect := map[string]bool{}
+		for _, index := range q.CorrectAnswers {
+			originalCorrect[q.Choices[index]] = true
+		}
 		q.Choices = append([]string{}, q.Choices...)
 		if err := permute(q.Choices); err != nil {
 			return nil, err
 		}
 		for j, c := range q.Choices {
-			if c == original {
+			if q.EffectiveKind() == domain.ChoiceQuestion && c == original {
 				q.Correct = j
 			}
+		}
+		if len(originalMatches) > 0 {
+			q.CorrectMatches = map[string]int{}
+			for id, text := range originalMatches {
+				for j, c := range q.Choices {
+					if c == text {
+						q.CorrectMatches[id] = j
+					}
+				}
+			}
+		}
+		if len(originalCorrect) > 0 {
+			q.CorrectAnswers = []int{}
+			for j, c := range q.Choices {
+				if originalCorrect[c] {
+					q.CorrectAnswers = append(q.CorrectAnswers, j)
+				}
+			}
+			q.Correct = q.CorrectAnswers[0]
 		}
 	}
 	return out, nil
@@ -100,11 +133,14 @@ func (a *App) deliveredQuestions(ctx context.Context, db Queryer, session map[st
 
 // Answer storage is canonical so existing scoring, mastery and teacher reports agree.
 func translateChoice(from, to []domain.Question, id string, choice int) (int, error) {
-	if choice < 0 || choice > 3 {
+	if choice < 0 {
 		return 0, Forbidden
 	}
 	for _, q := range from {
 		if q.ID == id {
+			if choice >= len(q.Choices) {
+				return 0, Forbidden
+			}
 			for _, target := range to {
 				if target.ID == id {
 					for i, c := range target.Choices {

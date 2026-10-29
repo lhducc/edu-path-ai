@@ -30,6 +30,7 @@ export function navigationParent(page: string) {
   if (page === "assignments") return "users";
   if (page === "accounts" || page === "parents") return "intake";
   if (page === "test-room") return "test-plans";
+  if (page === "exam-author") return "test-plans";
   return page;
 }
 

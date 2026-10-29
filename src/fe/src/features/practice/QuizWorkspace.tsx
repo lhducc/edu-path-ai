@@ -1,3 +1,17 @@
+import { practiceCounts, practiceCountLabel } from "./practiceCounts";
+import { QuestionKnowledgeFields } from "../../shared/quiz/QuestionKnowledgeFields";
+import { QuestionDraftFields } from "../../shared/quiz/QuestionDraftFields";
+import { matchesQuestionType } from "../../shared/quiz/QuestionTypeFilter";
+import { NumberInput } from "../../shared/ui/NumberInput";
+import {
+  QuestionReviewWorkspace,
+  questionGroups,
+  QuestionGroupNavigation,
+  questionNeedsReview,
+} from "../../shared/quiz/QuestionReviewWorkspace";
+import "./DeckComposer.css";
+import { DeckStructureSettings } from "./DeckStructureSettings";
+import { Settings2, Pencil } from "lucide-react";
 import { AIQuestionSource } from "./AIQuestionSource";
 import { WordQuestionImport } from "./WordQuestionImport";
 import { AIFeedback } from "../assistant/AIFeedback";
@@ -25,43 +39,150 @@ import {
 } from "../../shared/ui/components";
 import { Teacher } from "../learning/Workspace";
 import { prototype } from "../../preview/prototype";
-import {
-  QuestionBrowser,
-  QuestionDetail,
-  bankQuestionForBrowser,
-} from "./QuestionBrowser";
+import { QuestionBrowser, bankQuestionForBrowser } from "./QuestionBrowser";
 import { QuizTakingTemplate } from "../../shared/quiz/QuizTakingTemplate";
 
 import { useFocusMode } from "../../app/useFocusMode";
+import { PracticeReport } from "./PracticeReport";
+import { PracticeStartModal } from "./PracticeStartModal";
+import { PracticeHistory } from "./PracticeHistory";
+import { PracticeExplanationPanel } from "./PracticeExplanationPanel";
+import { TeacherExplanationEditor } from "./TeacherExplanationEditor";
+import { QuestionExplanation } from "../../shared/quiz/QuestionExplanation";
+import {
+  pointsTotal,
+  toTenPoints,
+  pointsLabel,
+} from "../../shared/quiz/questionPoints";
+import { PracticeAnswerFeedback } from "./PracticeAnswerFeedback";
+import {
+  answeredQuestions,
+  isStructured,
+  responseComplete,
+  responseAnswered,
+  responseOutcome,
+  type QuestionResponse,
+  type StructuredQuestion,
+} from "../../shared/quiz/questionResponses";
+import { ResponseReview } from "../../shared/quiz/ResponseReview";
+
+export function hasUnsavedDeckChanges(draft: Row, saved: Row | null) {
+  return !saved || JSON.stringify(draft) !== JSON.stringify(saved);
+}
 
 // Authoring and practice share the API contract with the isolated preview adapter.
 export function QuizWorkspace({
   ctx,
   teacher = false,
   onFocusChange,
+  purpose = "PRACTICE",
+  initialCreating = false,
+  embeddedTest = false,
+  onOpenTest,
 }: {
   ctx: Context;
   teacher?: boolean;
   onFocusChange?: (active: boolean) => void;
+  purpose?: "PRACTICE" | "TEST";
+  initialCreating?: boolean;
+  embeddedTest?: boolean;
+  onOpenTest?: (deck: Row) => void;
 }) {
   const [decks, setDecks] = useState<Row[]>([]);
   const [deliveries, setDeliveries] = useState<Row[]>([]);
   const [attempts, setAttempts] = useState<Row[]>([]);
   const [editing, setEditing] = useState<Row | null>(null);
+  const savedDeck = useRef<Row | null>(null);
+  function beginEditing(deck: Row) {
+    savedDeck.current = deck.id ? structuredClone(deck) : null;
+    setEditing(structuredClone(deck));
+  }
+  function closeEditor() {
+    if (editing && hasUnsavedDeckChanges(editing, savedDeck.current))
+      setConfirmClose(true);
+    else setEditing(null);
+  }
   const [source, setSource] = useState("");
+  const [creating, setCreating] = useState(initialCreating);
+  const [draftTitle, setDraftTitle] = useState("");
+  const [structureOpen, setStructureOpen] = useState(false);
+  const [beforeStructure, setBeforeStructure] = useState<Row | null>(null);
+  const afterStructure = useRef<Row[] | null>(null);
   const [questionIndex, setQuestionIndex] = useState(0);
+  const [questionTab, setQuestionTab] = useState("answers");
+  const composerScroll = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    composerScroll.current?.scrollTo({ top: 0 });
+  }, [questionIndex, editing?.questions[questionIndex]?.id]);
   const [previewAll, setPreviewAll] = useState(false);
+
   const [confirmClose, setConfirmClose] = useState(false);
   useEffect(() => {
     if (!editing) {
       setQuestionIndex(0);
+      setQuestionTab("answers");
       setPreviewAll(false);
+      setBeforeStructure(null);
     }
   }, [!!editing]);
   const [assigning, setAssigning] = useState<Row | null>(null);
+  const [reporting, setReporting] = useState<Row | null>(null);
+  const visibleDecks = decks.filter(
+    (d) => (d.intendedUse || "PRACTICE") === purpose,
+  );
   const [active, setActive] = useState<Row | null>(null);
+  const [starting, setStarting] = useState<Row | null>(null);
+  const [pendingRun, setPendingRun] = useState<Row | null>(null);
+  const [checks, setChecks] = useState<Record<string, Row>>({});
+  const checkSequence = useRef<Record<string, number>>({});
+  async function checkChoice(
+    id: string,
+    choice: number | undefined,
+    values: number[] | undefined,
+    response?: QuestionResponse,
+  ) {
+    if (active?.mode !== "STUDY") return;
+    const sequence = (checkSequence.current[id] || 0) + 1;
+    checkSequence.current[id] = sequence;
+    if (
+      choice === undefined &&
+      !values?.length &&
+      !responseAnswered(response)
+    ) {
+      setChecks((old) => ({ ...old, [id]: {} }));
+      return;
+    }
+    const signature = JSON.stringify(response || values || [choice]);
+    setChecks((old) => ({ ...old, [id]: { signature, loading: true } }));
+    try {
+      const saved = await api<Row>(
+        `/practice-runs/${active.runId}/check`,
+        "POST",
+        {
+          questionId: id,
+          ...(response
+            ? { response }
+            : values
+              ? { selections: values }
+              : { choice }),
+        },
+      );
+      if (checkSequence.current[id] === sequence)
+        setChecks((old) => ({ ...old, [id]: { ...saved, signature } }));
+    } catch (error) {
+      if (checkSequence.current[id] === sequence)
+        setChecks((old) => ({
+          ...old,
+          [id]: { signature, error: (error as Error).message },
+        }));
+    }
+  }
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [selections, setSelections] = useState<Record<string, number[]>>({});
+  const [responses, setResponses] = useState<Record<string, QuestionResponse>>(
+    {},
+  );
   const [flags, setFlags] = useState<Record<string, boolean>>({});
   const [result, setResult] = useState<Row | null>(null);
   const attemptRequest = useRef(crypto.randomUUID());
@@ -73,7 +194,15 @@ export function QuizWorkspace({
         behavior: "instant",
       });
   }, [result]);
-  useFocusMode(!!active && !result && !teacher, onFocusChange);
+  useFocusMode(
+    !!active && !result && !teacher,
+    teacher ? undefined : onFocusChange,
+  );
+  useEffect(() => {
+    if (!teacher) return;
+    onFocusChange?.(!!editing);
+    return () => onFocusChange?.(false);
+  }, [teacher, !!editing, onFocusChange]);
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -82,6 +211,8 @@ export function QuizWorkspace({
     setActive(null);
     setResult(null);
     setAnswers({});
+    setSelections({});
+    setResponses({});
     setFlags({});
     setConfirmLeave(false);
   }
@@ -94,6 +225,28 @@ export function QuizWorkspace({
     setDecks(d);
     setDeliveries(a);
     setAttempts(h);
+    if (!teacher) {
+      const current = await api<Row>("/practice-runs/current");
+      setPendingRun(current.id ? current : null);
+    }
+  }
+  async function startRun(delivery: Row, mode: string) {
+    const requestId = crypto.randomUUID();
+    const saved = await api<Row>("/practice-runs", "POST", {
+      deliveryId: delivery.id,
+      requestId,
+      mode,
+    });
+    attemptRequest.current = requestId;
+    setActive({ ...delivery, runId: saved.id, mode });
+    setStarting(null);
+    setActiveQuestionIndex(0);
+    setAnswers({});
+    setSelections({});
+    setResponses({});
+    setFlags({});
+    setChecks({});
+    setResult(null);
   }
   useEffect(() => {
     load().catch((e) => ctx.notify(e.message));
@@ -123,9 +276,37 @@ export function QuizWorkspace({
     );
   }
   if (active && !teacher) {
-    const completed = Object.keys(answers).length;
+    const resultCounts = result
+      ? practiceCounts({
+          ...result,
+          questions: active.questions,
+          answers,
+          selections,
+          responses,
+        })
+      : null;
+    const completed = Object.keys(
+      answeredQuestions(answers, selections, responses),
+    ).length;
+    const allComplete = active.questions.every(
+      (question: StructuredQuestion) =>
+        isStructured(question)
+          ? responseComplete(question, responses[question.id])
+          : answeredQuestions(answers, selections)[question.id] !== undefined,
+    );
     const currentQuestion = active.questions[activeQuestionIndex];
     const q = currentQuestion;
+    const checked =
+      active.mode === "STUDY" &&
+      checks[q.id]?.signature !== undefined &&
+      checks[q.id]?.signature ===
+        JSON.stringify(
+          isStructured(q)
+            ? responses[q.id]
+            : selections[q.id] || [answers[q.id]],
+        )
+        ? checks[q.id]
+        : null;
     return (
       <div className={result ? "practice-result" : "practice-workspace"}>
         <span ref={resultTop} aria-hidden="true" />
@@ -152,49 +333,56 @@ export function QuizWorkspace({
               <span className="result-medallion">
                 <Check size={30} />
               </span>
-              <h2>Em đã hoàn thành bài ôn!</h2>
+              <h2>
+                {active.mode === "SELF_TEST"
+                  ? "Em đã hoàn thành lượt tự kiểm tra!"
+                  : "Em đã hoàn thành bài ôn!"}
+              </h2>
               {!ctx.prototype && (
                 <AIFeedback key={result.id} attemptId={result.id} />
               )}
-              <strong className="result-number">
-                {result.score}
-                <small>/{result.total} câu đúng</small>
-              </strong>
               <div
-                className="result-meter"
-                role="meter"
-                aria-label="Tỷ lệ câu đúng"
-                aria-valuenow={result.score}
-                aria-valuemin={0}
-                aria-valuemax={result.total}
+                className="practice-result-counts"
+                role="group"
+                aria-label="Kết quả ôn luyện"
               >
-                <span
-                  style={{
-                    width: `${result.total ? (result.score / result.total) * 100 : 0}%`,
-                  }}
-                />
+                <div className="is-correct">
+                  <strong>{resultCounts!.correctCount}</strong>
+                  <span>Câu đúng</span>
+                </div>
+                <div className="is-wrong">
+                  <strong>{resultCounts!.wrongCount}</strong>
+                  <span>Câu sai</span>
+                </div>
+                <div>
+                  <strong>{resultCounts!.unansweredCount}</strong>
+                  <span>Chưa trả lời</span>
+                </div>
               </div>
               <p>
-                {result.score === result.total
+                {resultCounts!.correctCount === result.total
                   ? "Em đã trả lời đúng tất cả câu hỏi. Tiếp tục giữ nhịp học nhé!"
                   : "Cùng xem lại những câu cần củng cố để hiểu bài hơn nhé."}
               </p>
               <button
                 className="button primary"
-                onClick={() => {
-                  setAnswers({});
-                  setFlags({});
-                  attemptRequest.current = crypto.randomUUID();
-                  setResult(null);
-                  setActiveQuestionIndex(0);
-                }}
+                disabled={busy}
+                onClick={() =>
+                  void run(() => startRun(active, active.mode || "STUDY"))
+                }
               >
                 Luyện tập lại
               </button>
             </section>
             <section className="result-answers" aria-label="Xem lại bài ôn">
               {active.questions.map((q: Row, i: number) => {
-                const correct = answers[q.id] === q.correct;
+                const outcome = responseOutcome(
+                  q as StructuredQuestion,
+                  answers[q.id],
+                  selections[q.id],
+                  responses[q.id],
+                );
+                const correct = outcome === "CORRECT";
                 return (
                   <article
                     className={`panel answer-review ${correct ? "answer-correct" : "answer-retry"}`}
@@ -203,25 +391,45 @@ export function QuizWorkspace({
                     <div className="card-heading">
                       <strong>Câu {i + 1}</strong>
                       <Badge tone={correct ? "green" : "amber"}>
-                        {correct ? "✓ Chính xác" : "↻ Cần xem lại"}
+                        {correct
+                          ? "✓ Chính xác"
+                          : outcome === "UNANSWERED"
+                            ? "Chưa trả lời"
+                            : "Sai · Cần xem lại"}
                       </Badge>
                     </div>
                     <h3>{q.stem}</h3>
-                    <div className="review-selection">
-                      <small>
-                        {correct ? "Em đã chọn đúng" : "Lựa chọn của em"}
-                      </small>
-                      <p>{q.choices[answers[q.id]]}</p>
-                    </div>
-                    {!correct && (
-                      <div className="review-selection correct">
-                        <small>Đáp án đúng</small>
-                        <p>{q.choices[q.correct]}</p>
-                      </div>
-                    )}
+                    <ResponseReview
+                      question={q as StructuredQuestion}
+                      response={responses[q.id]}
+                      answer={answers[q.id]}
+                      selections={selections[q.id]}
+                      correct={correct}
+                    />
                     <div className="explanation">
-                      <strong>Vì sao?</strong>
-                      <p>{q.explanation}</p>
+                      {active.runId ? (
+                        <PracticeExplanationPanel
+                          runId={active.runId}
+                          deliveryId={active.id}
+                          question={{ id: q.id, stem: q.stem }}
+                          number={i + 1}
+                          initialExplanation={
+                            q.explanation?.trim()
+                              ? {
+                                  text: q.explanation,
+                                  source:
+                                    q.explanationOrigin === "AI_ASSISTED"
+                                      ? "TEACHER_REVIEWED_AI"
+                                      : "TEACHER",
+                                }
+                              : undefined
+                          }
+                        />
+                      ) : q.explanation?.trim() ? (
+                        <QuestionExplanation text={q.explanation} />
+                      ) : (
+                        <p>Chưa có giải thích sẵn.</p>
+                      )}
                     </div>
                   </article>
                 );
@@ -231,23 +439,84 @@ export function QuizWorkspace({
         ) : (
           <QuizTakingTemplate
             kind="practice"
-            assistantAvailable={true}
+            assistantAvailable={active.mode !== "SELF_TEST"}
+            assistantContent={
+              active.mode === "STUDY" && (
+                <PracticeExplanationPanel
+                  key={active.runId}
+                  runId={active.runId}
+                  deliveryId={active.id}
+                  question={q}
+                  number={activeQuestionIndex + 1}
+                />
+              )
+            }
+            assistantLockedMessage={
+              active.mode === "SELF_TEST"
+                ? "AI tạm khóa trong lượt Tự kiểm tra. Em có thể xem giải thích sau khi nộp."
+                : undefined
+            }
             deliveryId={active.id}
             questions={active.questions}
             index={activeQuestionIndex}
             answers={answers}
+            selections={selections}
+            responses={responses}
+            onResponse={(id, response) => {
+              setResponses((old) => ({ ...old, [id]: response }));
+              setChecks((old) => ({ ...old, [id]: {} }));
+            }}
+            onResponseCommit={(id, response) =>
+              void checkChoice(id, undefined, undefined, response)
+            }
+            onSelections={(id, values) => {
+              setSelections((old) => ({ ...old, [id]: values }));
+              void checkChoice(id, undefined, values);
+            }}
             flags={flags}
             onQuestionChange={setActiveQuestionIndex}
-            onAnswer={(id, choice) =>
-              setAnswers((previous) => ({ ...previous, [id]: choice }))
+            onAnswer={(id, choice) => {
+              setAnswers((previous) => ({ ...previous, [id]: choice }));
+              void checkChoice(id, choice, undefined);
+            }}
+            answerState={
+              checked && !checked.loading && !checked.error
+                ? checked.correct
+                  ? "correct"
+                  : "incorrect"
+                : undefined
             }
-            onClear={() =>
+            answerFeedback={
+              checked && (
+                <PracticeAnswerFeedback
+                  key={`${q.id}:${checked.signature}:${!!checked.loading}`}
+                  correct={checked.correct}
+                  partial={checked.partial}
+                  loading={checked.loading}
+                  error={checked.error}
+                />
+              )
+            }
+            onClear={() => {
+              setResponses((old) => {
+                const next = { ...old };
+                delete next[q.id];
+                return next;
+              });
+              checkSequence.current[q.id] =
+                (checkSequence.current[q.id] || 0) + 1;
+              setChecks((old) => ({ ...old, [q.id]: {} }));
+              setSelections((old) => {
+                const next = { ...old };
+                delete next[q.id];
+                return next;
+              });
               setAnswers((previous) => {
                 const next = { ...previous };
                 delete next[q.id];
                 return next;
-              })
-            }
+              });
+            }}
             onFlag={() =>
               setFlags((previous) => ({ ...previous, [q.id]: !previous[q.id] }))
             }
@@ -263,10 +532,12 @@ export function QuizWorkspace({
             submitAction={
               <button
                 className="button primary"
-                disabled={busy || completed !== active.questions.length}
+                disabled={busy || (active.mode !== "SELF_TEST" && !allComplete)}
                 onClick={() => setConfirmSubmit(true)}
               >
-                Nộp bài ôn tập
+                {active.mode === "SELF_TEST"
+                  ? "Nộp bài tự kiểm tra"
+                  : "Nộp bài ôn tập"}
                 <ArrowRight size={17} />
               </button>
             }
@@ -279,7 +550,20 @@ export function QuizWorkspace({
               sẽ không được lưu.
             </p>
             <div className="toolbar practice-confirm-actions">
-              <button className="button secondary" onClick={leavePractice}>
+              <button
+                className="button secondary"
+                disabled={busy}
+                onClick={() =>
+                  void run(async () => {
+                    await api(
+                      `/practice-runs/${active.runId}/abandon`,
+                      "POST",
+                      {},
+                    );
+                    leavePractice();
+                  })
+                }
+              >
                 Thoát bài ôn
               </button>
               <button
@@ -293,7 +577,11 @@ export function QuizWorkspace({
         )}
         {confirmSubmit && (
           <Modal
-            title="Nộp bài ôn tập?"
+            title={
+              active.mode === "SELF_TEST"
+                ? "Nộp bài tự kiểm tra?"
+                : "Nộp bài ôn tập?"
+            }
             busy={busy}
             close={() => setConfirmSubmit(false)}
           >
@@ -316,7 +604,14 @@ export function QuizWorkspace({
                   run(async () => {
                     const saved = await api("/quiz-attempts", "POST", {
                       deliveryId: active.id,
+                      runId: active.runId,
                       answers,
+                      responses,
+                      selections: Object.fromEntries(
+                        Object.entries(selections).filter(
+                          ([, values]) => values.length,
+                        ),
+                      ),
                       requestId: attemptRequest.current,
                     });
                     if (saved.questions)
@@ -334,29 +629,74 @@ export function QuizWorkspace({
       </div>
     );
   }
+  const pointQuestions =
+    editing && purpose === "TEST"
+      ? editing.scoringMode === "POINTS_10"
+        ? editing.questions
+        : toTenPoints(editing.questions)
+      : [];
+  const totalPoints = pointsTotal(pointQuestions);
   if (editing && teacher)
     return (
       <WorkEditor
-        title={editing.id ? "Chỉnh sửa bộ câu hỏi" : "Soạn bộ câu hỏi"}
+        title={
+          purpose === "TEST"
+            ? editing.id
+              ? "Chỉnh sửa đề kiểm tra"
+              : "Soạn đề kiểm tra"
+            : editing.id
+              ? "Chỉnh sửa bài ôn"
+              : "Soạn bài ôn"
+        }
         busy={busy}
-        close={() => setConfirmClose(true)}
-      >
-        <details
-          className="deck-settings"
-          open={editing.questions.length === 0 || undefined}
-        >
-          <summary>
-            <strong>{editing.title || "Thông tin bộ câu hỏi"}</strong>
-            <span>
-              {ctx.data.subject?.name} · Khối {editing.grade} ·{" "}
-              {editing.questions.length} câu
-            </span>
-            <span>Chỉnh thông tin</span>
-          </summary>
-          <div className="form-grid">
-            <label>
-              Tên bộ câu hỏi
+        close={closeEditor}
+        heading={
+          <header className="deck-composer-heading">
+            <button
+              className="button secondary"
+              disabled={busy}
+              onClick={closeEditor}
+            >
+              <ArrowLeft size={18} />
+              Thoát
+            </button>
+            {purpose === "TEST" && (
+              <section
+                className={`exam-points-summary ${totalPoints === 10 ? "is-complete" : "needs-points"}`}
+                aria-label="Phân bổ điểm đề kiểm tra"
+              >
+                <div>
+                  <small>Tổng điểm</small>
+                  <strong>
+                    {pointsLabel(totalPoints)}
+                    <span>/10 điểm</span>
+                  </strong>
+                </div>
+                <p>
+                  {totalPoints === 10
+                    ? "Đã phân bổ đủ điểm."
+                    : "Phân bổ đủ 10 điểm để duyệt đề."}
+                </p>
+                <button
+                  className="button secondary"
+                  disabled={!editing.questions.length}
+                  onClick={() =>
+                    setEditing({
+                      ...editing,
+                      scoringMode: "POINTS_10",
+                      questions: toTenPoints(editing.questions, true),
+                      reviewed: false,
+                    })
+                  }
+                >
+                  Chia đều 10 điểm
+                </button>
+              </section>
+            )}
+            <label className="deck-composer-title">
+              <span className="sr-only">Tên đề</span>
               <input
+                aria-label="Tên đề"
                 value={editing.title}
                 maxLength={200}
                 onChange={(e) =>
@@ -367,139 +707,73 @@ export function QuizWorkspace({
                   })
                 }
               />
+              <Pencil size={18} aria-hidden="true" />
             </label>
-            <label>
-              Mục đích chuẩn bị
-              <select
-                value={editing.intendedUse || "PRACTICE"}
-                onChange={(e) =>
-                  setEditing({ ...editing, intendedUse: e.target.value })
-                }
-              >
-                <option value="PRACTICE">Ôn tập</option>
-                <option value="TEST">Đề kiểm tra / Bộ nguồn sinh mã đề</option>
-              </select>
-            </label>
-            <label>
-              Môn học
-              <input readOnly value={ctx.data.subject?.name || "Tin học"} />
-            </label>
-            <label>
-              Khối
-              <select
-                value={editing.grade}
-                onChange={(e) =>
-                  setEditing({
-                    ...editing,
-                    grade: Number(e.target.value),
-                    questions: [],
-                    reviewed: false,
-                  })
-                }
-              >
-                {[
-                  ...new Set(
-                    ctx.user.assignments
-                      .filter(
-                        (a) =>
-                          a.role === "TEACHER" &&
-                          a.subject === ctx.data.subject?.code,
-                      )
-                      .map((a) => a.grade || 6),
-                  ),
-                ].map((g) => (
-                  <option key={g} value={g}>
-                    Khối {g}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </details>
-        <div className="compose-sources" aria-label="Cách bổ sung câu hỏi">
-          {[
-            ["bank", "Từ ngân hàng"],
-            ["ai", "AI hỗ trợ"],
-            ["word", "Nhập Word theo mẫu"],
-          ].map(([key, label]) => (
-            <button
-              className="button secondary"
-              key={key}
-              onClick={() => setSource(key)}
-            >
-              {key === "ai" ? <Sparkles size={17} /> : <FileText size={17} />}
-              {label}
-            </button>
-          ))}
-          <button
-            className="text-button"
-            onClick={() => {
-              setQuestionIndex(editing.questions.length);
-              setPreviewAll(false);
-              setEditing({
-                ...editing,
-                reviewed: false,
-                questions: [
-                  ...editing.questions,
-                  {
-                    id: crypto.randomUUID(),
-                    stem: "",
-                    choices: ["", "", "", ""],
-                    correct: 0,
-                    unitId: ctx.data.units[0]?.id || "",
-                    difficulty: "EASY",
-                    explanation: "",
-                    weight: 1,
-                  },
-                ],
-              });
-            }}
-          >
-            <Plus size={17} />
-            Tạo thủ công
-          </button>
+            <p>
+              {ctx.data.subject?.name} · Khối {editing.grade} ·{" "}
+              {editing.questions.length} câu
+            </p>
+          </header>
+        }
+      >
+        <div className="authoring-mobile-notice" role="status">
+          <h2>Soạn đề trên máy tính</h2>
+          <p>Thầy cô vui lòng sử dụng máy tính để soạn đề.</p>
+          <p>Nội dung đang soạn vẫn được giữ khi thầy cô mở rộng cửa sổ này.</p>
         </div>
-        {!editing.questions.length && (
-          <Empty title="Bắt đầu với những câu hỏi của thầy cô">
-            Bấm Tạo thủ công để thêm câu hỏi.
-          </Empty>
-        )}
-        <div className="composer-toolbar">
-          <div className="question-navigator" aria-label="Điều hướng câu hỏi">
-            {editing.questions.map((q: Row, i: number) => (
+        <div className="composer-source-toolbar">
+          <div className="compose-sources" aria-label="Cách bổ sung câu hỏi">
+            {[
+              ["word", "Nhập từ Word"],
+              ["bank", "Từ ngân hàng"],
+              ["ai", "AI hỗ trợ"],
+            ].map(([key, label]) => (
               <button
-                key={q.id}
-                className={
-                  Math.min(questionIndex, editing.questions.length - 1) === i
-                    ? "active"
-                    : ""
-                }
-                aria-label={`Mở câu ${i + 1}`}
-                aria-current={
-                  Math.min(questionIndex, editing.questions.length - 1) === i
-                    ? "step"
-                    : undefined
-                }
-                onClick={() => {
-                  setQuestionIndex(i);
-                  setPreviewAll(false);
-                }}
+                className="button secondary"
+                key={key}
+                onClick={() => setSource(key)}
               >
-                {i + 1}
-                {(!q.stem.trim() ||
-                  q.choices.some((c: string) => !c.trim())) && (
-                  <span aria-label="Chưa đầy đủ"> •</span>
-                )}
+                {key === "ai" ? <Sparkles size={17} /> : <FileText size={17} />}
+                {label}
               </button>
             ))}
+            <button
+              className="button secondary"
+              onClick={() => {
+                setQuestionIndex(editing.questions.length);
+                setPreviewAll(false);
+                setEditing({
+                  ...editing,
+                  reviewed: false,
+                  questions: [
+                    ...editing.questions,
+                    {
+                      id: crypto.randomUUID(),
+                      stem: "",
+                      choices: ["", "", "", ""],
+                      correct: 0,
+                      unitId: ctx.data.units[0]?.id || "",
+                      difficulty: "EASY",
+                      explanation: "",
+                      weight: 1,
+                    },
+                  ],
+                });
+              }}
+            >
+              <Plus size={17} />
+              Tạo thủ công
+            </button>
           </div>
-          <button
-            className="button secondary"
-            disabled={!editing.questions.length}
-            onClick={() => setPreviewAll(true)}
-          >
-            Xem trước toàn đề
-          </button>
+          <div className="composer-toolbar">
+            <button
+              className="button secondary"
+              disabled={!editing.questions.length}
+              onClick={() => setPreviewAll(true)}
+            >
+              Xem trước toàn đề
+            </button>
+          </div>
         </div>
         {previewAll && (
           <Modal
@@ -516,166 +790,278 @@ export function QuizWorkspace({
               </div>
             }
           >
-            <div
-              className="full-preview"
-              role="region"
-              aria-label="Nội dung toàn đề"
-              tabIndex={0}
-            >
-              <p className="preview-summary">
-                <strong>{editing.title || "Bộ câu hỏi"}</strong> ·{" "}
-                {editing.questions.length} câu
-              </p>
-              {editing.questions.map((q: Row, i: number) => (
-                <article key={q.id}>
-                  <h2>Câu {i + 1}</h2>
-                  <QuestionDetail question={q} />
-                </article>
-              ))}
-            </div>
+            <QuestionReviewWorkspace
+              questions={editing.questions}
+              allowEssay={purpose === "TEST"}
+              showExplanation={purpose === "PRACTICE"}
+            />
           </Modal>
         )}
-        {editing.questions.map(
-          (q: Row, i: number) =>
-            i === Math.min(questionIndex, editing.questions.length - 1) && (
-              <section
-                className="question-edit panel focused-question"
-                key={q.id}
-              >
-                <div className="card-heading">
-                  <h3>Câu {i + 1}</h3>
-                  <div className="toolbar question-order">
-                    <button
-                      className="text-button"
-                      disabled={i === 0}
-                      onClick={() => {
-                        const questions = [...editing.questions];
-                        [questions[i - 1], questions[i]] = [
-                          questions[i],
-                          questions[i - 1],
-                        ];
-                        setEditing({ ...editing, questions, reviewed: false });
-                        setQuestionIndex(i - 1);
-                      }}
-                    >
-                      Đưa lên
-                    </button>
-                    <button
-                      className="text-button"
-                      disabled={i === editing.questions.length - 1}
-                      onClick={() => {
-                        const questions = [...editing.questions];
-                        [questions[i + 1], questions[i]] = [
-                          questions[i],
-                          questions[i + 1],
-                        ];
-                        setEditing({ ...editing, questions, reviewed: false });
-                        setQuestionIndex(i + 1);
-                      }}
-                    >
-                      Đưa xuống
-                    </button>
-                  </div>
-                  <button
-                    className="text-button danger-text"
-                    onClick={() =>
-                      setEditing({
-                        ...editing,
-                        reviewed: false,
-                        questions: editing.questions.filter(
-                          (_: Row, j: number) => j !== i,
-                        ),
-                      })
-                    }
+        <div className="deck-composer-content">
+          <div
+            className="deck-composer-main"
+            ref={composerScroll}
+            role="region"
+            aria-label="Nội dung soạn câu hỏi"
+            tabIndex={0}
+          >
+            {!editing.questions.length && (
+              <Empty title="Bắt đầu với những câu hỏi của thầy cô">
+                Nhập từ Word, chọn từ ngân hàng hoặc tạo câu hỏi thủ công.
+              </Empty>
+            )}
+
+            {editing.questions.map(
+              (q: Row, i: number) =>
+                i === Math.min(questionIndex, editing.questions.length - 1) && (
+                  <section
+                    className="question-edit panel focused-question"
+                    key={q.id}
                   >
-                    Bỏ câu
-                  </button>
-                </div>
-                <label>
-                  Nội dung câu hỏi
-                  <textarea
-                    value={q.stem}
-                    onChange={(e) => updateQuestion(i, "stem", e.target.value)}
-                  />
-                </label>
-                <div className="form-grid">
-                  {q.choices.map((c: string, j: number) => (
-                    <label key={j}>
-                      Đáp án {String.fromCharCode(65 + j)}
-                      <textarea
-                        rows={2}
-                        value={c}
-                        onChange={(e) =>
-                          updateQuestion(
-                            i,
-                            "choices",
-                            q.choices.map((x: string, k: number) =>
-                              k === j ? e.target.value : x,
-                            ),
-                          )
+                    <div className="card-heading">
+                      <h3>
+                        {
+                          questionGroups.find((g) =>
+                            matchesQuestionType(q, g.type),
+                          )?.title
+                        }{" "}
+                        · Câu{" "}
+                        {
+                          editing.questions
+                            .slice(0, i + 1)
+                            .filter((item: Row) =>
+                              matchesQuestionType(
+                                item,
+                                questionGroups.find((g) =>
+                                  matchesQuestionType(q, g.type),
+                                )?.type || "ALL",
+                              ),
+                            ).length
                         }
-                      />
-                    </label>
-                  ))}
-                  <label>
-                    Đáp án đúng
-                    <select
-                      value={q.correct}
-                      onChange={(e) =>
-                        updateQuestion(i, "correct", Number(e.target.value))
+                      </h3>
+                      {purpose === "TEST" && (
+                        <label className="exam-question-points">
+                          Điểm câu này
+                          <NumberInput
+                            aria-label={`Điểm câu ${i + 1}`}
+                            min={0.0001}
+                            max={10}
+                            step={0.0001}
+                            value={pointQuestions[i].weight}
+                            onChange={(e) =>
+                              setEditing({
+                                ...editing,
+                                scoringMode: "POINTS_10",
+                                reviewed: false,
+                                questions: pointQuestions.map(
+                                  (item: Row, index: number) =>
+                                    index === i
+                                      ? {
+                                          ...item,
+                                          weight: Number(e.target.value),
+                                        }
+                                      : item,
+                                ),
+                              })
+                            }
+                          />
+                        </label>
+                      )}
+                      <div className="toolbar question-order">
+                        <button
+                          className="text-button"
+                          disabled={i === 0}
+                          onClick={() => {
+                            const questions = [...editing.questions];
+                            [questions[i - 1], questions[i]] = [
+                              questions[i],
+                              questions[i - 1],
+                            ];
+                            setEditing({
+                              ...editing,
+                              questions,
+                              reviewed: false,
+                            });
+                            setQuestionIndex(i - 1);
+                          }}
+                        >
+                          Đưa lên
+                        </button>
+                        <button
+                          className="text-button"
+                          disabled={i === editing.questions.length - 1}
+                          onClick={() => {
+                            const questions = [...editing.questions];
+                            [questions[i + 1], questions[i]] = [
+                              questions[i],
+                              questions[i + 1],
+                            ];
+                            setEditing({
+                              ...editing,
+                              questions,
+                              reviewed: false,
+                            });
+                            setQuestionIndex(i + 1);
+                          }}
+                        >
+                          Đưa xuống
+                        </button>
+                      </div>
+                      <button
+                        className="text-button danger-text"
+                        onClick={() =>
+                          setEditing({
+                            ...editing,
+                            reviewed: false,
+                            questions: editing.questions.filter(
+                              (_: Row, j: number) => j !== i,
+                            ),
+                          })
+                        }
+                      >
+                        Bỏ câu
+                      </button>
+                    </div>
+                    <QuestionDraftFields
+                      tab={questionTab}
+                      setTab={setQuestionTab}
+                      key={q.id}
+                      question={q}
+                      allowEssay={purpose === "TEST"}
+                      update={(patch) =>
+                        setEditing(
+                          (old) =>
+                            old && {
+                              ...old,
+                              reviewed: false,
+                              questions: old.questions.map(
+                                (item: Row, j: number) =>
+                                  j === i ? { ...item, ...patch } : item,
+                              ),
+                            },
+                        )
                       }
-                    >
-                      {q.choices.map((_: string, j: number) => (
-                        <option key={j} value={j}>
-                          {String.fromCharCode(65 + j)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Nội dung được đánh giá
-                    <select
-                      value={q.unitId}
-                      onChange={(e) =>
-                        updateQuestion(i, "unitId", e.target.value)
+                      settings={
+                        <>
+                          {" "}
+                          <div className="question-settings-fields">
+                            <QuestionKnowledgeFields
+                              unitId={q.unitId || ""}
+                              lessons={ctx.data.lessons || []}
+                              units={ctx.data.units || []}
+                              change={(unitId) =>
+                                updateQuestion(i, "unitId", unitId)
+                              }
+                            />
+                            {purpose === "PRACTICE" && (
+                              <TeacherExplanationEditor
+                                question={q}
+                                onChange={(text, origin) =>
+                                  setEditing(
+                                    (previous) =>
+                                      previous && {
+                                        ...previous,
+                                        reviewed: false,
+                                        questions: previous.questions.map(
+                                          (item: Row, index: number) =>
+                                            index === i
+                                              ? {
+                                                  ...item,
+                                                  explanation: text,
+                                                  explanationOrigin: origin,
+                                                }
+                                              : item,
+                                        ),
+                                      },
+                                  )
+                                }
+                              />
+                            )}
+                            <label className="confirmation-label">
+                              <input
+                                type="checkbox"
+                                checked={!!q.shuffleSafe}
+                                onChange={(e) =>
+                                  updateQuestion(
+                                    i,
+                                    "shuffleSafe",
+                                    e.target.checked,
+                                  )
+                                }
+                              />
+                              Cho phép đảo phương án: câu không phụ thuộc thứ tự
+                              đáp án hoặc ngữ liệu nhóm.
+                            </label>
+                          </div>
+                        </>
                       }
-                    >
-                      {ctx.data.units.map((u: Row) => (
-                        <option key={u.id} value={u.id}>
-                          {u.title}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <label>
-                  Giải thích
-                  <textarea
-                    value={q.explanation}
-                    onChange={(e) =>
-                      updateQuestion(i, "explanation", e.target.value)
-                    }
-                  />
-                </label>
-                <label className="confirmation-label">
-                  <input
-                    type="checkbox"
-                    checked={!!q.shuffleSafe}
-                    onChange={(e) =>
-                      updateQuestion(i, "shuffleSafe", e.target.checked)
-                    }
-                  />
-                  Cho phép đảo phương án: câu không phụ thuộc thứ tự đáp án hoặc
-                  ngữ liệu nhóm.
-                </label>
-              </section>
-            ),
+                    />
+                  </section>
+                ),
+            )}
+          </div>
+          <QuestionGroupNavigation
+            questions={editing.questions}
+            index={Math.min(questionIndex, editing.questions.length - 1)}
+            onChange={setQuestionIndex}
+            allowEssay={purpose === "TEST"}
+            action={
+              <button
+                className="icon-button"
+                aria-label="Cấu trúc đề"
+                onClick={() => setStructureOpen(true)}
+              >
+                <Settings2 size={21} />
+              </button>
+            }
+          />
+        </div>
+        {beforeStructure && editing.questions === afterStructure.current && (
+          <button
+            className="button secondary"
+            onClick={() => {
+              setEditing({
+                ...editing,
+                questions: beforeStructure.questions,
+                scoringMode: beforeStructure.scoringMode,
+                reviewed: false,
+              });
+              setBeforeStructure(null);
+              setQuestionIndex(0);
+            }}
+          >
+            Hoàn tác thay đổi cấu trúc
+          </button>
+        )}
+        {structureOpen && (
+          <DeckStructureSettings
+            questions={purpose === "TEST" ? pointQuestions : editing.questions}
+            allowEssay={purpose === "TEST"}
+            unitId={ctx.data.units?.[0]?.id || ""}
+            close={() => setStructureOpen(false)}
+            apply={(questions) => {
+              setBeforeStructure({
+                questions: editing.questions,
+                scoringMode: editing.scoringMode,
+              });
+              afterStructure.current = questions;
+              setEditing({
+                ...editing,
+                questions,
+                scoringMode:
+                  purpose === "TEST" ? "POINTS_10" : editing.scoringMode,
+                reviewed: false,
+              });
+              setQuestionIndex(0);
+            }}
+          />
         )}
         <div className="toolbar sticky-actions">
           <label className="confirmation-label">
             <input
               type="checkbox"
               checked={editing.reviewed}
+              disabled={purpose === "TEST" && totalPoints !== 10}
               onChange={(e) =>
                 setEditing({ ...editing, reviewed: e.target.checked })
               }
@@ -685,46 +1071,72 @@ export function QuizWorkspace({
           <button
             className="button primary"
             disabled={
-              busy || !editing.title.trim() || !editing.questions.length
+              busy ||
+              !editing.title.trim() ||
+              !editing.questions.length ||
+              editing.questions.some((q: Row) =>
+                questionNeedsReview(q, purpose === "TEST"),
+              )
             }
             onClick={() =>
               run(async () => {
+                const missingUnit = editing.questions.findIndex(
+                  (q: Row) =>
+                    !ctx.data.units.some((unit: Row) => unit.id === q.unitId),
+                );
+                if (missingUnit >= 0) {
+                  setQuestionIndex(missingUnit);
+                  setQuestionTab("settings");
+                  throw Error(
+                    "Thầy cô chọn bài học và nội dung được đánh giá cho câu hỏi trước khi lưu.",
+                  );
+                }
                 await api("/decks", "POST", editing);
                 setEditing(null);
                 ctx.notify("Đã lưu bộ câu hỏi.", "success");
               })
             }
           >
-            Lưu bộ câu hỏi
+            {purpose === "TEST" ? "Lưu bài kiểm tra" : "Lưu bài ôn"}
           </button>
         </div>
         {confirmClose && (
-          <Modal title="Rời trình soạn?" close={() => setConfirmClose(false)}>
+          <Modal
+            title="Rời trình soạn?"
+            close={() => setConfirmClose(false)}
+            footer={
+              <div className="deck-exit-actions">
+                <button
+                  className="button secondary"
+                  onClick={() => {
+                    setConfirmClose(false);
+                    setEditing(null);
+                  }}
+                >
+                  Bỏ thay đổi và đóng
+                </button>
+                <button
+                  className="button primary"
+                  onClick={() => setConfirmClose(false)}
+                >
+                  Tiếp tục soạn
+                </button>
+              </div>
+            }
+          >
             <p>Các thay đổi chưa lưu sẽ không được giữ lại.</p>
-            <div className="toolbar">
-              <button
-                className="button secondary"
-                onClick={() => setConfirmClose(false)}
-              >
-                Tiếp tục soạn
-              </button>
-              <button
-                className="button primary"
-                onClick={() => {
-                  setConfirmClose(false);
-                  setEditing(null);
-                }}
-              >
-                Bỏ thay đổi và đóng
-              </button>
-            </div>
           </Modal>
         )}
         {source === "word" ? (
           <WordQuestionImport
             ctx={ctx}
+            allowEssay={purpose === "TEST"}
             close={() => setSource("")}
             add={async (questions) => {
+              if (editing.questions.length + questions.length > 50)
+                throw Error(
+                  "Mỗi đề có tối đa 50 câu. Thầy cô loại bớt câu trước khi nhập thêm.",
+                );
               setQuestionIndex(editing.questions.length);
               setPreviewAll(false);
               setEditing({
@@ -751,6 +1163,7 @@ export function QuizWorkspace({
           source && (
             <QuestionSource
               kind={source}
+              allowEssay={purpose === "TEST"}
               ctx={ctx}
               existing={editing.questions}
               close={() => setSource("")}
@@ -774,50 +1187,117 @@ export function QuizWorkspace({
     <>
       <div className={teacher ? "page-heading page-title" : "sr-only"}>
         <div>
-          <h1 className="sr-only">
-            {teacher ? "Soạn bộ câu hỏi" : "Ôn luyện"}
-          </h1>
+          {embeddedTest ? (
+            <h2>Đề kiểm tra</h2>
+          ) : (
+            <h1 className="sr-only">
+              {teacher && purpose === "TEST" ? "Soạn đề kiểm tra" : "Ôn luyện"}
+            </h1>
+          )}
         </div>
         {teacher && (
           <button
             className="button primary"
-            onClick={() =>
-              setEditing({
-                title: "",
+            onClick={() => {
+              setDraftTitle("");
+              setCreating(true);
+            }}
+          >
+            <Plus size={18} />
+            {purpose === "TEST" ? "Tạo đề kiểm tra" : "Tạo bài ôn"}
+          </button>
+        )}
+      </div>
+      {creating && (
+        <Modal
+          title={purpose === "TEST" ? "Tạo bài kiểm tra" : "Tạo bài ôn"}
+          close={() => setCreating(false)}
+        >
+          <form
+            className="deck-create-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (draftTitle.trim().length < 3) return;
+              beginEditing({
+                title: draftTitle.trim(),
                 grade: ctx.data.subject.grade,
                 subject: ctx.data.subject.code,
                 questions: [],
                 reviewed: false,
-              })
-            }
+                intendedUse: purpose,
+                scoringMode: purpose === "TEST" ? "POINTS_10" : "WEIGHTED",
+              });
+              setCreating(false);
+            }}
           >
-            <Plus size={18} />
-            Tạo bộ câu hỏi
-          </button>
-        )}
-      </div>
+            <label>
+              Tên {purpose === "TEST" ? "bài kiểm tra" : "bài ôn"} *
+              <input
+                autoFocus
+                required
+                minLength={3}
+                maxLength={200}
+                value={draftTitle}
+                onChange={(e) => setDraftTitle(e.target.value)}
+                placeholder={
+                  purpose === "TEST"
+                    ? "VD: Kiểm tra 15 phút"
+                    : "VD: Ôn tập thông tin và dữ liệu"
+                }
+              />
+            </label>
+            <div className="form-grid">
+              <label>
+                Môn học
+                <input
+                  readOnly
+                  value={ctx.data.subject?.name || ctx.data.subject.code}
+                />
+              </label>
+              <label>
+                Khối
+                <input readOnly value={ctx.data.subject.grade} />
+              </label>
+            </div>
+            <div className="word-import-actions">
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => setCreating(false)}
+              >
+                Quay lại
+              </button>
+              <button
+                className="button primary"
+                disabled={draftTitle.trim().length < 3}
+              >
+                Vào trình soạn <ArrowRight size={17} />
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
       <div className="quiz-toolbar">
         <label className="search-control">
           <Search size={18} />
           <input
             type="search"
             aria-label="Tìm bộ câu hỏi"
-            placeholder="Tìm tên bài ôn, chủ đề…"
+            placeholder={
+              purpose === "TEST"
+                ? "Tìm tên đề kiểm tra…"
+                : "Tìm tên bài ôn, chủ đề…"
+            }
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </label>
-        {teacher && (
-          <button
-            className="button secondary"
-            onClick={() => ctx.navigate("test-plans")}
-          >
-            Kiểm tra <ArrowRight size={16} />
-          </button>
-        )}
       </div>
       <div className="quiz-catalog">
-        {(teacher ? decks : deliveries.filter((d) => d.type === "PRACTICE"))
+        {(teacher
+          ? visibleDecks
+          : deliveries.filter((d) => d.type === "PRACTICE")
+        )
           .filter((d) =>
             d.title
               .toLocaleLowerCase("vi")
@@ -825,6 +1305,17 @@ export function QuizWorkspace({
           )
           .map((d) => {
             const previous = attempts.filter((a) => a.deliveryId === d.id);
+            const className =
+              d.className ||
+              d.class_name ||
+              ctx.data.classes?.find((c: Row) => d.classIds?.includes(c.id))
+                ?.name;
+            const deliveryMeta = [
+              d.teacherName || d.teacher_name,
+              className ? `Lớp ${className}` : "",
+            ]
+              .filter(Boolean)
+              .join(" · ");
             return (
               <article className="panel quiz-tile" key={d.id}>
                 <div className="quiz-tile-top">
@@ -842,62 +1333,81 @@ export function QuizWorkspace({
                   </Badge>
                 </div>
                 <h2>{d.title}</h2>
-                <p>Tin học · Khối 6 · {d.questions.length} câu</p>
-                <small>
-                  {teacher
-                    ? "Bộ câu hỏi của bạn"
-                    : `${d.teacherName || ""} · Lớp ${d.className || ""}`}
-                </small>
+                <p>
+                  {ctx.data.subject?.name} · Khối{" "}
+                  {d.grade || ctx.data.subject?.grade} · {d.questions.length}{" "}
+                  câu
+                </p>
+                {(teacher || deliveryMeta) && (
+                  <small>{teacher ? "Bộ câu hỏi của bạn" : deliveryMeta}</small>
+                )}
                 {previous.length > 0 && (
                   <p className="attempt-note">
-                    Lần gần nhất: {previous.at(-1)!.score}/
-                    {previous.at(-1)!.total} câu đúng
+                    Lần gần nhất: {practiceCountLabel(previous.at(-1)!)}
                   </p>
                 )}
-                <div className="quiz-tile-actions">
+                <div
+                  className={`quiz-tile-actions ${teacher ? "" : "quiz-tile-actions-student"}`}
+                >
                   {teacher ? (
                     <>
-                      <button
-                        className="button primary"
-                        onClick={() => setAssigning(d)}
-                        disabled={
-                          !d.reviewed ||
-                          (!ctx.prototype && d.intendedUse !== "PRACTICE")
-                        }
-                      >
-                        Giao cho lớp
-                      </button>
-                      <button
-                        className="button secondary"
-                        onClick={() => ctx.navigate("test-plans", d.id)}
-                        disabled={
-                          !d.reviewed ||
-                          (!ctx.prototype && d.intendedUse !== "TEST")
-                        }
-                      >
-                        Dùng để kiểm tra
-                      </button>
+                      {purpose === "PRACTICE" && (
+                        <button
+                          className="button primary"
+                          onClick={() => setAssigning(d)}
+                          disabled={
+                            !d.reviewed ||
+                            (d.intendedUse || "PRACTICE") !== "PRACTICE"
+                          }
+                        >
+                          Giao cho lớp
+                        </button>
+                      )}
+                      {purpose === "TEST" && (
+                        <button
+                          className="button secondary"
+                          onClick={() =>
+                            onOpenTest
+                              ? onOpenTest(d)
+                              : ctx.navigate("test-plans", d.id)
+                          }
+                          disabled={!d.reviewed || d.intendedUse !== "TEST"}
+                        >
+                          Tạo phiên kiểm tra
+                        </button>
+                      )}
                       <button
                         className="text-button"
-                        onClick={() => setEditing(structuredClone(d))}
+                        onClick={() => beginEditing(d)}
                       >
                         Chỉnh sửa
                       </button>
+                      {purpose === "PRACTICE" &&
+                        deliveries.some(
+                          (item) => (item.deckId || item.deck_id) === d.id,
+                        ) && (
+                          <button
+                            className="text-button"
+                            onClick={() =>
+                              setReporting(
+                                deliveries.find(
+                                  (item) =>
+                                    (item.deckId || item.deck_id) === d.id,
+                                )!,
+                              )
+                            }
+                          >
+                            Xem báo cáo
+                          </button>
+                        )}
                     </>
                   ) : (
                     <button
                       className="button primary"
                       disabled={!d.open}
-                      onClick={() => {
-                        setActive(d);
-                        attemptRequest.current = crypto.randomUUID();
-                        setActiveQuestionIndex(0);
-                        setAnswers({});
-                        setFlags({});
-                        setResult(null);
-                      }}
+                      onClick={() => setStarting(d)}
                     >
-                      {previous.length ? "Ôn lại" : "Bắt đầu ôn"}
+                      Bắt đầu ôn
                       <ArrowRight size={17} />
                     </button>
                   )}
@@ -906,10 +1416,18 @@ export function QuizWorkspace({
             );
           })}
       </div>
-      {!(teacher ? decks : deliveries).length && (
-        <Empty title="Chưa có bài được giao" />
+      {!(teacher ? visibleDecks : deliveries).length && (
+        <Empty
+          title={
+            teacher
+              ? purpose === "TEST"
+                ? "Chưa có đề kiểm tra"
+                : "Chưa có bài ôn"
+              : "Chưa có bài được giao"
+          }
+        />
       )}
-      {teacher && (
+      {teacher && purpose === "PRACTICE" && (
         <Section title="Các đợt ôn tập đã giao">
           <div className="table-scroll">
             <ResponsiveTable>
@@ -944,6 +1462,12 @@ export function QuizWorkspace({
                       <td>
                         <button
                           className="text-button"
+                          onClick={() => setReporting(d)}
+                        >
+                          Xem báo cáo
+                        </button>
+                        <button
+                          className="text-button"
                           disabled={!d.open || busy}
                           onClick={() =>
                             run(async () => {
@@ -965,26 +1489,97 @@ export function QuizWorkspace({
           </div>
         </Section>
       )}
+      {reporting && (
+        <PracticeReport
+          delivery={reporting}
+          deliveries={deliveries.filter(
+            (d) =>
+              (d.deckId || d.deck_id) ===
+              (reporting.deckId || reporting.deck_id),
+          )}
+          select={setReporting}
+          close={() => setReporting(null)}
+        />
+      )}
+      {!teacher && starting && (
+        <PracticeStartModal
+          title={starting.title}
+          busy={busy}
+          blocked={!!pendingRun}
+          close={() => setStarting(null)}
+          start={(mode) => void run(() => startRun(starting, mode))}
+        />
+      )}
+      {!teacher && pendingRun && (
+        <Modal
+          title="Lượt làm chưa nộp"
+          close={() => setPendingRun(null)}
+          busy={busy}
+        >
+          <p>
+            {pendingRun.title}: lượt{" "}
+            {pendingRun.mode === "SELF_TEST"
+              ? "Tự kiểm tra"
+              : "Ôn có hướng dẫn"}{" "}
+            chưa nộp nên chưa có kết quả. Đáp án ở trang trước không được lưu.
+            Thoát lượt này để bắt đầu lại.
+          </p>
+          <div className="toolbar practice-confirm-actions">
+            <button
+              className="button primary"
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  await api(
+                    `/practice-runs/${pendingRun.id}/abandon`,
+                    "POST",
+                    {},
+                  );
+                  setPendingRun(null);
+                })
+              }
+            >
+              Thoát lượt chưa nộp
+            </button>
+          </div>
+        </Modal>
+      )}
+      {!teacher && attempts.length > 0 && (
+        <PracticeHistory
+          attempts={attempts}
+          deliveries={deliveries}
+          review={(attempt) => {
+            setActive({
+              id: attempt.deliveryId,
+              title:
+                deliveries.find((d) => d.id === attempt.deliveryId)?.title ||
+                "Bài ôn đã nộp",
+              questions: attempt.questions,
+              mode: attempt.mode,
+              runId: attempt.runId,
+            });
+            setAnswers(attempt.answers || {});
+            setSelections(attempt.selections || {});
+            setResponses(attempt.responses || {});
+            setResult(attempt);
+          }}
+        />
+      )}
       {assigning && (
         <AssignQuiz
           deck={assigning}
           ctx={ctx}
           busy={busy}
           close={() => setAssigning(null)}
-          submit={(classIds, type) => {
-            if (type === "TEST") {
-              setAssigning(null);
-              ctx.navigate("test-plans", assigning.id);
-            } else {
-              void run(async () => {
-                await api("/deliveries", "POST", {
-                  deckId: assigning.id,
-                  classIds,
-                  type,
-                });
-                setAssigning(null);
+          submit={(classIds) => {
+            void run(async () => {
+              await api("/deliveries", "POST", {
+                deckId: assigning.id,
+                classIds,
+                type: "PRACTICE",
               });
-            }
+              setAssigning(null);
+            });
           }}
         />
       )}
@@ -994,12 +1589,14 @@ export function QuizWorkspace({
 
 function QuestionSource({
   kind,
+  allowEssay,
   ctx,
   existing,
   close,
   add,
 }: {
   kind: string;
+  allowEssay: boolean;
   ctx: Context;
   existing: Row[];
   close: () => void;
@@ -1020,7 +1617,11 @@ function QuestionSource({
   useEffect(() => {
     api<Row[]>("/bank")
       .then((rows) =>
-        setBank(rows.map((row) => bankQuestionForBrowser(row, ctx.data.units))),
+        setBank(
+          rows
+            .map((row) => bankQuestionForBrowser(row, ctx.data.units))
+            .filter((q) => allowEssay || q.kind !== "ESSAY"),
+        ),
       )
       .catch((e) => ctx.notify(e.message));
   }, []);
@@ -1072,10 +1673,9 @@ function QuestionSource({
               <div key={r.id}>
                 <span>{r.title}</span>
                 {["easy", "medium"].map((field) => (
-                  <input
+                  <NumberInput
                     key={field}
                     aria-label={`${r.title} · ${field === "easy" ? "Dễ" : "Trung bình"}`}
-                    type="number"
                     min={0}
                     max={6}
                     value={r[field]}
@@ -1185,40 +1785,27 @@ function AssignQuiz({
   ctx: Context;
   busy: boolean;
   close: () => void;
-  submit: (ids: string[], type: string) => void;
+  submit: (ids: string[]) => void;
 }) {
   const [ids, setIds] = useState<string[]>([]);
-  const [type, setType] = useState("PRACTICE");
   const [search, setSearch] = useState("");
   const classes = ctx.data.classes.filter(
     (c: Row) =>
       c.grade === deck.grade &&
       ctx.user.assignments.some(
-        (a) => a.classId === c.id && a.subject === deck.subject,
+        (a) =>
+          a.role === "TEACHER" &&
+          a.classId === c.id &&
+          a.subject === deck.subject,
       ),
   );
   return (
-    <Modal title="Sử dụng bộ câu hỏi" busy={busy} close={close}>
+    <Modal title="Giao bài ôn cho lớp" busy={busy} close={close}>
       <h3>{deck.title}</h3>
       <p>
         Tin học · Khối {deck.grade} · {deck.questions.length} câu đã duyệt
       </p>
-      <label>
-        Hình thức
-        <select
-          value={type}
-          onChange={(e) => {
-            setType(e.target.value);
-            setIds([]);
-          }}
-        >
-          <option value="PRACTICE">Ôn tập · Học tự do cùng AI</option>
-          <option value="TEST">
-            Kiểm tra · Chuẩn bị mã đề và chọn nhiều lớp
-          </option>
-        </select>
-      </label>
-      {type === "PRACTICE" && (
+      {
         <>
           <label>
             Tìm lớp
@@ -1254,19 +1841,13 @@ function AssignQuiz({
           </div>
           <small>Chỉ hiện lớp đúng môn, khối và phân công.</small>
         </>
-      )}
-      {type === "TEST" && (
-        <p>
-          Tiếp tục sang không gian Kiểm tra để chọn đề chung, soạn từng mã hoặc
-          sinh mã từ bộ nguồn, sau đó chọn các lớp tham gia.
-        </p>
-      )}
+      }
       <button
         className="button primary"
-        disabled={(type === "PRACTICE" && !ids.length) || busy}
-        onClick={() => submit(ids, type)}
+        disabled={!ids.length || busy}
+        onClick={() => submit(ids)}
       >
-        {type === "TEST" ? "Chuẩn bị bài kiểm tra" : "Mở ôn tập cho lớp"}
+        Mở ôn tập cho {ids.length || "các"} lớp
       </button>
     </Modal>
   );
@@ -1492,7 +2073,7 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
           <div className="panel teacher-task teacher-task-primary">
             <h3>
               <FileText size={22} aria-hidden="true" />
-              Chuẩn bị bài đánh giá tiếp theo
+              Chuẩn bị bài ôn tiếp theo
             </h3>
             <p>
               Chọn câu đã duyệt hoặc soạn câu mới, kiểm tra nội dung rồi giao
@@ -1502,7 +2083,7 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
               className="button primary"
               onClick={() => ctx.navigate("teacher")}
             >
-              Soạn bộ câu hỏi <ArrowRight size={16} />
+              Tạo bài ôn <ArrowRight size={16} />
             </button>
           </div>
           <div className="panel teacher-task">
@@ -1560,104 +2141,6 @@ export function TeacherOverview({ ctx }: { ctx: Context }) {
   );
 }
 
-export function SchoolReport({ ctx }: { ctx: Context }) {
-  const [year, setYear] = useState("preview-year");
-  const [semester, setSemester] = useState(1);
-  const [grades, setGrades] = useState<Row[]>([]);
-  const student = ctx.role === "PARENT" ? ctx.parentStudentId : ctx.user.id;
-  useEffect(() => {
-    let current = true;
-    api<Row[]>(`/gradebook?studentId=${student}`)
-      .then((r) => {
-        if (current) setGrades(r);
-      })
-      .catch((e) => ctx.notify(e.message));
-    return () => {
-      current = false;
-    };
-  }, [student, ctx.data]);
-  const rows = grades.filter(
-    (g) => g.academic_year_id === year && g.semester === semester,
-  );
-  return (
-    <>
-      <h1 className="sr-only">Sổ liên lạc</h1>
-      <div className="report-filters">
-        <label>
-          Năm học
-          <select value={year} onChange={(e) => setYear(e.target.value)}>
-            <option value="preview-year">2026 – 2027</option>
-            <option value="previous-year">2025 – 2026 · Đã kết thúc</option>
-          </select>
-        </label>
-        <label>
-          Học kỳ
-          <select
-            value={semester}
-            onChange={(e) => setSemester(Number(e.target.value))}
-          >
-            <option value={1}>Học kỳ I</option>
-            <option value={2}>Học kỳ II</option>
-          </select>
-        </label>
-        <Badge tone="blue">Chỉ xem kết quả đã công bố</Badge>
-      </div>
-      {year === "previous-year" && (
-        <p className="scope-note">Năm học đã kết thúc · Chỉ xem lịch sử.</p>
-      )}
-      <section className="panel">
-        <div className="section-heading">
-          <h2>Bảng điểm các môn</h2>
-        </div>
-        <div className="table-scroll">
-          <ResponsiveTable className="report-table gradebook-table">
-            <thead>
-              <tr>
-                <th>Môn học</th>
-                <th title="Đánh giá thường xuyên">ĐGTX</th>
-                <th title="Giữa kỳ">GK</th>
-                <th title="Cuối kỳ">CK</th>
-                <th title="Trung bình môn">TBM</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ctx.data.subjects.map((s: Row) => (
-                <tr key={s.code}>
-                  <td>{s.name}</td>
-                  <td>
-                    {rows
-                      .filter(
-                        (g) =>
-                          g.subject === s.code &&
-                          g.category === "Đánh giá thường xuyên",
-                      )
-                      .map((g) => (
-                        <span className="score-chip" key={g.id}>
-                          {Number(((g.score / g.max_score) * 10).toFixed(1))}
-                        </span>
-                      ))}
-                  </td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
-                </tr>
-              ))}
-            </tbody>
-          </ResponsiveTable>
-        </div>
-      </section>
-      {year === "preview-year" && semester === 1 && (
-        <Section title="Nhận xét từ giáo viên">
-          <div className="panel">
-            <p>{ctx.data.profile.comments[0]?.body}</p>
-            <small>{ctx.data.profile.comments[0]?.author}</small>
-          </div>
-        </Section>
-      )}
-    </>
-  );
-}
-
 export function PrototypeBudget({ ctx }: { ctx: Context }) {
   const [limit, setLimit] = useState(ctx.data.prototypeBudget ?? 100000);
   return (
@@ -1669,8 +2152,7 @@ export function PrototypeBudget({ ctx }: { ctx: Context }) {
         <h2>Hạn mức sử dụng</h2>
         <label>
           Ngân sách (đồng)
-          <input
-            type="number"
+          <NumberInput
             min={0}
             max={10000000}
             step={1000}

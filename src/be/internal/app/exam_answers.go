@@ -37,7 +37,7 @@ func (a *App) ClearAnswer(ctx context.Context, u domain.User, id, qid string, re
 	if !belongs {
 		return Forbidden
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO answers(session_id,student_id,question_id,choice,revision) VALUES($1,$2,$3,NULL,$4) ON CONFLICT(session_id,student_id,question_id) DO UPDATE SET choice=NULL,revision=EXCLUDED.revision,saved_at=now() WHERE answers.revision<EXCLUDED.revision`, id, u.ID, qid, revision)
+	_, err = tx.Exec(ctx, `INSERT INTO answers(session_id,student_id,question_id,choice,revision) VALUES($1,$2,$3,NULL,$4) ON CONFLICT(session_id,student_id,question_id) DO UPDATE SET choice=NULL,selected_choices='[]',response=NULL,revision=EXCLUDED.revision,saved_at=now() WHERE answers.revision<EXCLUDED.revision`, id, u.ID, qid, revision)
 	if err != nil {
 		return err
 	}

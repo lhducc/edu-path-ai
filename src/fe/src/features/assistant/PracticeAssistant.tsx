@@ -193,12 +193,25 @@ export function AssistantChat({
               <LearningText text={message.text} />
               {!!message.sources?.length && (
                 <div className="citations">
-                  {message.sources.filter((source, n, all) => all.findIndex(s => s.title === source.title && s.page === source.page) === n).map((source, n) => (
-                    <span key={source.id || n}>
-                      {source.title}
-                      {source.page && !source.title.toLowerCase().includes(`trang ${source.page}`) ? ` · Trang ${source.page}` : ""}
-                    </span>
-                  ))}
+                  {message.sources
+                    .filter(
+                      (source, n, all) =>
+                        all.findIndex(
+                          (s) =>
+                            s.title === source.title && s.page === source.page,
+                        ) === n,
+                    )
+                    .map((source, n) => (
+                      <span key={source.id || n}>
+                        {source.title}
+                        {source.page &&
+                        !source.title
+                          .toLowerCase()
+                          .includes(`trang ${source.page}`)
+                          ? ` · Trang ${source.page}`
+                          : ""}
+                      </span>
+                    ))}
                 </div>
               )}
             </div>
@@ -275,25 +288,34 @@ export function PracticeAssistant({
   questionNumber,
   sectionRef,
   deliveryId,
+  runId,
+  initialExplanation,
 }: {
   question: { id: string; stem: string };
   questionNumber: number;
   sectionRef?: Ref<HTMLElement>;
   deliveryId?: string;
+  runId?: string;
+  initialExplanation?: string;
 }) {
   return (
     <AssistantChat
       contextId={question.id}
       context={`Cùng bạn học · Đang xem câu ${questionNumber}`}
-      welcome="Chào bạn! Mình ở đây để cùng bạn tìm cách làm. Bạn đang vướng ở đâu?"
+      welcome={
+        initialExplanation
+          ? `${initialExplanation}\nEm chưa rõ chỗ nào? Mình sẽ cùng em làm rõ nhé.`
+          : "Chào bạn! Mình ở đây để cùng bạn tìm cách làm. Bạn đang vướng ở đâu?"
+      }
       placeholder="Bạn muốn hỏi gì về câu này?"
-      suggestion="Gợi ý từng bước"
+      suggestion={initialExplanation ? undefined : "Gợi ý từng bước"}
       sectionRef={sectionRef}
       respond={async (message, options) => {
         if (!isPrototype()) {
           const reply = await api("/assistant", "POST", {
             message,
             deliveryId,
+            runId,
             questionId: question.id,
             ...options,
           });

@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { courseSelection, forgetCourse } from "./courseSelection";
 import {
-  api, ApiError, resetApiSession, setApiSubject, subscribeAuthFailure,
-  type Row, type User,
+  api,
+  ApiError,
+  resetApiSession,
+  setApiSubject,
+  subscribeAuthFailure,
+  type Row,
+  type User,
 } from "../../shared/api/api";
 
-export function useAuthSession(preview: boolean, initialUser: User | null, initialData: Row) {
+export function useAuthSession(
+  preview: boolean,
+  initialUser: User | null,
+  initialData: Row,
+) {
   const [user, setUser] = useState<User | null>(initialUser);
   const [data, setData] = useState<Row>(initialData);
   const [loading, setLoading] = useState(!preview);
@@ -16,6 +26,7 @@ export function useAuthSession(preview: boolean, initialUser: User | null, initi
 
   const clearSession = useCallback((message = "") => {
     epoch.current++;
+    if (currentUser.current) forgetCourse(currentUser.current);
     resetApiSession();
     currentUser.current = null;
     setUser(null);
@@ -35,7 +46,8 @@ export function useAuthSession(preview: boolean, initialUser: User | null, initi
         setUser((u) => u && { ...u, mustChangePassword: true });
         setData({});
         setLoading(false);
-      } else clearSession("Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.");
+      } else
+        clearSession("Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.");
     });
   }, [preview, clearSession]);
 
@@ -46,7 +58,8 @@ export function useAuthSession(preview: boolean, initialUser: User | null, initi
     try {
       const u = await api<User>("/me");
       if (request !== epoch.current) return;
-      setApiSubject(u.assignments.find((a) => a.subject)?.subject || "", u.assignments.find((a) => a.subject)?.grade || 6);
+      const course = courseSelection(u);
+      setApiSubject(course.code, course.grade);
       const overview = u.mustChangePassword ? {} : await api<Row>("/overview");
       if (request !== epoch.current) return;
       setUser(u);
@@ -64,13 +77,16 @@ export function useAuthSession(preview: boolean, initialUser: User | null, initi
   useEffect(() => {
     if (preview) return;
     void restore();
-    return () => { epoch.current++; };
+    return () => {
+      epoch.current++;
+    };
   }, [preview, restore]);
 
   async function acceptLogin(u: User) {
     const request = ++epoch.current;
     resetApiSession();
-    setApiSubject(u.assignments.find((a) => a.subject)?.subject || "", u.assignments.find((a) => a.subject)?.grade || 6);
+    const course = courseSelection(u);
+    setApiSubject(course.code, course.grade);
     const overview = u.mustChangePassword ? {} : await api<Row>("/overview");
     if (request !== epoch.current) return;
     setData(overview);
@@ -89,5 +105,18 @@ export function useAuthSession(preview: boolean, initialUser: User | null, initi
     await api("/logout", "POST", {});
     clearSession();
   }
-  return { user, setUser, data, setData, loading, setLoading, startupError, authNotice, restore, acceptLogin, reload, logout };
+  return {
+    user,
+    setUser,
+    data,
+    setData,
+    loading,
+    setLoading,
+    startupError,
+    authNotice,
+    restore,
+    acceptLogin,
+    reload,
+    logout,
+  };
 }

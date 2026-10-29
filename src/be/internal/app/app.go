@@ -14,6 +14,7 @@ import (
 	"edupath/internal/domain"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -138,6 +139,11 @@ func intValue(m map[string]any, k string) int {
 		return int(v)
 	case float64:
 		return int(v)
+	case pgtype.Numeric:
+		n, err := v.Float64Value()
+		if err == nil && n.Valid {
+			return int(n.Float64)
+		}
 	}
 	return 0
 }

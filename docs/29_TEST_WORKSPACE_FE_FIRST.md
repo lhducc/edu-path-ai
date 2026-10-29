@@ -1,5 +1,7 @@
 # Kiểm tra — quyết định và phạm vi FE first, 20/10/2026
 
+**Cập nhật26/10 theo owner/docs73–74:** thay quy tắc chỉ ghi bằng chứng bằng tuỳ chọn tự thu sau3/5lần rời màn hình cho phiên mới, mặc định tắt. Thông báo học sinh trước khi bắt đầu, gộp blur/visibility cùng một lần rời, dùng đáp án đã lưu và audit; không kết luận gian lận hoặc tự cho0. Thu cá nhân/nhóm giữ phiên cho các em khác. Các mô tả FE first bên dưới là lịch sử; đọc docs74 để biết trạng thái triển khai/QA hiện hành.
+
 UI follow-up cùng ngày: [30_HEADING_AND_SPACING_AUDIT.md](30_HEADING_AND_SPACING_AUDIT.md). Bỏ heading/mô tả thừa, stepper có trạng thái nổi bật, review thay dropdown câu bằng lưới + trước/sau; gán mã tay thay danh sách dropdown bằng modal checkbox gán theo nhóm. `ASSIGN_MANY` là thao tác adapter FE, API thật cần validation/transaction/audit/authorization server. 61 tests và build pass; phạm vi QA mới ghi ở docs30.
 
 ## Quyết định được người dùng xác nhận

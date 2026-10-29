@@ -246,11 +246,15 @@ export function WorkEditor({
   close,
   children,
   busy = false,
+  closeLabel = "Đóng trình soạn",
+  heading,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
   busy?: boolean;
+  closeLabel?: string;
+  heading?: ReactNode;
 }) {
   const feedback = useContext(FeedbackContext);
   const clearFeedback = useContext(ClearFeedbackContext);
@@ -259,19 +263,21 @@ export function WorkEditor({
   }, []);
   return (
     <section className="work-editor" aria-label={title}>
-      <div className="editor-heading">
-        <div>
-          <h2>{title}</h2>
+      {heading || (
+        <div className="editor-heading">
+          <div>
+            <h2>{title}</h2>
+          </div>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={busy}
+            onClick={close}
+          >
+            {closeLabel}
+          </button>
         </div>
-        <button
-          type="button"
-          className="button secondary"
-          disabled={busy}
-          onClick={close}
-        >
-          Đóng trình soạn
-        </button>
-      </div>
+      )}
       {feedback && (
         <p className="modal-feedback" role="status">
           {feedback}

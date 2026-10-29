@@ -9,7 +9,7 @@ import (
 
 func TestClassroomRoutesRequireAuthenticationAndOrigin(t *testing.T) {
 	s := Server{App: &app.App{Config: app.Config{PublicURL: "http://127.0.0.1:5177", JWTSecret: strings.Repeat("s", 32)}}}
-	for _, v := range []struct{ method, path string }{{"GET", "/api/decks"}, {"POST", "/api/decks"}, {"GET", "/api/deliveries"}, {"POST", "/api/quiz-attempts"}, {"POST", "/api/test-plans"}, {"GET", "/api/test-plans"}, {"POST", "/api/test-plans/p/rooms/r"}, {"DELETE", "/api/sessions/s/answers/q"}} {
+	for _, v := range []struct{ method, path string }{{"GET", "/api/decks"}, {"POST", "/api/decks"}, {"GET", "/api/deliveries"}, {"POST", "/api/quiz-attempts"}, {"POST", "/api/test-plans"}, {"GET", "/api/test-plans"}, {"POST", "/api/test-plans/p/rooms/r"}, {"DELETE", "/api/sessions/s/answers/q"}, {"GET", "/api/sessions/s/grading"}, {"PUT", "/api/sessions/s/essay-grades/student/q"}, {"POST", "/api/sessions/s/essay-suggestions/student/q"}} {
 		r := httptest.NewRequest(v.method, v.path, strings.NewReader("{}"))
 		r.Header.Set("Origin", s.App.Config.PublicURL)
 		w := httptest.NewRecorder()

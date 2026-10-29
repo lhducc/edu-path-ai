@@ -3,6 +3,7 @@ package domain
 import (
 	"errors"
 	"math"
+	"strings"
 	"time"
 )
 
@@ -67,31 +68,66 @@ func (u User) Can(role, subject, class string) bool {
 }
 
 type Question struct {
-	ShuffleSafe   bool     `json:"shuffleSafe,omitempty"`
-	GroupID       string   `json:"groupId,omitempty"`
-	BankVersionID string   `json:"bankVersionId,omitempty"`
-	Origin        string   `json:"origin,omitempty"`
-	ID            string   `json:"id"`
-	UnitID        string   `json:"unitId"`
-	Stem          string   `json:"stem"`
-	Choices       []string `json:"choices"`
-	Correct       int      `json:"correct"`
-	Explanation   string   `json:"explanation"`
-	Weight        int      `json:"weight"`
-	Difficulty    string   `json:"difficulty"`
-	SourceIDs     []string `json:"sourceIds"`
-	Position      int      `json:"position"`
+	Kind              QuestionKind   `json:"kind,omitempty"`
+	Statements        []Statement    `json:"statements,omitempty"`
+	AcceptedAnswers   []string       `json:"acceptedAnswers,omitempty"`
+	Left              []QuestionPart `json:"left,omitempty"`
+	CorrectMatches    map[string]int `json:"correctMatches,omitempty"`
+	Rubric            string         `json:"rubric,omitempty"`
+	ShuffleSafe       bool           `json:"shuffleSafe,omitempty"`
+	GroupID           string         `json:"groupId,omitempty"`
+	BankVersionID     string         `json:"bankVersionId,omitempty"`
+	SourceQuestionID  string         `json:"sourceQuestionId,omitempty"`
+	Origin            string         `json:"origin,omitempty"`
+	ID                string         `json:"id"`
+	UnitID            string         `json:"unitId"`
+	Stem              string         `json:"stem"`
+	Choices           []string       `json:"choices"`
+	Correct           int            `json:"correct"`
+	CorrectAnswers    []int          `json:"correctAnswers,omitempty"`
+	Multiple          bool           `json:"multiple,omitempty"`
+	Explanation       string         `json:"explanation"`
+	ExplanationOrigin string         `json:"explanationOrigin,omitempty"`
+	Weight            float64        `json:"weight"`
+	Difficulty        string         `json:"difficulty"`
+	SourceIDs         []string       `json:"sourceIds"`
+	Position          int            `json:"position"`
 }
 
 func (q Question) Validate() error {
-	if len(q.Stem) < 3 || len(q.Stem) > 4000 || len(q.Choices) != 4 || q.Correct < 0 || q.Correct >= len(q.Choices) || q.Weight < 1 || q.Weight > 100 || q.UnitID == "" {
-		return errors.New("Câu hỏi cần nội dung, 4 lựa chọn, đáp án, trọng số và đơn vị kiến thức hợp lệ.")
+	if q.ExplanationOrigin != "" && q.ExplanationOrigin != "MANUAL" && q.ExplanationOrigin != "AI_ASSISTED" {
+		return errors.New("Nguồn giải thích không hợp lệ.")
+	}
+	if len(strings.TrimSpace(q.Stem)) < 3 || len(q.Stem) > 4000 || !validPoints(q.Weight) || q.UnitID == "" {
+		return errors.New("Câu hỏi cần nội dung, 2–26 lựa chọn, đáp án, điểm và đơn vị kiến thức hợp lệ.")
 	}
 	if q.Difficulty != "EASY" && q.Difficulty != "MEDIUM" && q.Difficulty != "HARD" {
 		return errors.New("Mức độ câu hỏi không hợp lệ.")
 	}
+	if q.EffectiveKind() != ChoiceQuestion {
+		return q.validateStructured()
+	}
+	if len(q.Statements) > 0 || len(q.AcceptedAnswers) > 0 || len(q.Left) > 0 || len(q.CorrectMatches) > 0 || q.Rubric != "" {
+		return errors.New("Dữ liệu đáp án không khớp dạng trắc nghiệm.")
+	}
+	if len(q.Choices) < 2 || len(q.Choices) > 26 || q.Correct < 0 || q.Correct >= len(q.Choices) {
+		return errors.New("Câu trắc nghiệm cần 2–26 phương án và đáp án hợp lệ.")
+	}
+	if q.Multiple || len(q.CorrectAnswers) > 0 {
+		if len(q.CorrectAnswers) < 2 || q.Correct != q.CorrectAnswers[0] {
+			return errors.New("Câu nhiều đáp án cần ít nhất hai đáp án đúng, không trùng nhau.")
+		}
+		seen := map[int]bool{}
+		for _, choice := range q.CorrectAnswers {
+			if choice < 0 || choice >= len(q.Choices) || seen[choice] {
+				return errors.New("Đáp án đúng nằm ngoài phương án hoặc bị trùng.")
+			}
+			seen[choice] = true
+		}
+	}
 	seen := map[string]bool{}
 	for _, c := range q.Choices {
+		c = strings.TrimSpace(c)
 		if c == "" || len(c) > 2000 || seen[c] {
 			return errors.New("Các lựa chọn phải có nội dung khác nhau.")
 		}
@@ -115,12 +151,57 @@ func Cost(input, output, inputPrice, outputPrice int64) int64 {
 	}
 	return total / 1000000
 }
-func Grade(questions []Question, answers map[string]int) (earned, possible int) {
+func Grade(questions []Question, answers map[string]int) (earned, possible float64) {
+	return GradeSelections(questions, answers, nil)
+}
+
+func (q Question) Matches(choice int, selected []int, answered bool) bool {
+	if q.EffectiveKind() != ChoiceQuestion {
+		return false
+	}
+	if len(q.CorrectAnswers) == 0 {
+		return answered && choice == q.Correct
+	}
+	if len(selected) != len(q.CorrectAnswers) {
+		return false
+	}
+	seen := map[int]bool{}
+	for _, v := range selected {
+		if seen[v] {
+			return false
+		}
+		seen[v] = true
+	}
+	for _, v := range q.CorrectAnswers {
+		if !seen[v] {
+			return false
+		}
+	}
+	return true
+}
+
+func GradeSelections(questions []Question, answers map[string]int, selections map[string][]int) (earned, possible float64) {
 	for _, q := range questions {
 		possible += q.Weight
-		if a, ok := answers[q.ID]; ok && a == q.Correct {
+		a, ok := answers[q.ID]
+		if q.Matches(a, selections[q.ID], ok) {
 			earned += q.Weight
 		}
 	}
-	return
+	return math.Round(earned*10000) / 10000, math.Round(possible*10000) / 10000
+}
+
+func TotalTenPoints(questions []Question) bool {
+	units := int64(0)
+	for _, q := range questions {
+		if !validPoints(q.Weight) {
+			return false
+		}
+		units += int64(math.Round(q.Weight * 10000))
+	}
+	return units == 100000
+}
+
+func validPoints(n float64) bool {
+	return !math.IsNaN(n) && !math.IsInf(n, 0) && n >= 0.0001 && n <= 100 && math.Abs(n*10000-math.Round(n*10000)) <= 0.000001
 }

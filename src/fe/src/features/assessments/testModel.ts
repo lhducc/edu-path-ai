@@ -1,4 +1,16 @@
 import type { Row } from "../../shared/api/api";
+import {
+  correctChoices,
+  isMultipleChoice,
+} from "../../shared/quiz/choiceAnswers";
+import { validQuestionContent } from "../../shared/quiz/QuestionEditor";
+import {
+  answeredQuestions,
+  responsePoints,
+  responseOutcome,
+  type QuestionResponse,
+  type StructuredQuestion,
+} from "../../shared/quiz/questionResponses";
 
 export type TestMode = "COMMON" | "RANDOM" | "MANUAL";
 export type Variant = { code: string; questions: Row[] };
@@ -11,6 +23,7 @@ export type TestConfig = {
   allocation: "BALANCED" | "MANUAL";
   shuffleQuestions: boolean;
   shuffleChoices: boolean;
+  autoCollectAfter?: number;
 };
 export type TestEvent = { type: string; at: number };
 export type Participant = {
@@ -23,21 +36,43 @@ export type Participant = {
   variant: string;
   questions: Row[];
   answers: Record<string, number>;
+  selections?: Record<string, number[]>;
+  responses?: Record<string, QuestionResponse>;
+  score?: number | null;
+  maxScore?: number;
+  pendingCount?: number;
+  autoScore?: number;
+  autoMaxScore?: number;
+  essayGrades?: Record<
+    string,
+    { score: number; comment: string; revision: number }
+  >;
   connection: "ONLINE" | "OFFLINE";
   away: boolean;
   fullscreenExit: boolean;
   events: TestEvent[];
 };
 export type TestRoom = {
+  round?: number;
+  config?: Partial<TestConfig>;
+  variants?: Variant[];
   id: string;
   classId: string;
   name: string;
   joinCode: string;
-  state: "CREATED" | "WAITING_ROOM" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+  state:
+    | "CREATED"
+    | "WAITING_ROOM"
+    | "IN_PROGRESS"
+    | "GRADING"
+    | "COMPLETED"
+    | "CANCELLED";
   participants: Participant[];
   startedAt?: number;
   endAt?: number;
   released: boolean;
+  reviewAllowed?: boolean;
+  autoCollectAfter?: number;
   lateRequests?: {
     student_id: string;
     name: string;
@@ -46,6 +81,7 @@ export type TestRoom = {
   }[];
 };
 export type TestPlan = TestConfig & {
+  sourceIds?: string[];
   id: string;
   owner: string;
   subject: string;
@@ -64,9 +100,18 @@ export const roomNames: Record<TestRoom["state"], string> = {
   CREATED: "Chưa mở phòng",
   WAITING_ROOM: "Phòng chờ",
   IN_PROGRESS: "Đang kiểm tra",
+  GRADING: "Đang chấm",
   COMPLETED: "Đã kết thúc",
   CANCELLED: "Đã hủy",
 };
+export function sessionTitle(plan: TestPlan, room: TestRoom) {
+  return room.config?.title && room.config.title !== plan.title
+    ? room.config.title
+    : `${plan.title} - ${room.name}`;
+}
+export function validCollectionLimit(value: number) {
+  return Number.isInteger(value) && value >= 0 && value <= 2147483647;
+}
 export const eventNames: Record<string, string> = {
   TAB_BLUR: "Rời màn hình làm bài",
   FOCUS_RETURN: "Quay lại màn hình làm bài",
@@ -83,6 +128,49 @@ function shuffled<T>(items: T[], random = Math.random) {
     [next[i], next[j]] = [next[j], next[i]];
   }
   return next;
+}
+export function settlePreviewGrades(room: TestRoom) {
+  for (const p of room.participants.filter((p) => p.submitted)) {
+    const essays = p.questions.filter((q) => q.kind === "ESSAY"),
+      auto = p.questions.filter((q) => q.kind !== "ESSAY");
+    p.autoScore =
+      Math.round(
+        auto.reduce(
+          (n, q) =>
+            n +
+            responsePoints(
+              q as StructuredQuestion,
+              p.answers[q.id],
+              p.selections?.[q.id],
+              p.responses?.[q.id],
+            ),
+          0,
+        ) * 10000,
+      ) / 10000;
+    p.autoMaxScore = auto.reduce((n, q) => n + (q.weight || 1), 0);
+    p.maxScore = p.questions.reduce((n, q) => n + (q.weight || 1), 0);
+    p.pendingCount = essays.filter((q) => !p.essayGrades?.[q.id]).length;
+    p.score = p.pendingCount
+      ? null
+      : Math.round(
+          (p.autoScore +
+            essays.reduce(
+              (n, q) => n + (p.essayGrades?.[q.id]?.score || 0),
+              0,
+            )) *
+            10000,
+        ) / 10000;
+  }
+  if (
+    room.state === "COMPLETED" &&
+    room.participants.some((p) => p.submitted && p.pendingCount)
+  )
+    room.state = "GRADING";
+  if (
+    room.state === "GRADING" &&
+    !room.participants.some((p) => p.submitted && p.pendingCount)
+  )
+    room.state = "COMPLETED";
 }
 const signature = (questions: Row[]) => {
   const counts: Record<string, number> = {};
@@ -108,11 +196,7 @@ function validateQuestions(questions: Row[]) {
         !q.unitId ||
         !q.difficulty ||
         !Array.isArray(q.choices) ||
-        q.choices.length < 2 ||
-        q.choices.some((c: string) => !c.trim()) ||
-        !Number.isInteger(q.correct) ||
-        q.correct < 0 ||
-        q.correct >= q.choices.length ||
+        !validQuestionContent(q) ||
         !Number.isFinite(q.weight ?? 1) ||
         (q.weight ?? 1) <= 0,
     )
@@ -242,6 +326,8 @@ export function createTestPlan(
   )
     throw new Error("Cần tên bài kiểm tra và thời lượng từ 1 đến 180 phút.");
   validateVariants(variants, config.questionCount, config.mode);
+  if (!validCollectionLimit(config.autoCollectAfter ?? 0))
+    throw new Error("Chọn không tự thu, hoặc tự thu sau 3/5 lần rời màn hình.");
   if (
     !classes.length ||
     new Set(classes.map((c) => c.id)).size !== classes.length
@@ -261,6 +347,7 @@ export function createTestPlan(
       joinCode: String(Math.floor(100000 + Math.random() * 900000)),
       state: "CREATED",
       released: false,
+      autoCollectAfter: config.autoCollectAfter || 0,
       participants: roster
         .filter((s) => s.class_id === c.id)
         .map((s) => ({
@@ -295,12 +382,24 @@ export function updateTestRoom(
   const next = structuredClone(plan);
   const room = next.rooms.find((r) => r.id === roomId);
   if (!room) throw new Error("Không tìm thấy phiên lớp.");
+  const settings = {
+    ...next,
+    ...room.config,
+    variants: room.variants || next.variants,
+  };
   const student = room.participants.find((p) => p.id === studentId);
   const requireState = (...states: TestRoom["state"][]) => {
     if (!states.includes(room.state))
       throw new Error("Thao tác không phù hợp với trạng thái phiên.");
   };
-  if (action === "RESET_DEMO") {
+  if (action === "SET_COLLECTION_RULE") {
+    requireState("CREATED", "WAITING_ROOM");
+    const limit = Number(value);
+    if (!value.trim() || !validCollectionLimit(limit))
+      throw new Error("Nhập số lần rời màn hình hợp lệ.");
+    room.autoCollectAfter = limit;
+    room.config = { ...room.config, autoCollectAfter: limit };
+  } else if (action === "RESET_DEMO") {
     if (!plan.synthetic)
       throw new Error("Chỉ đặt lại phiên có danh sách tổng hợp.");
     room.state = "CREATED";
@@ -313,6 +412,14 @@ export function updateTestRoom(
       p.variant = "";
       p.questions = [];
       p.answers = {};
+      p.selections = {};
+      p.responses = {};
+      delete p.score;
+      delete p.maxScore;
+      delete p.autoScore;
+      delete p.autoMaxScore;
+      delete p.pendingCount;
+      delete p.essayGrades;
       p.events = [];
       p.away = false;
       p.fullscreenExit = false;
@@ -338,8 +445,8 @@ export function updateTestRoom(
     if (
       !ids.length ||
       ids.some((id) => !room.participants.some((p) => p.id === id)) ||
-      !next.variants.some((v) => v.code === value) ||
-      next.allocation !== "MANUAL"
+      !settings.variants.some((v) => v.code === value) ||
+      settings.allocation !== "MANUAL"
     )
       throw new Error("Chọn học sinh và mã đề hợp lệ.");
     room.participants
@@ -351,36 +458,84 @@ export function updateTestRoom(
     requireState("WAITING_ROOM");
     const joined = room.participants.filter((p) => p.joined);
     if (!joined.length) throw new Error("Chưa có học sinh vào phòng.");
-    if (next.allocation === "MANUAL" && joined.some((p) => !p.variant))
+    if (settings.allocation === "MANUAL" && joined.some((p) => !p.variant))
       throw new Error("Gán mã cho tất cả học sinh đã vào phòng.");
     const codes = shuffled(
-      joined.map((_, i) => next.variants[i % next.variants.length].code),
+      joined.map(
+        (_, i) => settings.variants[i % settings.variants.length].code,
+      ),
     );
     joined.forEach((p, i) => {
-      if (next.allocation === "BALANCED") p.variant = codes[i];
-      const variant = next.variants.find((v) => v.code === p.variant)!;
+      if (settings.allocation === "BALANCED") p.variant = codes[i];
+      const variant = settings.variants.find((v) => v.code === p.variant)!;
       p.questions = structuredClone(variant.questions);
-      if (next.shuffleQuestions) {
+      if (settings.shuffleQuestions) {
         if (p.questions.some((q) => q.groupId))
           throw new Error("Không đảo thứ tự câu có ngữ liệu nhóm.");
         p.questions = shuffled(p.questions);
       }
-      if (next.shuffleChoices)
+      if (settings.shuffleChoices)
         p.questions = p.questions.map((q) => {
-          if (!q.shuffleSafe || q.groupId || [q.stem, q.explanation || "", ...q.choices].some(text => /(đáp án|phương án|cả|câu)\s+[ABCD](\b|\s)|[ABCD]\s+(và|hoặc)\s+[ABCD]|tất cả.*trên|các.*trên.*đúng/i.test(text))) return q;
+          if (
+            (q.kind && !["CHOICE", "MATCHING"].includes(q.kind)) ||
+            !q.shuffleSafe ||
+            q.groupId ||
+            [q.stem, q.explanation || "", ...q.choices].some((text) =>
+              /(đáp án|phương án|cả|câu)\s+[A-Z](\b|\s)|(^|\s)[A-Z]\s+(và|hoặc)\s+[A-Z]($|\s|[.,;:!?])|tất cả.*trên|các.*trên.*đúng/i.test(
+                text,
+              ),
+            )
+          )
+            return q;
           const choices = shuffled<{ text: string; index: number }>(
             q.choices.map((text: string, index: number) => ({ text, index })),
+          );
+          const keys = choices.flatMap((c, i) =>
+            correctChoices(q).includes(c.index) ? [i] : [],
           );
           return {
             ...q,
             choices: choices.map((c) => c.text),
-            correct: choices.findIndex((c) => c.index === q.correct),
+            correct: q.kind === "MATCHING" ? 0 : keys[0],
+            ...(q.kind === "MATCHING"
+              ? {
+                  correctMatches: Object.fromEntries(
+                    Object.entries(q.correctMatches || {}).map(
+                      ([id, index]) => [
+                        id,
+                        choices.findIndex((c) => c.index === index),
+                      ],
+                    ),
+                  ),
+                }
+              : {}),
+            ...(isMultipleChoice(q) ? { correctAnswers: keys } : {}),
           };
         });
     });
     room.state = "IN_PROGRESS";
     room.startedAt = now;
-    room.endAt = now + next.duration * 60000;
+    room.endAt = now + settings.duration * 60000;
+  } else if (action === "COLLECT") {
+    requireState("IN_PROGRESS");
+    if (!room.endAt || now >= room.endAt)
+      throw new Error("Đã hết giờ; kết thúc phiên để thu bài.");
+    if (
+      !studentIds.length ||
+      studentIds.length > 200 ||
+      new Set(studentIds).size !== studentIds.length ||
+      studentIds.some(
+        (id) => !room.participants.some((p) => p.id === id && p.joined),
+      )
+    )
+      throw new Error("Chỉ thu bài học sinh đã vào phiên này.");
+    room.participants
+      .filter((p) => studentIds.includes(p.id))
+      .forEach((p) => {
+        p.submitted = true;
+        p.away = false;
+        p.fullscreenExit = false;
+      });
   } else if (action === "CLOSE") {
     requireState("IN_PROGRESS");
     room.state = "COMPLETED";
@@ -394,6 +549,9 @@ export function updateTestRoom(
   } else if (action === "RELEASE") {
     requireState("COMPLETED");
     room.released = true;
+  } else if (action === "ALLOW_REVIEW") {
+    requireState("COMPLETED");
+    room.reviewAllowed = true;
   } else {
     requireState("IN_PROGRESS");
     if (!room.endAt || now >= room.endAt)
@@ -407,9 +565,28 @@ export function updateTestRoom(
         .forEach((p, i) => {
           const target = Math.min(
             p.questions.length,
-            Object.keys(p.answers).length + 1 + (i % 3),
+            participantAnswered(p) + 1 + (i % 3),
           );
           p.questions.slice(0, target).forEach((q, j) => {
+            if (q.kind && q.kind !== "CHOICE") {
+              p.responses ||= {};
+              p.responses[q.id] ||=
+                q.kind === "TRUE_FALSE"
+                  ? {
+                      statements: Object.fromEntries(
+                        q.statements.map((s: Row) => [s.id, s.correct]),
+                      ),
+                    }
+                  : q.kind === "MATCHING"
+                    ? { matches: { ...q.correctMatches } }
+                    : { text: q.acceptedAnswers?.[0] || "" };
+              return;
+            }
+            if (isMultipleChoice(q)) {
+              p.selections ||= {};
+              p.selections[q.id] ||= correctChoices(q);
+              return;
+            }
             p.answers[q.id] ??=
               (j + i) % 4 === 0
                 ? (q.correct + 1) % q.choices.length
@@ -442,23 +619,72 @@ export function updateTestRoom(
         if (action === "FULLSCREEN_EXIT" || action === "FULLSCREEN_RETURN")
           student.fullscreenExit = action === "FULLSCREEN_EXIT";
         student.events.push({ type: action, at: now });
+        if (
+          action === "TAB_BLUR" &&
+          room.autoCollectAfter &&
+          student.events.filter((e) => e.type === "TAB_BLUR").length >=
+            room.autoCollectAfter
+        ) {
+          student.submitted = true;
+          student.away = false;
+          student.fullscreenExit = false;
+        }
       } else throw new Error("Không hỗ trợ thao tác demo này.");
     }
   }
+  settlePreviewGrades(room);
   return next;
 }
 export const needsAttention = (p: Participant) =>
   p.joined &&
   !p.submitted &&
   (p.away || p.fullscreenExit || p.connection === "OFFLINE");
+export function prioritizeParticipants(
+  people: Participant[],
+  pinnedIds: string[],
+) {
+  const rank = new Map(pinnedIds.map((id, i) => [id, i]));
+  return [...people].sort(
+    (a, b) =>
+      (rank.get(a.id) ?? pinnedIds.length) -
+      (rank.get(b.id) ?? pinnedIds.length),
+  );
+}
+export function participantQuestionOutcome(p: Participant, q: Row) {
+  if (q.kind !== "ESSAY")
+    return responseOutcome(
+      q as StructuredQuestion,
+      p.answers[q.id],
+      p.selections?.[q.id],
+      p.responses?.[q.id],
+    );
+  const grade = p.essayGrades?.[q.id];
+  if (!grade) return "PENDING";
+  if (grade.score >= (q.weight || 1)) return "CORRECT";
+  if (grade.score > 0) return "PARTIAL";
+  return p.responses?.[q.id]?.text?.trim() ? "INCORRECT" : "UNANSWERED";
+}
+
 export function participantScore(p: Participant) {
+  if (p.pendingCount) return null;
+  if (p.score !== undefined && p.score !== null && p.maxScore)
+    return Number(((p.score / p.maxScore) * 10).toFixed(4));
   const possible = p.questions.reduce((n, q) => n + (q.weight ?? 1), 0);
   const earned = p.questions.reduce(
-    (n, q) => n + (p.answers[q.id] === q.correct ? (q.weight ?? 1) : 0),
+    (n, q) =>
+      n +
+      responsePoints(
+        q as StructuredQuestion,
+        p.answers[q.id],
+        p.selections?.[q.id],
+        p.responses?.[q.id],
+      ),
     0,
   );
   return possible ? (earned / possible) * 10 : 0;
 }
+export const participantAnswered = (p: Participant) =>
+  Object.keys(answeredQuestions(p.answers, p.selections, p.responses)).length;
 
 export function testFixtureDecks(): Row[] {
   const pool = Array.from({ length: 100 }, (_, i) => {

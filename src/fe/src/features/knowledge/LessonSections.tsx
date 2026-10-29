@@ -1,3 +1,4 @@
+import { NumberInput } from "../../shared/ui/NumberInput";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -235,8 +236,7 @@ export function LessonSections({
                   {choice && (
                     <label>
                       Trang sách
-                      <input
-                        type="number"
+                      <NumberInput
                         min={1}
                         max={10000}
                         placeholder="Ví dụ 13"

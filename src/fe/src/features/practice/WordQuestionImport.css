@@ -1,6 +1,9 @@
 .school-dialog:has(.word-import) {
   width: min(960px, calc(100vw - 32px));
 }
+.school-dialog:has(.word-import):has(.question-review-layout) {
+  width: min(1500px, calc(100vw - 32px));
+}
 .word-import {
   display: grid;
   gap: 16px;
@@ -9,12 +12,18 @@
   margin: 0;
   line-height: 1.6;
 }
+.word-import:has(.word-import-summary) {
+  margin-bottom: 20px;
+  flex-shrink: 0;
+}
+.word-import-summary {
+  color: #356079;
+}
 .word-import-scope {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
-.word-import-ai,
 .word-import-actions {
   display: flex;
   gap: 12px;
@@ -27,55 +36,15 @@
   border-top: 1px solid var(--line);
   padding-top: 16px;
 }
-.word-import-card {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  min-width: 0;
-  background: white;
-}
-.word-import-card summary {
-  padding: 16px;
-  color: var(--ink);
-  font-weight: 700;
-  cursor: pointer;
-  overflow-wrap: anywhere;
-}
-.word-import-card fieldset {
-  border: 0;
-  border-top: 1px solid var(--line);
-  padding: 16px;
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-  margin: 0;
-}
-.word-import-card textarea {
-  min-height: 72px;
-  resize: vertical;
-}
-.school-dialog .word-import-confirm {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-}
-.word-import-confirm input {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-}
 @media (max-width: 650px) {
   .word-import-scope {
     grid-template-columns: minmax(0, 1fr);
   }
-  .word-import-ai,
   .word-import-actions {
     align-items: stretch;
     flex-direction: column;
   }
-  .word-import-actions button,
-  .word-import-ai button {
+  .word-import-actions button {
     width: 100%;
   }
 }

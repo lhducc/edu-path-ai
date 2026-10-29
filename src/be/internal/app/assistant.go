@@ -14,6 +14,7 @@ type AssistantInput struct {
 	ConversationID string `json:"conversationId"`
 	Mode           string `json:"mode"`
 	DeliveryID     string `json:"deliveryId"`
+	RunID          string `json:"runId"`
 	QuestionID     string `json:"questionId"`
 }
 
@@ -50,7 +51,16 @@ func (a *App) assistantQuestion(ctx context.Context, u domain.User, in Assistant
 	if in.DeliveryID == "" || in.QuestionID == "" {
 		return nil, Forbidden
 	}
-	d, err := One(ctx, a.DB, `SELECT d.questions FROM quiz_deliveries d WHERE d.id=$1 AND d.school_id=$2 AND d.subject=$3 AND d.grade=$4 AND d.open AND ((d.teacher_id=$5 AND EXISTS(SELECT 1 FROM effective_assignments t WHERE t.user_id=$5 AND t.role='TEACHER' AND t.class_id=d.class_id AND t.subject=d.subject)) OR EXISTS(SELECT 1 FROM effective_assignments s WHERE s.user_id=$5 AND s.role='STUDENT' AND s.class_id=d.class_id AND s.subject=d.subject))`, in.DeliveryID, u.SchoolID, u.SubjectCode(), u.GradeLevel(), u.ID)
+	if u.CanCourse("STUDENT", "") {
+		blocked, err := assessmentBlocksPractice(ctx, a.DB, u, "")
+		if err != nil {
+			return nil, err
+		}
+		if blocked {
+			return nil, practiceDuringAssessment
+		}
+	}
+	d, err := One(ctx, a.DB, `SELECT d.questions FROM quiz_deliveries d WHERE d.id=$1 AND d.school_id=$2 AND d.subject=$3 AND d.grade=$4 AND (d.open OR EXISTS(SELECT 1 FROM practice_runs r WHERE r.delivery_id=d.id AND r.student_id=$5 AND r.state='SUBMITTED')) AND ((d.teacher_id=$5 AND EXISTS(SELECT 1 FROM effective_assignments t WHERE t.user_id=$5 AND t.role='TEACHER' AND t.class_id=d.class_id AND t.subject=d.subject)) OR EXISTS(SELECT 1 FROM effective_assignments s WHERE s.user_id=$5 AND s.role='STUDENT' AND s.class_id=d.class_id AND s.subject=d.subject))`, in.DeliveryID, u.SchoolID, u.SubjectCode(), u.GradeLevel(), u.ID)
 	if err != nil {
 		return nil, Forbidden
 	}
@@ -60,11 +70,32 @@ func (a *App) assistantQuestion(ctx context.Context, u domain.User, in Assistant
 	}
 	for _, q := range qs {
 		if q.ID == in.QuestionID {
+			var explanation map[string]any
+			if u.CanCourse("STUDENT", "") {
+				views, e := Rows(ctx, a.DB, `SELECT explanations->$3 AS detail FROM practice_runs WHERE student_id=$1 AND delivery_id=$2 AND ((state='ACTIVE' AND mode='STUDY') OR state='SUBMITTED') AND ($4='' OR id=$4) ORDER BY (state='ACTIVE') DESC,created_at DESC,id DESC LIMIT 1`, u.ID, in.DeliveryID, in.QuestionID, in.RunID)
+				if e != nil {
+					return nil, e
+				}
+				if len(views) == 0 || views[0]["detail"] == nil {
+					return nil, Fail(409, "EXPLANATION_REQUIRED", "Em hãy mở giải thích trước, rồi chọn Mình vẫn chưa hiểu để hỏi thêm.")
+				}
+				if e = json.Unmarshal(JSON(views[0]["detail"]), &explanation); e != nil {
+					return nil, e
+				}
+			}
 			l, err := One(ctx, a.DB, `SELECT l.id FROM lessons l JOIN knowledge_units k ON k.lesson_id=l.id WHERE k.id=$1 AND l.school_id=$2 AND l.subject=$3 AND l.grade=$4`, q.UnitID, u.SchoolID, u.SubjectCode(), u.GradeLevel())
 			if err != nil {
 				return nil, Forbidden
 			}
-			return map[string]any{"lessonId": l["id"], "stem": q.Stem, "choices": q.Choices}, nil
+			activity := publicQuestion(q)
+			activity["lessonId"] = l["id"]
+			if explanation != nil {
+				for key, value := range questionAnswerContext(q) {
+					activity[key] = value
+				}
+				activity["openedExplanation"] = explanation["text"]
+			}
+			return activity, nil
 		}
 	}
 	return nil, Forbidden

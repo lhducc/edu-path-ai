@@ -92,6 +92,26 @@ Owner confirmed 23/10/2026: record these items for later implementation. Update2
 - **Đã chốt AI:** câu trả lời mẫu theo ngữ cảnh, không gọi AI thật, không giới hạn3–5 lượt. Có phản hồi dẫn về kịch bản khi ngoài phạm vi; hiển thị rõ dữ liệu/phản hồi AI mô phỏng. Cấu hình AI thật/budget của production độc lập.
 - Hiện chỉ ghi plan; chưa tạo seed mới, đổi preview, chạy kịch bản hay deploy. Chi tiết kịch bản và phạm vi tương tác từng màn sẽ cùng owner duyệt khi bắt đầu đợt2.
 
+## Bản cải thiện giao diện — ưu tiên bảng điểm, owner chốt25/10/2026
+
+Chỉ ghi kế hoạch từ phản hồi này, chưa sửa code hoặc triển khai production. Bản v0.3.0 đã phát hành theo docs70; rà UI còn lại thuộc bản tiếp theo, tách bản trải nghiệm QR. Gom đầu việc theo phiên bản, chốt phạm vi và QA trước phát hành; hotfix production xử lý riêng khi được duyệt.
+
+**Ưu tiên đầu tiên: sửa nghiệp vụ biểu diễn Sổ liên lạc/bảng điểm.** Owner xác nhận ảnh preview “Bảng điểm các môn” là hành vi đúng; production hiện chỉ liệt kê từng bản ghi điểm đã công bố là chưa đáp ứng. Đây là khoảng trống nghiệp vụ/tích hợp, không chỉ chỉnh màu hoặc spacing.
+
+Checkpoint28/10 (docs74 checkpoint24): đã tích hợp local/QA bảng môn từ enrollment/class-subject thật, phân loại ĐGTX/GK/CK, nhiều đầu điểm/điểm0 và chi tiết môn; preview/đăng nhập dùng chung ReportCard. Server kiểm tra nháp/công bố, quyền học sinh/phụ huynh, revision/audit và giữ nguyên điểm nguồn. Owner chọn TBM tự tính nhưng tạm hoãn cung cấp quy tắc, nên cột TBM giữ dấu —. Không coi checkpoint này là đã phát hành production hoặc hoàn tất công thức TBM. Preview import/session-record adapter chưa đầy đủ; backend thật có kiểm thử riêng. Rà thị giác rộng hơn bên dưới vẫn là backlog.
+
+- Hiển thị toàn bộ môn thuộc chương trình/lớp của học sinh trong năm học đang xem, kể cả môn chưa có điểm. Lấy danh mục thật, không hard-code tám môn từ ảnh. Môn chưa có điểm để trống hoặc ký hiệu chưa có, không gán0.
+- Mỗi môn một hàng, bốn cột điểm: **ĐGTX, GK, CK, TBM**. ĐGTX phải chứa được nhiều đầu điểm; không ép về một điểm duy nhất.
+- Chỉ đưa điểm chính thức đã công bố vào đúng loại cột; không tự coi mọi kết quả bài kiểm tra là điểm ĐGTX/GK/CK. Điểm chưa công bố không được lộ qua API cho học sinh/phụ huynh.
+- TBM lấy theo quy tắc và dữ liệu hợp lệ đã được hệ thống chốt; khi triển khai phải kiểm tra cách tính, điều kiện đủ điểm và kỳ/năm, không tự phát minh công thức hoặc dùng0 thay dữ liệu thiếu.
+- Rà luồng giáo viên ghi/nhập, phân loại, điều chỉnh, công bố → học sinh/phụ huynh xem để đóng luồng thực tế. Phân biệt bảng tổng hợp môn với chi tiết kết quả kiểm tra; quyết định cách mở chi tiết khi triển khai, không xóa lịch sử dữ liệu.
+- Đồng bộ preview và ứng dụng đăng nhập bằng component dùng chung; giữ phân quyền server và audit. Kiểm tra không có điểm, chỉ có một loại điểm, nhiều ĐGTX, điểm0 hợp lệ, điểm nháp/công bố, đổi học kỳ/năm/lớp và desktop/mobile.
+- Trước khi báo hoàn tất: chứng minh lấy đủ môn từ backend và phân loại điểm thật đúng, không chỉ cập nhật bảng trong preview. Những chính sách tính điểm chưa xác định phải ghi lại để owner chốt.
+
+Sau đầu việc này tiếp tục rà tổ chức thị giác Sổ liên lạc (nhất là “Hành trình lớp học”), Sổ điểm giáo viên và phần đầu Ngân hàng câu hỏi. Các màn đã hưởng component chung chưa được coi là đã rà UI/luồng trọn vẹn.
+
 ## Điều kiện nghiệm thu đợt sau
+
+QA28/10 (docs74 checkpoint25), nonblocking UX: mở lại một bộ câu hỏi đã lưu rồi bấm Thoát khi chưa sửa vẫn hiện “Các thay đổi chưa lưu sẽ không được giữ lại”. Chưa có kiểm tra dirty-state trong composer; không gây mất dữ liệu nhưng thông báo dễ gây hiểu nhầm. Đợt QA này chỉ ghi nhận, chưa đổi luồng được owner duyệt.
 
 Có danh sách màn đã rà soát, ảnh desktop/mobile ở cả hai chế độ, kiểm tra tương phản/spacing/focus và hồi quy các luồng chính. Chỉ triển khai production sau phê duyệt phát hành riêng.

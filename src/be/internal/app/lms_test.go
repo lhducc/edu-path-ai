@@ -142,16 +142,17 @@ func bankFixture(t *testing.T, a *App, purpose string) (string, string) {
 	}
 	return id, version
 }
-func TestPracticeDoesNotLeakTestBankOrChangeMastery(t *testing.T) {
+func TestSharedBankPracticeKeepsKeysPrivateAndDoesNotChangeMastery(t *testing.T) {
 	a := testApp(t)
 	ctx := context.Background()
 	teacher := testUser(t, a, "teacher")
 	student := testUser(t, a, "student")
 	_, testVersion := bankFixture(t, a, "TEST")
-	if _, err := a.StartPractice(ctx, student, ""); err == nil {
-		t.Fatal("test-only item exposed")
-	}
 	item, version := bankFixture(t, a, "PRACTICE")
+	// Legacy purpose tags remain stored but no longer split the approved bank.
+	if _, err := a.DB.Exec(ctx, "UPDATE bank_versions SET purpose=CASE WHEN id=$1 THEN 'TEST' ELSE 'PRACTICE' END", testVersion); err != nil {
+		t.Fatal(err)
+	}
 	attempt, err := a.StartPractice(ctx, student, "")
 	if err != nil {
 		t.Fatal(err)
@@ -174,17 +175,17 @@ func TestPracticeDoesNotLeakTestBankOrChangeMastery(t *testing.T) {
 	if _, err = a.SaveBank(ctx, teacher, item, BankInput{ClassID: "6A", Purpose: "PRACTICE", Question: question, Revision: 1}); err != nil {
 		t.Fatal(err)
 	}
-	if err = a.SubmitPractice(ctx, student, attempt, map[string]int{testVersion: 0}); err == nil {
+	if err = a.SubmitPractice(ctx, student, attempt, map[string]int{"not-in-snapshot": 0}); err == nil {
 		t.Fatal("unknown answer accepted")
 	}
-	if err = a.SubmitPractice(ctx, student, attempt, map[string]int{version: 0}); err != nil {
+	if err = a.SubmitPractice(ctx, student, attempt, map[string]int{version: 0, testVersion: 0}); err != nil {
 		t.Fatal(err)
 	}
 	if err = a.SubmitPractice(ctx, student, attempt, map[string]int{version: 1}); err != nil {
 		t.Fatal(err)
 	}
 	after, err := a.Practice(ctx, student, attempt)
-	if err != nil || intValue(after, "score") != 1 {
+	if err != nil || intValue(after, "score") != 2 {
 		t.Fatal("snapshot/idempotent grading", after, err)
 	}
 	var n int
@@ -202,7 +203,7 @@ func TestGradebookPublicationCorrectionAndFamilyHistory(t *testing.T) {
 	teacher := testUser(t, a, "teacher")
 	student := testUser(t, a, "student")
 	parent := testUser(t, a, "parent")
-	in := GradeInput{StudentID: "student", ClassID: "6A", Semester: 1, Title: "Điểm nhập ngoài", Score: 8, MaxScore: 10}
+	in := GradeInput{StudentID: "student", ClassID: "6A", Semester: 1, Title: "Điểm nhập ngoài", Score: 8, MaxScore: 10, Category: "REGULAR"}
 	id, err := a.SaveGrade(ctx, teacher, "", in)
 	if err != nil {
 		t.Fatal(err)
@@ -257,7 +258,7 @@ func TestGradeImportIsAtomicScopedAndIdempotent(t *testing.T) {
 	student := created["credentials"].([]map[string]any)[0]["id"].(string)
 	teacher := testUser(t, a, "teacher")
 	score, max := 8.5, 10.0
-	in := GradeImport{ClassID: "6A", Title: "Imported fixture", Semester: 1, Rows: []GradeRow{{Code: "0001", Score: &score, MaxScore: &max}, {Code: "missing", Score: &score, MaxScore: &max}}}
+	in := GradeImport{ClassID: "6A", Title: "Imported fixture", Semester: 1, Category:"MIDTERM", Rows: []GradeRow{{Code: "0001", Score: &score, MaxScore: &max}, {Code: "missing", Score: &score, MaxScore: &max}}}
 	p, err := a.ImportGrades(ctx, teacher, in)
 	if err != nil || p["valid"] != false {
 		t.Fatal("invalid row not detected", err)
@@ -281,7 +282,7 @@ func TestGradeImportIsAtomicScopedAndIdempotent(t *testing.T) {
 		}
 	}
 	var n int
-	if err = a.DB.QueryRow(ctx, "SELECT count(*) FROM grade_entries WHERE student_id=$1", student).Scan(&n); err != nil || n != 1 {
+	if err = a.DB.QueryRow(ctx, "SELECT count(*) FROM grade_entries WHERE student_id=$1 AND category='MIDTERM'", student).Scan(&n); err != nil || n != 1 {
 		t.Fatal("duplicate import", n, err)
 	}
 	in.BatchID = ID()
