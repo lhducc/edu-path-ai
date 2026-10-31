@@ -1,0 +1,4749 @@
+{
+  "names": [
+    "Dư Ngọc Trâm Anh",
+    "Huỳnh Gia Nghi",
+    "Huỳnh Khả Hân",
+    "Huỳnh Trần Trọng Khang",
+    "Hồ Kiến Tánh",
+    "Lâm Hữu Nhân",
+    "Lê Chí Thành",
+    "Lê Duy Ngọc Bảo",
+    "Lê Hồ Quốc Hưng",
+    "Lê Hồ Quốc Hưng",
+    "Lê Minh Lợi",
+    "Lê Nguyễn Bảo Ngọc",
+    "Lê Nguyễn Ngọc Hân",
+    "Lê Nguyễn Yến Ngân",
+    "Lê Nguyễn Đăng Khôi",
+    "Lê Ngọc Khả Duyên",
+    "Lê Thiện Đức",
+    "Lê Thành Phát",
+    "Lê Tuấn Hào",
+    "Lê Văn Thanh Nhân",
+    "Lê Đức Nam",
+    "Lý Anh Tuệ",
+    "Lục Tuấn Huy",
+    "Nguyễn Hoàng Chí Bảo",
+    "Nguyễn Huỳnh Như Ý",
+    "Nguyễn Huỳnh Trâm",
+    "Nguyễn Hùng Chinh",
+    "Nguyễn Hưng Chính",
+    "Nguyễn Hạo Thiên",
+    "Nguyễn Hữu Phước",
+    "Nguyễn Kim Huỳnh Như",
+    "Nguyễn Lê Gia Phúc",
+    "Nguyễn Minh Ngọc",
+    "Nguyễn Ngọc Duy",
+    "Nguyễn Ngọc Minh Châu",
+    "Nguyễn Ngọc Nam Phương",
+    "Nguyễn Ngọc Quỳnh Anh",
+    "Nguyễn Thanh Phú",
+    "Nguyễn Thái Dương Thiên Lý",
+    "Nguyễn Thị Hoàng Mỹ",
+    "Nguyễn Thị Kim Em",
+    "Nguyễn Thị Trúc Phương",
+    "Nguyễn Đào Quốc Thành",
+    "Nguyễn Đỗ Gia Khánh",
+    "Phù Thiện Chí",
+    "Phùng Khiết San",
+    "Phạm Lê Bảo Tùng",
+    "Phạm Minh Duy",
+    "Phạm Nguyễn Khánh My",
+    "Phạm Đỗ Tiến Minh",
+    "Quách Thành Tài",
+    "Thi Hiến Kim",
+    "Thái Nguyễn Ngọc Chi Lan",
+    "Trương Thúy Uyên",
+    "Trần Bảo Trâm",
+    "Trần Gia Phát",
+    "Trần Hoàng Ngọc Hân",
+    "Trần Hoàng Thiên Bảo",
+    "Trần Lê Khánh Duy",
+    "Trần Ngọc Thảo Nguyên",
+    "Trần Thị Ngọc Duyên",
+    "Trần Tuấn Hưng",
+    "Trần Tuấn Phát",
+    "Tăng Bảo Châu",
+    "Võ Anh Đào",
+    "Võ Kim Nguyên",
+    "Võ Ngọc Nhã Kỳ",
+    "Đào Huỳnh Khả Ái"
+  ],
+  "lessons": [
+    {
+      "id": "p1",
+      "title": "Bài 1. Thông tin và dữ liệu",
+      "chapter": "Chủ đề 1. Máy tính và cộng đồng",
+      "position": 1,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": true,
+      "content_count": 4
+    },
+    {
+      "id": "p2",
+      "title": "Bài 2. Xử lí thông tin",
+      "chapter": "Chủ đề 1. Máy tính và cộng đồng",
+      "position": 2,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 4
+    },
+    {
+      "id": "p3",
+      "title": "Bài 3. Thông tin trong máy tính",
+      "chapter": "Chủ đề 1. Máy tính và cộng đồng",
+      "position": 3,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 4
+    },
+    {
+      "id": "p4",
+      "title": "Bài 4. Mạng máy tính",
+      "chapter": "Chủ đề 2. Mạng máy tính và Internet",
+      "position": 4,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 4
+    },
+    {
+      "id": "p5",
+      "title": "Bài 5. Internet",
+      "chapter": "Chủ đề 2. Mạng máy tính và Internet",
+      "position": 5,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 5
+    },
+    {
+      "id": "p6",
+      "title": "Bài 6. Mạng thông tin toàn cầu",
+      "chapter": "Chủ đề 3. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "position": 6,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 5
+    },
+    {
+      "id": "p7",
+      "title": "Bài 7. Tìm kiếm thông tin trên Internet",
+      "chapter": "Chủ đề 3. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "position": 7,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 4
+    },
+    {
+      "id": "p8",
+      "title": "Bài 8. Thư điện tử",
+      "chapter": "Chủ đề 3. Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin",
+      "position": 8,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 6
+    },
+    {
+      "id": "p9",
+      "title": "Bài 9. An toàn thông tin trên Internet",
+      "chapter": "Chủ đề 4. Đạo đức, pháp luật và văn hoá trong môi trường số",
+      "position": 9,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 5
+    },
+    {
+      "id": "p10",
+      "title": "Bài 10. Sơ đồ tư duy",
+      "chapter": "Chủ đề 5. Ứng dụng tin học",
+      "position": 10,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 5
+    },
+    {
+      "id": "p11",
+      "title": "Bài 11. Định dạng văn bản",
+      "chapter": "Chủ đề 5. Ứng dụng tin học",
+      "position": 11,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 5
+    },
+    {
+      "id": "p12",
+      "title": "Bài 12. Trình bày thông tin ở dạng bảng",
+      "chapter": "Chủ đề 5. Ứng dụng tin học",
+      "position": 12,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 6
+    },
+    {
+      "id": "p13",
+      "title": "Bài 13. Tìm kiếm và thay thế",
+      "chapter": "Chủ đề 5. Ứng dụng tin học",
+      "position": 13,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 4
+    },
+    {
+      "id": "p14",
+      "title": "Bài 14. Thực hành tổng hợp: Hoàn thiện sổ lưu niệm",
+      "chapter": "Chủ đề 5. Ứng dụng tin học",
+      "position": 14,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 4
+    },
+    {
+      "id": "p15",
+      "title": "Bài 15. Thuật toán",
+      "chapter": "Chủ đề 6. Giải quyết vấn đề với sự trợ giúp của máy tính",
+      "position": 15,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 4
+    },
+    {
+      "id": "p16",
+      "title": "Bài 16. Các cấu trúc điều khiển",
+      "chapter": "Chủ đề 6. Giải quyết vấn đề với sự trợ giúp của máy tính",
+      "position": 16,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 4
+    },
+    {
+      "id": "p17",
+      "title": "Bài 17. Chương trình máy tính",
+      "chapter": "Chủ đề 6. Giải quyết vấn đề với sự trợ giúp của máy tính",
+      "position": 17,
+      "subject": "TIN6",
+      "grade": 6,
+      "completed": false,
+      "content_count": 4
+    }
+  ],
+  "sources": [
+    {
+      "id": "textbook-6",
+      "lesson_id": "p1",
+      "title": "SGK Tin học 6 – Bài 1 – Trang 6",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-6.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-6.pdf",
+      "imageUrl": "/demo/textbook/page-6.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p1-section-1-page-6",
+          "lesson_id": "p1",
+          "section_id": "p1-section-1",
+          "page": 1,
+          "printed_page": 6,
+          "content": "Bài 1, trang 6, Thông tin và dữ liệu.\n\nMục tiêu: phân biệt thông tin, dữ liệu và vật mang tin; hiểu vai trò và quan hệ của chúng. Các giác quan tiếp nhận con số, chữ, hình ảnh, âm thanh rồi xử lí thành hiểu biết.\nHoạt động1 Thấy gì? Biết gì?: Minh đi qua ngã tư đông đúc. Minh thấy đèn xanh, chờ các xe chiều đèn đỏ dừng hẳn, biết có thể qua đường an toàn và quyết định nhanh chóng qua trước khi đèn đỏ. Câu hỏi: Minh thấy những gì và biết điều gì để quyết định qua đường? Những gì thấy là dữ liệu; hiểu biết về việc qua đường là thông tin; đèn giao thông là vật mang tin.\nVí dụ An nghe dự báo thời tiết trên tivi, nhận dữ liệu dạng số, văn bản, hình ảnh, âm thanh, biết hôm nay trời nắng. Hình dự báo: ít mây, trời nắng; nhiệt độ thấp nhất24°C, cao nhất31°C.\nThông tin là hiểu biết của con người về thế giới và bản thân. Dữ liệu là những gì tiếp nhận để có thông tin, thể hiện bằng số, văn bản, hình ảnh, kí hiệu,... Vật mang tin là phương tiện lưu trữ/truyền tải thông tin như giấy viết, CD, thẻ nhớ."
+        }
+      ]
+    },
+    {
+      "id": "textbook-7",
+      "lesson_id": "p1",
+      "title": "SGK Tin học 6 – Bài 1 – Trang 7",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-7.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-7.pdf",
+      "imageUrl": "/demo/textbook/page-7.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p1-section-1-page-7",
+          "lesson_id": "p1",
+          "section_id": "p1-section-1",
+          "page": 1,
+          "printed_page": 7,
+          "content": "Bài 1, trang 7, Thông tin và dữ liệu.\n\nDữ liệu đem lại thông tin nên đôi khi hai từ được dùng thay nhau, nhưng vẫn khác nhau. Học sinh lớp6 đọc bản dự báo hiểu trời nắng; trẻ5 tuổi chưa đọc được thì cùng dữ liệu có thể chưa mang ý nghĩa. Thông tin là dữ liệu được xử lí thành có ý nghĩa và phụ thuộc con người.\nVí dụ tấm bảng ghi Đảo Cò, xuồng máy,40000đ,35phút: chữ/số là dữ liệu; bảng là vật mang tin; khách hiểu giá vé40000đ và hành trình35phút bằng xuồng máy. Thông tin ghi trên vật mang tin lại trở thành dữ liệu.\nCâu1 ghép cột A với B. A:1)Thông tin;2)Dữ liệu;3)Vật mang tin. B:a)Các số,văn bản,hình ảnh,âm thanh,...; b)Hiểu biết của con người về thế giới; c)Vật chứa dữ liệu.\nCâu2: mỗi dòng là thông tin hay dữ liệu? Dòng1:16:00 và0123456789. Dòng2:Hãy gọi cho tôi lúc16giờ theo số điện thoại0123456789."
+        },
+        {
+          "id": "p1-section-2-page-7",
+          "lesson_id": "p1",
+          "section_id": "p1-section-2",
+          "page": 1,
+          "printed_page": 7,
+          "content": "Bài 1, trang 7, Tầm quan trọng của thông tin.\n\nThông tin đem lại hiểu biết: học lịch sử Chiến dịch Điện Biên Phủ giúp biết địa điểm,thời gian,diễn biến,tinh thần dũng cảm và truyền thống dân tộc. Thông tin thay đổi hành động: An chuẩn bị đi học nhóm, nghe mẹ báo trời sắp mưa thì quay lại lấy ô.\nMọi hoạt động đều cần thông tin; thông tin đúng giúp lựa chọn tốt và hành động hiệu quả."
+        }
+      ]
+    },
+    {
+      "id": "textbook-8",
+      "lesson_id": "p1",
+      "title": "SGK Tin học 6 – Bài 1 – Trang 8",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-8.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-8.pdf",
+      "imageUrl": "/demo/textbook/page-8.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p1-section-2-page-8",
+          "lesson_id": "p1",
+          "section_id": "p1-section-2",
+          "page": 1,
+          "printed_page": 8,
+          "content": "Bài 1, trang 8, Tầm quan trọng của thông tin.\n\nHoạt động2 Hỏi để có thông tin: lớp tổ chức dã ngoại, hãy thảo luận đưa ra câu hỏi để tìm thông tin chuẩn bị. Hình minh hoạ: Bình tìm phong cảnh để lập kế hoạch chụp ảnh; Khoa tìm trò chơi để quyết định chơi gì; Dung tìm thời tiết để chọn quần áo; Minh tìm di tích lịch sử để tham quan; An tìm món ăn nhẹ mang theo."
+        },
+        {
+          "id": "p1-section-3-page-8",
+          "lesson_id": "p1",
+          "section_id": "p1-section-3",
+          "page": 1,
+          "printed_page": 8,
+          "content": "Bài 1, trang 8, Luyện tập.\n\nLuyện tập dùng Bảng1.1 lượng mưa trung bình hàng tháng(mm), hai năm2017–2018, Tổng cục Thống kê. Phần dẫn trang in ghi Bảng1.2 nhưng nhãn bảng và câu hỏi ghi1.1; cùng là bảng dưới đây. Các cột lần lượt tháng1 đến12:\nHà Nội:43,8;11,2;73,2;39,0;157,2;200,7;438,6;298,3;248,3;177,1;23,8;65,9.\nHuế:201,0;126,6;34,1;119,2;127,9;134,2;258,7;78,2;216,6;325,9;484,5;560,5.\nĐà Nẵng:78,9;36,1;24,5;89,5;40,9;92,2;216,3;117,1;168,8;308,5;518,6;163,5.\nVũng Tàu:58,5;0,4;1,2;22,4;166,8;287,7;203,5;167,6;267,9;297,1;143,0;24,9.\nCâu a:Các con số cột tháng9 là thông tin hay dữ liệu? b:Phát biểu Tháng6,Đà Nẵng ít mưa nhất so với các thành phố khác là thông tin hay dữ liệu? c:Huế ít mưa nhất tháng nào; câu trả lời là thông tin hay dữ liệu? d:Câu trả lời c ảnh hưởng lựa chọn thời gian/địa điểm du lịch không?"
+        },
+        {
+          "id": "p1-section-4-page-8",
+          "lesson_id": "p1",
+          "section_id": "p1-section-4",
+          "page": 1,
+          "printed_page": 8,
+          "content": "Bài 1, trang 8, Vận dụng.\n\nVận dụng1: lấy ví dụ thông tin giúp a)lựa chọn trang phục tốt hơn;b)đảm bảo an toàn giao thông. Câu2:nêu vật mang tin giúp ích học tập. Câu3:lấy ví dụ dữ liệu đời sống, bổ sung tình huống để trở thành thông tin. Đây là yêu cầu mở, không phải dữ liệu học tập thật của học sinh."
+        }
+      ]
+    },
+    {
+      "id": "textbook-9",
+      "lesson_id": "p2",
+      "title": "SGK Tin học 6 – Bài 2 – Trang 9",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-9.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-9.pdf",
+      "imageUrl": "/demo/textbook/page-9.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p2-section-1-page-9",
+          "lesson_id": "p2",
+          "section_id": "p2-section-1",
+          "page": 1,
+          "printed_page": 9,
+          "content": "Bài 2, trang 9, Xử lí thông tin.\n\nKhởi động: cầu thủ đá phạt đền nhìn vị trí thủ môn, đánh giá góc cầu môn sơ hở, lấy đà và sút má trong vào góc trên bên trái cầu môn. Mắt thu nhận vị trí; não phân tích/đánh giá/suy luận thành ý định sút; điều khiển chân thực hiện; ghi nhớ kết quả bước trước để thực hiện bước sau.\nHoạt động1 gồm5câu:1)Bộ não nhận thông tin từ giác quan nào?2)Thông tin nào được ghi nhớ và sử dụng khi đá phạt?3)Bộ não biến đổi thông tin nhận được thành thông tin nào?4)Thông tin điều khiển chuyển thành thao tác nào?5)Quá trình xử lí thông tin của bộ não gồm bước nào?"
+        }
+      ]
+    },
+    {
+      "id": "textbook-10",
+      "lesson_id": "p2",
+      "title": "SGK Tin học 6 – Bài 2 – Trang 10",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-10.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-10.pdf",
+      "imageUrl": "/demo/textbook/page-10.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p2-section-1-page-10",
+          "lesson_id": "p2",
+          "section_id": "p2-section-1",
+          "page": 1,
+          "printed_page": 10,
+          "content": "Bài 2, trang 10, Xử lí thông tin.\n\nBốn hoạt động cơ bản: thu nhận bằng giác quan(nghe,nhìn,chạm,nếm,ngửi); lưu trữ(ghi nhớ hoặc ghi chép vào vật mang tin); biến đổi(liên kết,so sánh,phân tích,thống kê,suy luận để kết luận/quyết định); truyền thông tin(điều khiển hành vi hoặc chia sẻ với người khác). Hình1.1 có thu nhận vào não,biến đổi,truyền ra; bộ não trao đổi với lưu trữ/vật mang tin.\nCâu1:phân tích thành các bước xử lí:a)Minh tìm hiểu ứng dụng máy tính và hướng dẫn An;b)Khoa lập thời gian biểu hoạt động trong ngày.\nCâu2:mỗi hoạt động thuộc bước nào,giải thích:a)Đài tiếng nói Việt Nam phát chương trình ca nhạc;b)Bố xem chương trình thời sự trên tivi;c)Em chép bài trên bảng vào vở."
+        }
+      ]
+    },
+    {
+      "id": "textbook-11",
+      "lesson_id": "p2",
+      "title": "SGK Tin học 6 – Bài 2 – Trang 11",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-11.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-11.pdf",
+      "imageUrl": "/demo/textbook/page-11.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p2-section-2-page-11",
+          "lesson_id": "p2",
+          "section_id": "p2-section-2",
+          "page": 1,
+          "printed_page": 11,
+          "content": "Bài 2, trang 11, Xử lí thông tin trong máy tính.\n\nMáy tính gồm4thành phần:thiết bị vào thu nhận(bàn phím,chuột,máy quét); bộ nhớ lưu trữ(đĩa quang,đĩa từ,thẻ nhớ); bộ xử lí biến đổi bằng chương trình; thiết bị ra truyền/chia sẻ(màn hình,máy in). Hình1.2:thiết bị vào→CPU→thiết bị ra; CPU trao đổi hai chiều với bộ nhớ.\nCâu1:máy tính gồm mấy thành phần thực hiện các bước xử lí? A.3;B.4;C.5;D.6.\nCâu2:chức năng bộ nhớ là gì? A.Thu nhận thông tin;B.Hiển thị thông tin;C.Lưu trữ thông tin;D.Biến đổi thông tin.\nHoạt động2:1)nêu ví dụ máy tính giúp a)thu nhận;b)lưu trữ;c)biến đổi;d)truyền thông tin.2)So sánh hiệu quả các công việc đó khi dùng và không dùng máy tính."
+        }
+      ]
+    },
+    {
+      "id": "textbook-12",
+      "lesson_id": "p2",
+      "title": "SGK Tin học 6 – Bài 2 – Trang 12",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-12.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-12.pdf",
+      "imageUrl": "/demo/textbook/page-12.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p2-section-2-page-12",
+          "lesson_id": "p2",
+          "section_id": "p2-section-2",
+          "page": 1,
+          "printed_page": 12,
+          "content": "Bài 2, trang 12, Xử lí thông tin trong máy tính.\n\nMáy tính giúp thu nhận đa dạng,nhanh và dễ bằng máy quét,máy ảnh,điện thoại,tìm kiếm mạng. Tính toán tốc độ cao,chính xác,bền bỉ; có thể làm việc liên tục. Bộ nhớ dung lượng lớn; mạng giúp trao đổi và tiếp cận kho tri thức. Đây là năng lực chung,không phải cam kết mọi dữ liệu/thiết bị đều không lỗi.\nChọn đúng nhất:Máy tính giúp nâng hiệu quả bước nào? A.Thu thập thông tin;B.Lưu trữ thông tin;C.Biến đổi thông tin;D.Truyền thông tin;E.Tất cả bốn bước trên."
+        },
+        {
+          "id": "p2-section-3-page-12",
+          "lesson_id": "p2",
+          "section_id": "p2-section-3",
+          "page": 1,
+          "printed_page": 12,
+          "content": "Bài 2, trang 12, Luyện tập.\n\nLuyện tập1:Vật mang tin xuất hiện trong bước nào của xử lí thông tin? Bộ nhớ có là vật mang tin không?\nCâu2:phân loại theo các bước xử lí:a)Quan sát đường đi một chiếc tàu biển;b)Ghi chép sự kiện chuyến tham quan;c)Chuyển bài văn xuôi thành văn vần;d)Thuyết trình chủ đề tình bạn trước lớp."
+        },
+        {
+          "id": "p2-section-4-page-12",
+          "lesson_id": "p2",
+          "section_id": "p2-section-4",
+          "page": 1,
+          "printed_page": 12,
+          "content": "Bài 2, trang 12, Vận dụng.\n\nVận dụng1:giả sử đi chơi xa nhà,phân tích các bước xử lí thông tin khi lên kế hoạch chuyến đi.2)Liệt kê lợi ích máy tính để thấy hiệu quả xử lí trong:a)Y tế;b)Giáo dục;c)Âm nhạc;d)Hội hoạ;e)Xây dựng;f)Nông nghiệp;g)Thương mại;h)Du lịch."
+        }
+      ]
+    },
+    {
+      "id": "textbook-13",
+      "lesson_id": "p3",
+      "title": "SGK Tin học 6 – Bài 3 – Trang 13",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-13.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Bản demo đối chiếu PDF 2026-10-23",
+      "originalUrl": "/demo/textbook/page-13.pdf",
+      "imageUrl": "/demo/textbook/page-13.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p3-section-1-page-13",
+          "lesson_id": "p3",
+          "section_id": "p3-section-1",
+          "page": 1,
+          "printed_page": 13,
+          "content": "Bài 3. Thông tin trong máy tính — trang in 13. Mục tiêu: giải thích việc biểu diễn thông tin bằng hai kí hiệu 0 và 1; biết bit là đơn vị nhỏ nhất trong lưu trữ thông tin; nêu tên, độ lớn các đơn vị cơ bản đo dung lượng và ước lượng khả năng lưu trữ. Máy tính thông dụng hiện nay chỉ hiểu hai kí hiệu 0 và 1. Hoạt động 1, Mã hoá: viết các số 0 đến 7 tăng dần, chia đôi dãy số thành hai nửa đều nhau, xác định số cần tìm ở nửa trái hay phải, ghi lại vị trí và chỉ giữ nửa có số đó; lặp lại đến khi còn một số. Quy ước trái thành 0, phải thành 1. Hình 1.3 mã hoá số 3: trái–phải–phải, tương ứng 011. Yêu cầu hoạt động: mã hoá số 2 và số 6, so sánh hai dãy kí hiệu. Phần 1, Biểu diễn thông tin trong máy tính, biểu diễn số: bảng có các cặp số → dãy bit: 0→000; 1→001; 2→010; 3→011; 4→100; 5→101; 6→110; 7→111. Một dãy các kí hiệu 0 và 1 gọi là dãy bit; mỗi kí hiệu của dãy gọi là một bit, viết tắt của Binary digIT. Các số lớn hơn có thể cần dãy nhiều kí hiệu hơn để mã hoá. Ví dụ 011 có 3 bit, không phải 11 bit."
+        }
+      ]
+    },
+    {
+      "id": "textbook-14",
+      "lesson_id": "p3",
+      "title": "SGK Tin học 6 – Bài 3 – Trang 14",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-14.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Bản demo đối chiếu PDF 2026-10-23",
+      "originalUrl": "/demo/textbook/page-14.pdf",
+      "imageUrl": "/demo/textbook/page-14.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p3-section-1-page-14",
+          "lesson_id": "p3",
+          "section_id": "p3-section-1",
+          "page": 1,
+          "printed_page": 14,
+          "content": "Bài 3 — trang in 14, tiếp Phần 1. Biểu diễn văn bản: chữ cái hoa/thường, chữ số, dấu câu và các kí hiệu khác được gọi chung là kí tự. Chuyển từng kí tự sang dãy bit để biểu diễn văn bản. Bảng 1.2, một phần bảng mã: A=01000001; B=01000010; C=01000011; D=01000100; E=01000101; F=01000110. Theo bảng này CAFE được biểu diễn bằng 01000011 01000001 01000110 01000101. Đây là bảng ví dụ của sách, không suy ra mọi kí tự tiếng Việt đều dùng đúng 8 bit. Biểu diễn hình ảnh: ảnh kĩ thuật số tạo từ các điểm ảnh (pixel). Ảnh đen trắng có thể dùng một bit cho mỗi pixel; ví dụ quy ước đen là 1, trắng là 0. Kẻ lưới chữ nhật có số ô mỗi chiều được định trước, mỗi ô là một pixel, rồi chuyển các hàng thành dãy bit. Hình 1.4 minh hoạ chữ A trên lưới 8×8 với các hàng từ trên xuống: 00011000; 00111100; 01100110; 01111110; 01100110; 01100110; 01100110; 00000000. Ảnh màu dùng nhiều bit hơn cho mỗi pixel. Biểu diễn âm thanh: âm thanh cũng phải chuyển thành dãy bit để máy tính xử lí. Âm thanh phát ra do rung lên của màng loa, dây đàn hoặc thanh quản; rung càng nhanh thì âm phát ra càng cao. Ví dụ dây đàn rung 440 lần mỗi giây phát ra nốt La chuẩn. Tốc độ rung được ghi bằng giá trị số, rồi chuyển thành dãy bit. Hình 1.5: nốt La → 440 → 110111000."
+        }
+      ]
+    },
+    {
+      "id": "textbook-15",
+      "lesson_id": "p3",
+      "title": "SGK Tin học 6 – Bài 3 – Trang 15",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-15.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Bản demo đối chiếu PDF 2026-10-23",
+      "originalUrl": "/demo/textbook/page-15.pdf",
+      "imageUrl": "/demo/textbook/page-15.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p3-section-1-page-15",
+          "lesson_id": "p3",
+          "section_id": "p3-section-1",
+          "page": 1,
+          "printed_page": 15,
+          "content": "Bài 3 — trang in 15, kết Phần 1. Thông tin trong máy tính ở mọi dạng như văn bản, hình ảnh, âm thanh đều được chuyển thành dãy bit. Thông tin càng lớn thì số bit càng nhiều. Bit được dùng làm đơn vị đo dung lượng bộ nhớ và dung lượng thông tin lưu trữ; bit là đơn vị nhỏ nhất để đo dung lượng thông tin. Mỗi bit là một kí hiệu 0 hoặc 1, còn gọi là chữ số nhị phân. Hoạt động 2, Viết dãy bit: quan sát hình trái tim đen trắng Hình 1.6 trên lưới 8×8, chuyển từng dòng thành dãy bit rồi nối các dòng theo thứ tự trên xuống dưới. Mô tả hình chỉ xác nhận hình trái tim và lưới 8×8, không cung cấp bản chép chính xác vị trí từng ô; muốn giải đúng hình phải xem PDF gốc. Câu hỏi kiểm tra kiến thức: Dãy bit là gì? A. Dãy kí hiệu 0 và 1; B. Âm thanh phát từ máy tính; C. Dãy chỉ gồm chữ số 2; D. Dãy chữ số 0 đến 9. Máy tính sử dụng dãy bit để làm gì? Các lựa chọn gồm biểu diễn số, văn bản, hình ảnh/âm thanh hoặc tất cả các dạng đó."
+        },
+        {
+          "id": "p3-section-2-page-15",
+          "lesson_id": "p3",
+          "section_id": "p3-section-2",
+          "page": 1,
+          "printed_page": 15,
+          "content": "Bài 3 — trang in 15, Phần 2. Đơn vị đo thông tin. Thông tin được tổ chức dưới dạng tệp (văn bản, hình ảnh, video,...) và lưu trong thiết bị nhớ như thẻ nhớ, đĩa cứng. Người ta thường đo dung lượng thông tin, hay sức chứa của thiết bị lưu trữ, bằng byte và đơn vị lớn hơn. Một byte bằng 8 bit. Bảng 1.3: byte, kí hiệu B, giá trị 1 B; kilobyte, KB, bằng 1024 B, tương đương khoảng 1 nghìn byte; megabyte, MB, bằng 1024 KB, khoảng 1 triệu byte; gigabyte, GB, bằng 1024 MB, khoảng 1 tỉ byte; terabyte, TB, bằng 1024 GB, khoảng 1 nghìn tỉ byte. Phân biệt phép đổi theo bảng 1024 với giá trị ước lượng theo nghìn/triệu/tỉ. Không trình bày các giá trị ước lượng như đẳng thức chính xác. Ví dụ dãy gồm tám kí hiệu 0/1 chiếm 8 bit, tương đương 1 byte."
+        }
+      ]
+    },
+    {
+      "id": "textbook-16",
+      "lesson_id": "p3",
+      "title": "SGK Tin học 6 – Bài 3 – Trang 16",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-16.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Bản demo đối chiếu PDF 2026-10-23",
+      "originalUrl": "/demo/textbook/page-16.pdf",
+      "imageUrl": "/demo/textbook/page-16.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p3-section-2-page-16",
+          "lesson_id": "p3",
+          "section_id": "p3-section-2",
+          "page": 1,
+          "printed_page": 16,
+          "content": "Bài 3 — trang in 16, tiếp Phần 2. Dung lượng các bộ nhớ khác nhau theo chức năng. Các con số sau là ví dụ trong sách, không phải cấu hình phổ biến hiện nay: bộ nhớ trong máy tính cá nhân thường 2–16 GB; máy chuyên đồ hoạ/phim ảnh có thể lớn hơn; CD khoảng 700 MB; DVD khoảng 4,7–17 GB; ổ đĩa cứng từ vài trăm GB đến vài TB; thẻ nhớ nhỏ gọn có thể lưu hàng trăm GB hoặc cao hơn. Hình 1.7 hiển thị ổ C: tổng 99,9 GB, còn trống 55,0 GB; ổ D: tổng 431 GB, còn trống 337 GB. Cần phân biệt dung lượng toàn ổ và dung lượng còn trống. Hình 1.8, cột Size của các tệp JPG: IMG_0013.jpg 372 KB; IMG_0014.jpg 408 KB; IMG_0023.jpg 482 KB; IMG_0024.jpg 512 KB; IMG_0038.jpg 1.095 KB; IMG_0039.jpg 1.108 KB; IMG_0041.jpg 646 KB; IMG_0046.jpg 488 KB. Trong hình dấu phân cách hàng nghìn hiển thị theo giao diện, các giá trị 1.095/1.108 KB là một nghìn không trăm chín mươi lăm/một nghìn một trăm linh tám KB."
+        },
+        {
+          "id": "p3-section-3-page-16",
+          "lesson_id": "p3",
+          "section_id": "p3-section-3",
+          "page": 1,
+          "printed_page": 16,
+          "content": "Bài 3 — trang in 16, Luyện tập. Câu 1: Một GB tương đương với khoảng bao nhiêu byte? A. Một nghìn; B. Một triệu; C. Một tỉ; D. Một nghìn tỉ. Câu 2: mỗi bức ảnh chụp bằng máy ảnh chuyên nghiệp khoảng 12 MB; thẻ nhớ 16 GB chứa khoảng bao nhiêu bức ảnh? Câu 3: mỗi phút âm thanh chiếm 1 MB, mỗi bài hát trung bình dài 5 phút; điện thoại còn trống 8 GB chứa được bao nhiêu bài hát? Câu 4: mỗi giờ phim chiếm khoảng 4 GB, mỗi bộ phim trung bình dài 1,5 giờ; ổ cứng 2 TB chứa được khoảng bao nhiêu bộ phim? Bài tập dùng từ khoảng; nêu rõ nếu đang ước lượng theo bội 1000 hay đổi theo bảng 1024, lấy số tệp/bộ phim nguyên không vượt khả năng lưu trữ."
+        },
+        {
+          "id": "p3-section-4-page-16",
+          "lesson_id": "p3",
+          "section_id": "p3-section-4",
+          "page": 1,
+          "printed_page": 16,
+          "content": "Bài 3 — trang in 16, Vận dụng. Câu 1: kiểm tra dung lượng các ổ đĩa của máy tính em đang sử dụng; câu trả lời phụ thuộc thiết bị thực tế của học sinh, không tự bịa thông số. Câu 2: làm tương tự Hoạt động 1 với dãy số từ 0 đến 15, tìm mã hoá các số và đưa nhận xét. Giữ quy tắc trái=0, phải=1; với 16 số chia đôi đều, lặp đến khi còn một số. Nguồn cung cấp phương pháp, không có sẵn bảng đáp án của toàn bộ bài vận dụng."
+        }
+      ]
+    },
+    {
+      "id": "textbook-18",
+      "lesson_id": "p4",
+      "title": "SGK Tin học 6 – Bài 4 – Trang 18",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-18.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Bản demo đối chiếu PDF 2026-10-23",
+      "originalUrl": "/demo/textbook/page-18.pdf",
+      "imageUrl": "/demo/textbook/page-18.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p4-section-1-page-18",
+          "lesson_id": "p4",
+          "section_id": "p4-section-1",
+          "page": 1,
+          "printed_page": 18,
+          "content": "Bài 4. Mạng máy tính — trang in 18. Mục tiêu: biết mạng máy tính và lợi ích; kể tên thành phần chính; nêu ví dụ kết nối không dây tiện dụng hơn có dây. Mở đầu là đối thoại An/Khoa về mạng giao thông: đường nối nhà, làng, thành phố giúp người đi lại; các mạng nhỏ nối thành mạng lớn; có đường hữu hình và đường của máy bay, tàu thuyền; giao thông cần biển báo, đèn và điều khiển, người tham gia tuân thủ quy tắc. Đây là phép liên hệ để dẫn vào khái niệm mạng, không đồng nhất mọi đường giao thông với thiết bị máy tính. Hoạt động 1, Mạng lưới: kể các mạng giống mạng giao thông; mỗi mạng vận chuyển gì; chọn đặc điểm chung: A. Có nhiều thành viên; B. Chia sẻ tài nguyên; C. Kết nối các thành viên; D. Có nhiều đường cắt nhau."
+        }
+      ]
+    },
+    {
+      "id": "textbook-19",
+      "lesson_id": "p4",
+      "title": "SGK Tin học 6 – Bài 4 – Trang 19",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-19.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Bản demo đối chiếu PDF 2026-10-23",
+      "originalUrl": "/demo/textbook/page-19.pdf",
+      "imageUrl": "/demo/textbook/page-19.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p4-section-1-page-19",
+          "lesson_id": "p4",
+          "section_id": "p4-section-1",
+          "page": 1,
+          "printed_page": 19,
+          "content": "Bài 4 — trang in 19, Phần 1. Mạng máy tính là gì? Ví dụ các mạng khác gồm đường sắt, đường thuỷ, ống nước, tải điện, điện thoại. Đặc điểm chung: kết nối và chia sẻ. Các máy tính kết nối với nhau tạo thành mạng; chỉ cần hai máy tính kết nối đã có mạng máy tính. Người dùng có thể trao đổi dữ liệu; ví dụ Minh gửi tệp ảnh sang máy An khi hai máy được kết nối. Thiết bị cũng được chia sẻ: một máy in kết nối mạng cho phép in từ bất kì máy tính nào trong mạng. Hình minh hoạ hai học sinh trao đổi qua máy tính và nhiều máy tính dùng chung một máy in. Kết luận: hai hay nhiều máy tính và các thiết bị được kết nối để truyền thông tin cho nhau tạo thành mạng máy tính. Lợi ích: liên lạc để trao đổi thông tin, chia sẻ dữ liệu, dùng chung thiết bị trên mạng. Hoạt động 2 hỏi mạng chia sẻ những gì, nêu ví dụ lợi ích. Cuối trang yêu cầu thảo luận lợi ích của mạng máy tính."
+        }
+      ]
+    },
+    {
+      "id": "textbook-20",
+      "lesson_id": "p4",
+      "title": "SGK Tin học 6 – Bài 4 – Trang 20",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-20.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Bản demo đối chiếu PDF 2026-10-23",
+      "originalUrl": "/demo/textbook/page-20.pdf",
+      "imageUrl": "/demo/textbook/page-20.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p4-section-2-page-20",
+          "lesson_id": "p4",
+          "section_id": "p4-section-2",
+          "page": 1,
+          "printed_page": 20,
+          "content": "Bài 4 — trang in 20, Phần 2. Các thành phần của mạng máy tính. Hình 2.1: hai máy tính để bàn, một máy chủ, máy in, máy quét, máy tính xách tay và điện thoại di động; bộ chuyển mạch ở giữa liên kết các thiết bị có dây, bộ định tuyến không dây kết nối laptop/điện thoại bằng sóng; máy quét được nối với một máy tính để bàn. Quan sát các nhãn và đường nối trong PDF nếu cần xác định chính xác đường dây. Hoạt động 3: những thiết bị nào nối vào mạng; nối bằng cách nào, qua thiết bị trung gian nào? Ba nhóm thành phần chính: (1) Thiết bị đầu cuối: máy tính để bàn, laptop, điện thoại thông minh, máy ảnh, máy in, máy quét,... là nơi xuất phát/đích của thông tin. (2) Thiết bị kết nối nối các đầu cuối: đường truyền có dây/không dây, bộ chia Hub, bộ chuyển mạch Switch, bộ định tuyến Router, bộ định tuyến không dây (Access Point, WiFi Router),... (3) Phần mềm mạng: ứng dụng truyền thông trên đầu cuối và phần mềm điều khiển truyền dữ liệu trên thiết bị kết nối; có vai trò tổ chức, điều khiển hoạt động truyền dữ liệu, được sách liên hệ với hệ thống duy trì luật lệ giao thông. Thiết bị nối mạng còn có thể là máy tính bảng, điện thoại thông minh, máy ảnh,..."
+        }
+      ]
+    },
+    {
+      "id": "textbook-21",
+      "lesson_id": "p4",
+      "title": "SGK Tin học 6 – Bài 4 – Trang 21",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-21.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Bản demo đối chiếu PDF 2026-10-23",
+      "originalUrl": "/demo/textbook/page-21.pdf",
+      "imageUrl": "/demo/textbook/page-21.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p4-section-2-page-21",
+          "lesson_id": "p4",
+          "section_id": "p4-section-2",
+          "page": 1,
+          "printed_page": 21,
+          "content": "Bài 4 — trang in 21, tiếp Phần 2. Đường truyền nhìn thấy dùng dây dẫn mạng; đường truyền không nhìn thấy dùng sóng vô tuyến như wifi, bluetooth. Kết nối không dây thường dùng cho laptop, điện thoại, tai nghe không dây,...; thuận tiện khi thiết bị di chuyển vẫn cần kết nối, ví dụ hành khách truy cập Internet bằng điện thoại trên xe. Lắp đặt/mở rộng mạng không cần đi dây hay khoan tường; tránh sự cố do dây đứt hoặc hỏng. Sách nêu không dây có thể thực hiện ở mọi địa hình, không gian và được cung cấp ở sân bay, nhà ga, trung tâm thương mại, trường học,... Đây là mô tả lợi ích của sách, không bảo đảm mọi địa điểm luôn có sóng hoặc Internet miễn phí. Câu hỏi: quan sát Hình 2.1 gọi tên đầu cuối/thiết bị kết nối; kể cách kết nối không dây; nêu tình huống không dây tiện hơn có dây."
+        },
+        {
+          "id": "p4-section-3-page-21",
+          "lesson_id": "p4",
+          "section_id": "p4-section-3",
+          "page": 1,
+          "printed_page": 21,
+          "content": "Bài 4 — trang in 21, Luyện tập. Câu 1 chọn đáp án đúng: máy tính kết nối với nhau để A. Chia sẻ thiết bị; B. Tiết kiệm điện; C. Trao đổi dữ liệu; D. Thuận lợi sửa chữa. Câu 2 chọn các thiết bị kết nối không dây trong Hình 2.2: A. Máy tính để bàn; B. Máy tính xách tay; C. Điện thoại di động; D. Bộ định tuyến. Hình 2.2: máy tính để bàn nối bằng dây xuống bộ chuyển mạch; laptop và điện thoại có kí hiệu sóng liên hệ bộ định tuyến không dây; bộ chuyển mạch nối với bộ định tuyến; bộ định tuyến nối ra Internet. Cần dựa vào đúng hình để phân biệt đầu cuối sử dụng không dây và thiết bị cung cấp kết nối."
+        },
+        {
+          "id": "p4-section-4-page-21",
+          "lesson_id": "p4",
+          "section_id": "p4-section-4",
+          "page": 1,
+          "printed_page": 21,
+          "content": "Bài 4 — trang in 21, Vận dụng. Câu 1: thư viện có 5 máy tính cần nối thành mạng, có nhiều cách nối; vẽ hai cách khác cách ví dụ Hình 2.3, so sánh với bạn. Hình 2.3 thể hiện một máy ở trên nối xuống bốn máy ở hàng dưới. Câu 2: nhà An có điện thoại của bố, điện thoại của mẹ và laptop cùng truy cập Internet; hỏi các thiết bị có đang kết nối thành mạng máy tính không, nếu có chỉ ra các đầu cuối và thiết bị kết nối. Cần lập luận dựa trên kết nối thực tế; tình huống không nêu rõ chúng dùng chung wifi hay mỗi máy một kết nối di động, nên không tự khẳng định sơ đồ/kết nối cụ thể khi chưa đủ dữ kiện."
+        }
+      ]
+    },
+    {
+      "id": "textbook-25",
+      "lesson_id": "p5",
+      "title": "SGK Tin học 6 – Bài 5 – Trang 25",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-25.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-25.pdf",
+      "imageUrl": "/demo/textbook/page-25.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p5-section-1-page-25",
+          "lesson_id": "p5",
+          "section_id": "p5-section-1",
+          "page": 1,
+          "printed_page": 25,
+          "content": "Bài 5, trang 25, Vận dụng.\n\nVận dụng1:Lấy ví dụ Internet mang lại lợi ích học tập và giải trí.2)Giải thích vì sao Internet được dùng rộng rãi và ngày càng phát triển."
+        },
+        {
+          "id": "p5-section-4-page-25",
+          "lesson_id": "p5",
+          "section_id": "p5-section-4",
+          "page": 1,
+          "printed_page": 25,
+          "content": "Bài 5, trang 25, Một số lợi ích của Internet.\n\nLợi ích:trao đổi nhanh/hiệu quả;học và làm trực tuyến;tài liệu phong phú;tiện ích đời sống;vui chơi/giải trí. Internet hỗ trợ sản xuất,kinh doanh,khoa học,y tế,giáo dục,văn hoá,làm việc từ xa. Không nên truy cập liên tục nhiều giờ.\nCâu hỏi chọn việc có thể làm với Internet:a)Học ngoại ngữ trực tuyến với người nước ngoài;b)Nghe nhạc,xem phim trực tuyến;c)Chơi đá bóng để nâng cao sức khoẻ;d)Tìm tư liệu học tập;e)Gửi thư điện tử."
+        },
+        {
+          "id": "p5-section-5-page-25",
+          "lesson_id": "p5",
+          "section_id": "p5-section-5",
+          "page": 1,
+          "printed_page": 25,
+          "content": "Bài 5, trang 25, Luyện tập.\n\nLuyện tập1 chọn đúng:Internet là mạng:A.Kết nối hai máy tính với nhau;B.Kết nối các máy tính trong một nước;C.Kết nối nhiều mạng máy tính trên phạm vi toàn cầu;D.Kết nối các máy tính trong một thành phố. Câu2:Để máy tính kết nối được Internet ta cần làm gì?"
+        }
+      ]
+    },
+    {
+      "id": "textbook-22",
+      "lesson_id": "p5",
+      "title": "SGK Tin học 6 – Bài 5 – Trang 22",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-22.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-22.pdf",
+      "imageUrl": "/demo/textbook/page-22.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p5-section-2-page-22",
+          "lesson_id": "p5",
+          "section_id": "p5-section-2",
+          "page": 1,
+          "printed_page": 22,
+          "content": "Bài 5, trang 22, Internet.\n\nKhởi động:An nói mẹ cần đi công tác gấp nhưng chưa đến phòng vé;Minh gợi ý tra chuyến bay,giờ,giá,đặt vé và thanh toán qua Internet khi có kết nối.\nHoạt động1:1)Em hiểu Internet là gì?2)Người sử dụng làm được gì khi truy cập?\nInternet là mạng toàn cầu liên kết các mạng máy tính,mạng của các mạng. Muốn truy cập cần kết nối và đăng kí với nhà cung cấp dịch vụ Internet(ISP) để được hỗ trợ cài đặt/cấp quyền. Có thể tìm kiếm,chia sẻ,lưu trữ,trao đổi thông tin. Dịch vụ gồm WWW,tìm kiếm,thư điện tử,điện thoại,phát thanh,truyền hình,mạng xã hội,lưu trữ,trao đổi dữ liệu,kinh doanh."
+        }
+      ]
+    },
+    {
+      "id": "textbook-23",
+      "lesson_id": "p5",
+      "title": "SGK Tin học 6 – Bài 5 – Trang 23",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-23.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-23.pdf",
+      "imageUrl": "/demo/textbook/page-23.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p5-section-2-page-23",
+          "lesson_id": "p5",
+          "section_id": "p5-section-2",
+          "page": 1,
+          "printed_page": 23,
+          "content": "Bài 5, trang 23, Internet.\n\nTóm tắt:Internet liên kết các mạng máy tính khắp thế giới; kết nối qua ISP; hỗ trợ tìm,chia sẻ,lưu trữ,trao đổi và nhiều dịch vụ.\nĐiền từ vào(1)–(5),chọn trong:chia sẻ;liên kết;thông tin;dịch vụ;mạng.\na)Internet là mạng...(1)...các...(2)...máy tính trên khắp thế giới.\nb)Người sử dụng truy cập Internet để tìm kiếm,...(3)...lưu trữ và trao đổi...(4)...\nc)Có nhiều...(5)...thông tin khác nhau trên Internet."
+        },
+        {
+          "id": "p5-section-3-page-23",
+          "lesson_id": "p5",
+          "section_id": "p5-section-3",
+          "page": 1,
+          "printed_page": 23,
+          "content": "Bài 5, trang 23, Đặc điểm của Internet.\n\nHoạt động2:Theo em Internet có đặc điểm gì? Bốn đặc điểm chính theo sách:toàn cầu;tương tác(nhận/gửi tức thời thay vì một chiều);dễ tiếp cận(tìm,lưu,truyền/chia sẻ thuận lợi);không chủ sở hữu(không thuộc một cá nhân/tổ chức điều hành duy nhất). Số liệu hơn một phần ba dân số là mô tả thời điểm sách,không là số liệu hiện tại. Đặc điểm khác:cập nhật,lưu trữ,đa dạng(văn bản,ảnh,âm thanh,video),ẩn danh(bí danh thay tên thật)."
+        }
+      ]
+    },
+    {
+      "id": "textbook-24",
+      "lesson_id": "p5",
+      "title": "SGK Tin học 6 – Bài 5 – Trang 24",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-24.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-24.pdf",
+      "imageUrl": "/demo/textbook/page-24.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p5-section-3-page-24",
+          "lesson_id": "p5",
+          "section_id": "p5-section-3",
+          "page": 1,
+          "printed_page": 24,
+          "content": "Bài 5, trang 24, Đặc điểm của Internet.\n\nCâu1 chọn các phương án đúng:Internet có đặc điểm chính nào? A.Tính toàn cầu;B.Tính tương tác;C.Tính lưu trữ;D.Tính dễ tiếp cận;E.Tính đa dạng;F.Tính không chủ sở hữu. Câu2:Trong các đặc điểm em thích đặc điểm nào nhất? Phân biệt4đặc điểm chính với đặc điểm khác ở trang23."
+        },
+        {
+          "id": "p5-section-4-page-24",
+          "lesson_id": "p5",
+          "section_id": "p5-section-4",
+          "page": 1,
+          "printed_page": 24,
+          "content": "Bài 5, trang 24, Một số lợi ích của Internet.\n\nHoạt động3:1)Em thường truy cập Internet làm gì?2)Internet có lợi ích gì? Hình minh hoạ các bạn muốn quảng cáo/bán sản phẩm tự làm,học tiếng Anh trực tuyến,xem phim/nghe nhạc/chơi trò chơi,tìm tư liệu bài tập nhóm,gửi thư điện tử cho bạn khắp thế giới."
+        }
+      ]
+    },
+    {
+      "id": "textbook-27",
+      "lesson_id": "p6",
+      "title": "SGK Tin học 6 – Bài 6 – Trang 27",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-27.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-27.pdf",
+      "imageUrl": "/demo/textbook/page-27.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p6-section-1-page-27",
+          "lesson_id": "p6",
+          "section_id": "p6-section-1",
+          "page": 1,
+          "printed_page": 27,
+          "content": "Bài 6, trang 27, Tổ chức thông tin trên Internet.\n\nWWW(World Wide Web) hay mạng thông tin toàn cầu là dịch vụ trên Internet,tạo bởi các trang liên kết thành mạng. Hoạt động1:1)Thông tin trong sách được tổ chức thế nào?2)Em đã xem thông tin Internet chưa,có dạng gì?\nTrang siêu văn bản tích hợp văn bản,hình ảnh,âm thanh,video và liên kết tới vị trí khác trong trang hoặc trang web khác. Mỗi trang web là siêu văn bản có địa chỉ riêng. Website là tập hợp trang web liên quan,truy cập qua một địa chỉ. Hình3.1:website chứa trang chủ và các trang nối bằng liên kết."
+        }
+      ]
+    },
+    {
+      "id": "textbook-28",
+      "lesson_id": "p6",
+      "title": "SGK Tin học 6 – Bài 6 – Trang 28",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-28.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-28.pdf",
+      "imageUrl": "/demo/textbook/page-28.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p6-section-1-page-28",
+          "lesson_id": "p6",
+          "section_id": "p6-section-1",
+          "page": 1,
+          "printed_page": 28,
+          "content": "Bài 6, trang 28, Tổ chức thông tin trên Internet.\n\nMỗi website do cá nhân/tổ chức quản lí;trang chủ(homepage) mở đầu,địa chỉ trang chủ là địa chỉ website. Hệ thống website tạo WWW. Ví dụ sách:http://thieunien.vn;https://vi.wikipedia.org là trang chủ;https://vi.wikipedia.org/wiki/Internet là trang về Internet trong cùng website. Đây là ví dụ theo tài liệu,không đảm bảo trạng thái website hiện tại.\nCâu1 chọn đúng:Trang siêu văn bản là:A.Trang văn bản thông thường không chứa liên kết;B.Trang văn bản đặc biệt tích hợp nhiều dạng dữ liệu khác nhau và chứa các liên kết;C.Trang văn bản đặc biệt tích hợp nhiều dạng dữ liệu khác nhau không chứa liên kết. Câu2:Nêu địa chỉ website phục vụ học tập."
+        },
+        {
+          "id": "p6-section-2-page-28",
+          "lesson_id": "p6",
+          "section_id": "p6-section-2",
+          "page": 1,
+          "printed_page": 28,
+          "content": "Bài 6, trang 28, Trình duyệt.\n\nTrình duyệt(web browser) là phần mềm ứng dụng truy cập website. Ví dụ Firefox,Chrome,Safari,Cốc Cốc,Edge;có thể dùng nhiều trình duyệt trên một máy. Nhập địa chỉ trang vào thanh địa chỉ. Nháy liên kết để chuyển trang(dưới tên duyệt web);con trỏ thường thành bàn tay khi đặt lên liên kết. Chữ GIÁO DỤC gạch dưới trong hình là ví dụ liên kết."
+        }
+      ]
+    },
+    {
+      "id": "textbook-29",
+      "lesson_id": "p6",
+      "title": "SGK Tin học 6 – Bài 6 – Trang 29",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-29.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-29.pdf",
+      "imageUrl": "/demo/textbook/page-29.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p6-section-2-page-29",
+          "lesson_id": "p6",
+          "section_id": "p6-section-2",
+          "page": 1,
+          "printed_page": 29,
+          "content": "Bài 6, trang 29, Trình duyệt.\n\nTrình duyệt giúp truy cập và theo liên kết khai thác thông tin. Câu1:Kể tên trình duyệt em biết. Câu2:Để truy cập một trang web cần làm thế nào?"
+        },
+        {
+          "id": "p6-section-3-page-29",
+          "lesson_id": "p6",
+          "section_id": "p6-section-3",
+          "page": 1,
+          "printed_page": 29,
+          "content": "Bài 6, trang 29, Thực hành: Khai thác thông tin trên trang web.\n\nThực hành khai thác website:Nhiệm vụ mở Bách khoa toàn thư mở tiếng Việt tại https://vi.wikipedia.org để xem/tra cứu và khai thác trang thông dụng. Hướng dẫn Chrome:nháy đúp biểu tượng,mở trình duyệt;nhập địa chỉ vào ô địa chỉ;Enter. Hình3.2 chú thích tên/biểu tượng trang,các mục chính,giới thiệu chung,bài viết chọn lọc,bài viết mới và ô nhập từ/cụm từ tra cứu. Chú thích ảnh có chỗ ghi vi.wikipedia.com nhưng phần nhiệm vụ/địa chỉ chính là vi.wikipedia.org;không coi .com là địa chỉ cần thực hiện."
+        }
+      ]
+    },
+    {
+      "id": "textbook-30",
+      "lesson_id": "p6",
+      "title": "SGK Tin học 6 – Bài 6 – Trang 30",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-30.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-30.pdf",
+      "imageUrl": "/demo/textbook/page-30.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p6-section-3-page-30",
+          "lesson_id": "p6",
+          "section_id": "p6-section-3",
+          "page": 1,
+          "printed_page": 30,
+          "content": "Bài 6, trang 30, Thực hành: Khai thác thông tin trên trang web.\n\nXem thời tiết/thời sự theo hình sách:nhập khituongvietnam.gov.vn rồi Enter;nháy liên kết xem tin,vùng tóm tắt thời tiết. Nút mũi tên trái quay trang trước,mũi tên phải đến trang tiếp,biểu tượng nhà về trang chủ,ngôi sao Bookmark lưu địa chỉ. Hình3.4:nhập vtvgo.vn,Enter,chọn bản tin thời sự. Đây là giao diện và dữ liệu minh hoạ thời điểm sách,không là dự báo/lịch phát sóng hiện tại."
+        }
+      ]
+    },
+    {
+      "id": "textbook-31",
+      "lesson_id": "p6",
+      "title": "SGK Tin học 6 – Bài 6 – Trang 31",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-31.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-31.pdf",
+      "imageUrl": "/demo/textbook/page-31.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p6-section-3-page-31",
+          "lesson_id": "p6",
+          "section_id": "p6-section-3",
+          "page": 1,
+          "printed_page": 31,
+          "content": "Bài 6, trang 31, Thực hành: Khai thác thông tin trên trang web.\n\nLưu địa chỉ vào Bookmark để truy cập lại,nháy tên trang trên thanh Bookmark khi cần."
+        },
+        {
+          "id": "p6-section-4-page-31",
+          "lesson_id": "p6",
+          "section_id": "p6-section-4",
+          "page": 1,
+          "printed_page": 31,
+          "content": "Bài 6, trang 31, Luyện tập.\n\nLuyện tập1:Thông tin Internet được tổ chức thế nào? A.Tương tự như thông tin trong cuốn sách;B.Thành từng văn bản rời rạc;C.Thành các siêu văn bản kết nối với nhau bởi các liên kết;D.Một cách tuỳ ý.\nCâu2 ghép A/B. A:1)Website là tập hợp;2)Khi duyệt web,muốn chuyển đến nội dung/trang khác thì nháy vào;3)Để truy cập các trang web ta cần;4)WWW là hệ thống các. B:a)sử dụng trình duyệt web;b)website trên Internet;c)các trang web liên quan;d)liên kết trỏ đến đó."
+        },
+        {
+          "id": "p6-section-5-page-31",
+          "lesson_id": "p6",
+          "section_id": "p6-section-5",
+          "page": 1,
+          "printed_page": 31,
+          "content": "Bài 6, trang 31, Vận dụng.\n\nVận dụng1:So sánh cách tổ chức thông tin trong sách với Internet.2)Dùng trình duyệt truy cập http://hoahoctro.tienphong.vn và http://vtv7.vtv.vn,xem tên/biểu tượng/các mục chính,theo liên kết tới trang khác;lưu trang thích vào Bookmark. Địa chỉ theo sách,không xác nhận website hiện còn cùng giao diện."
+        }
+      ]
+    },
+    {
+      "id": "textbook-32",
+      "lesson_id": "p7",
+      "title": "SGK Tin học 6 – Bài 7 – Trang 32",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-32.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-32.pdf",
+      "imageUrl": "/demo/textbook/page-32.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p7-section-1-page-32",
+          "lesson_id": "p7",
+          "section_id": "p7-section-1",
+          "page": 1,
+          "printed_page": 32,
+          "content": "Bài 7, trang 32, Tìm kiếm thông tin trên Internet.\n\nHoạt động1:1)Em từng tìm trên Internet chưa,tìm gì,kết quả có như mong muốn?2)Em biết gì về máy tìm kiếm,thuận lợi/khó khăn?\nMáy tìm kiếm(search engine) là website đặc biệt hỗ trợ tìm thông tin bằng từ khoá,ví dụ Yahoo,Google,Bing,Cốc Cốc. Kết quả là danh sách liên kết đến trang có chứa từ khoá. Lưu ý sách:tuân thủ pháp luật;hỏi bố mẹ trước khi truy cập vì có thông tin bổ ích và độc hại;không cung cấp thông tin cá nhân."
+        }
+      ]
+    },
+    {
+      "id": "textbook-33",
+      "lesson_id": "p7",
+      "title": "SGK Tin học 6 – Bài 7 – Trang 33",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-33.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-33.pdf",
+      "imageUrl": "/demo/textbook/page-33.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p7-section-1-page-33",
+          "lesson_id": "p7",
+          "section_id": "p7-section-1",
+          "page": 1,
+          "printed_page": 33,
+          "content": "Bài 7, trang 33, Tìm kiếm thông tin trên Internet.\n\nTừ khoá là từ/cụm từ liên quan nội dung cần tìm do người dùng cung cấp. Chọn phù hợp giúp hiệu quả;đặt cụm trong ngoặc kép để thu hẹp. Ví dụ Hình3.5:tìm vai trò của tầng ozon không ngoặc có khoảng52900kết quả(0,40giây);có ngoặc kép khoảng1510(0,37giây). Đây là ảnh minh hoạ,không phải kết quả live. Chú thích sách nhắc dấu cộng/trừ để thêm/bớt từ,khả năng thực tế phụ thuộc máy tìm kiếm.\nKết quả có liên kết văn bản,hình ảnh,video.\nCâu1 điền(1)–(3),chọn:từ khoá;liên kết;tìm kiếm thông tin.\na)Máy tìm kiếm là công cụ hỗ trợ...(1)...trên Internet theo yêu cầu người sử dụng.\nb)Kết quả tìm kiếm là danh sách các...(2)...\nc)Cần chọn...(3)...phù hợp.\nCâu2:Sử dụng máy tìm kiếm nhận kết quả gì? A.Danh sách liên kết trỏ đến các trang web có chứa từ khoá;B.Nội dung thông tin cần tìm trên một trang web;C.Danh sách địa chỉ các trang web có chứa thông tin cần tìm;D.Danh sách liên kết dạng văn bản."
+        }
+      ]
+    },
+    {
+      "id": "textbook-34",
+      "lesson_id": "p7",
+      "title": "SGK Tin học 6 – Bài 7 – Trang 34",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-34.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-34.pdf",
+      "imageUrl": "/demo/textbook/page-34.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p7-section-2-page-34",
+          "lesson_id": "p7",
+          "section_id": "p7-section-2",
+          "page": 1,
+          "printed_page": 34,
+          "content": "Bài 7, trang 34, Thực hành: Tìm kiếm và khai thác thông tin trên Internet.\n\nThực hành:tìm thông tin và hình minh hoạ về vai trò tầng ozon. Mở www.google.com,nhập từ khoá vai trò của tầng ozon rồi Enter;thử lại cụm có ngoặc kép,so sánh danh sách liên kết. Chọn Hình ảnh,Tin tức,Video để lọc. Hình3.6 minh hoạ ô nhập;Hình3.7 minh hoạcác bộ lọc và kết quả;không dùng số kết quả làm dữ liệu live. Nội dung trích minh hoạ:tầng ozon bảo vệ sự sống,hấp thụ tia tử ngoại từ Mặt Trời."
+        }
+      ]
+    },
+    {
+      "id": "textbook-35",
+      "lesson_id": "p7",
+      "title": "SGK Tin học 6 – Bài 7 – Trang 35",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-35.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-35.pdf",
+      "imageUrl": "/demo/textbook/page-35.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p7-section-2-page-35",
+          "lesson_id": "p7",
+          "section_id": "p7-section-2",
+          "page": 1,
+          "printed_page": 35,
+          "content": "Bài 7, trang 35, Thực hành: Tìm kiếm và khai thác thông tin trên Internet.\n\nKết quả liên quan thường đầu danh sách;chọn lọc thông tin chính xác/phù hợp. Mở liên kết văn bản,chọn chữ,Ctrl+C;mở tệp văn bản,Ctrl+V. Mở liên kết ảnh,nháy phải ảnh,chọn Lưu hình ảnh thành... để lưu tệp. Hình3.8 minh hoạ menu gồm mở liên kết tab/cửa sổ mới,sao chép địa chỉ và Lưu hình ảnh thành..."
+        },
+        {
+          "id": "p7-section-3-page-35",
+          "lesson_id": "p7",
+          "section_id": "p7-section-3",
+          "page": 1,
+          "printed_page": 35,
+          "content": "Bài 7, trang 35, Luyện tập.\n\nLuyện tập1:Kết quả máy tìm kiếm là liên kết dưới dạng nào? A.Văn bản;B.Hình ảnh;C.Video;D.Văn bản,hình ảnh,video.\nCâu2:Tìm thông tin lớp vỏ Trái Đất,dùng từ khoá nào để thu hẹp? A.Trái Đất;B.Lớp vỏ Trái Đất;C.\"lớp vỏ Trái Đất\";D.\"lớp vỏ\" + \"Trái Đất\"."
+        },
+        {
+          "id": "p7-section-4-page-35",
+          "lesson_id": "p7",
+          "section_id": "p7-section-4",
+          "page": 1,
+          "printed_page": 35,
+          "content": "Bài 7, trang 35, Vận dụng.\n\nVận dụng1:Tìm thông tin Văn Miếu–Quốc Tử Giám.2)Gia đình du lịch Hạ Long,mẹ nhờ tìm thời tiết và danh lam:a)tìm thời tiết Hạ Long tuần này;b)tìm điểm tham quan đẹp;c)sao chép/lưu thông tin và ảnh vào tệp văn bản để giới thiệu gia đình. Nguồn sách không chứa thời tiết tuần hiện tại;không bịa dữ liệu thời gian thực."
+        }
+      ]
+    },
+    {
+      "id": "textbook-39",
+      "lesson_id": "p8",
+      "title": "SGK Tin học 6 – Bài 8 – Trang 39",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-39.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-39.pdf",
+      "imageUrl": "/demo/textbook/page-39.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p8-section-1-page-39",
+          "lesson_id": "p8",
+          "section_id": "p8-section-1",
+          "page": 1,
+          "printed_page": 39,
+          "content": "Bài 8, trang 39, Thực hành: Đăng kí tài khoản, đăng nhập, đăng xuất và gửi thư điện tử.\n\nTiếp thực hành:nháy tên người gửi/tiêu đề để mở thư;nháy avatar/tài khoản rồi Đăng xuất để ra khỏi hộp thư. Luôn đăng xuất khi không dùng để tránh người khác sử dụng.\nSoạn/gửi:Hình3.13:1)Soạn thư;2)địa chỉ người nhận;3)tiêu đề;4)nội dung;5)Gửi;biểu tượng kẹp giấy đính kèm tệp. Ví dụ thư sách gửi thuyk39@yahoo.com,tiêu đề Thư hỏi thăm bạn,nội dung Hà hỏi bạn Thuỷ sau chuyển trường,việc quen bạn mới,gợi ý giữ liên lạc và chúc sức khoẻ. Đây là thư mẫu,không phải thao tác gửi thật của hệ thống."
+        }
+      ]
+    },
+    {
+      "id": "textbook-38",
+      "lesson_id": "p8",
+      "title": "SGK Tin học 6 – Bài 8 – Trang 38",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-38.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-38.pdf",
+      "imageUrl": "/demo/textbook/page-38.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p8-section-1-page-38",
+          "lesson_id": "p8",
+          "section_id": "p8-section-1",
+          "page": 1,
+          "printed_page": 38,
+          "content": "Bài 8, trang 38, Thực hành: Đăng kí tài khoản, đăng nhập, đăng xuất và gửi thư điện tử.\n\nThực hành tạo tài khoản,đăng nhập/xem,soạn/gửi,đăng xuất;minh hoạ Gmail. Tạo:truy cập mail.google.com(gmail.com);Tạo tài khoản;nhập thông tin theo hướng dẫn;Tiếp theo;xác nhận điện thoại nếu có;tiếp tục đến Chào mừng bạn. Sách lưu ý trẻ vị thành niên cần đồng ý,trợ giúp/quản lí của phụ huynh. Đây là hướng dẫn trong sách,không tự đăng kí hay yêu cầu học sinh cung cấp mật khẩu trong chat.\nĐăng nhập:truy cập mail.google.com,nhập tên,mật khẩu,Tiếp theo/Enter;hộp thư mở danh sách Hộp thư đến. Ghi nhớ tên và mật khẩu,không chia sẻ mật khẩu. Hình3.10/3.11 minh hoạ form tạo/đăng nhập."
+        },
+        {
+          "id": "p8-section-3-page-38",
+          "lesson_id": "p8",
+          "section_id": "p8-section-3",
+          "page": 1,
+          "printed_page": 38,
+          "content": "Bài 8, trang 38, Ưu điểm và nhược điểm của dịch vụ thư điện tử.\n\nTóm tắt:email chi phí thấp,tiết kiệm thời gian,thuận tiện nhưng cần phương tiện điện tử nối mạng,có rủi ro/phiền toái. Câu hỏi:Nêu ưu điểm và hạn chế của thư truyền thống,các điểm đó thay đổi thế nào khi dùng email?"
+        }
+      ]
+    },
+    {
+      "id": "textbook-36",
+      "lesson_id": "p8",
+      "title": "SGK Tin học 6 – Bài 8 – Trang 36",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-36.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-36.pdf",
+      "imageUrl": "/demo/textbook/page-36.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p8-section-2-page-36",
+          "lesson_id": "p8",
+          "section_id": "p8-section-2",
+          "page": 1,
+          "printed_page": 36,
+          "content": "Bài 8, trang 36, Thư điện tử, tài khoản thư điện tử.\n\nKhởi động ba hình:chim bồ câu mang thư,thư giấy/phong bì bỏ hòm bưu điện,máy tính dùng thư điện tử. Hoạt động1:1)Soạn/gửi thư bưu điện cần gì,làm thế nào?2)Em biết gì về thư điện tử,tài khoản thư?\nEmail là thư gửi/nhận bằng phương tiện điện tử trên mạng máy tính. Dịch vụ cung cấp soạn,gửi,nhận,chuyển tiếp,lưu trữ,quản lí. Đăng kí với nhà cung cấp để mở tài khoản;có dịch vụ trả phí/miễn phí,ví dụ Google,Yahoo,Microsoft."
+        }
+      ]
+    },
+    {
+      "id": "textbook-37",
+      "lesson_id": "p8",
+      "title": "SGK Tin học 6 – Bài 8 – Trang 37",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-37.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-37.pdf",
+      "imageUrl": "/demo/textbook/page-37.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p8-section-2-page-37",
+          "lesson_id": "p8",
+          "section_id": "p8-section-2",
+          "page": 1,
+          "printed_page": 37,
+          "content": "Bài 8, trang 37, Thư điện tử, tài khoản thư điện tử.\n\nCó tài khoản thì được cấp hộp thư trên máy chủ,cùng tên đăng nhập/mật khẩu. Địa chỉ dạng <tên đăng nhập>@<địa chỉ máy chủ thư điện tử>. Người dùng chọn tên/mật khẩu khi đăng kí;phần máy chủ do nhà cung cấp quy định. Ví dụ Hình3.9:haiha1704200@gmail.com;haiha1704200 là tên,gmail.com là máy chủ,@ bắt buộc. Mỗi địa chỉ là duy nhất.\nCâu1:Dịch vụ thư điện tử là gì? Câu2:Địa chỉ nào không đúng,tại sao? A.khoa123@gmail.com;B.minhtuan.gmail.com;C.nmha@hnmu.edu.vn;D.thuyk39@yahoo.com. Các địa chỉ là ví dụ SGK,không phải người nhận thực tế cần gửi thư."
+        },
+        {
+          "id": "p8-section-3-page-37",
+          "lesson_id": "p8",
+          "section_id": "p8-section-3",
+          "page": 1,
+          "printed_page": 37,
+          "content": "Bài 8, trang 37, Ưu điểm và nhược điểm của dịch vụ thư điện tử.\n\nHoạt động2:So sánh ưu/nhược thư điện tử với liên lạc khác. Ưu:gửi/nhận nhanh,kịp thời;gửi nhiều người;đính kèm văn bản/âm thanh/ảnh;lưu/tìm thư dễ;chi phí thấp,có miễn phí. Nhược:cần mạng;có thể kèm virus;bị thư rác làm phiền;bị thư giả mạo lừa đảo."
+        }
+      ]
+    },
+    {
+      "id": "textbook-40",
+      "lesson_id": "p8",
+      "title": "SGK Tin học 6 – Bài 8 – Trang 40",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-40.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-40.pdf",
+      "imageUrl": "/demo/textbook/page-40.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p8-section-4-page-40",
+          "lesson_id": "p8",
+          "section_id": "p8-section-4",
+          "page": 1,
+          "printed_page": 40,
+          "content": "Bài 8, trang 40, Luyện tập.\n\nLuyện tập1:Thư điện tử có hạn chế nào so với hình thức gửi khác? A.Không đồng thời gửi được cho nhiều người;B.Thời gian gửi thư lâu;C.Phải phòng tránh virus,thư rác;D.Chi phí thấp.\nCâu2:Một người mở nhiều tài khoản thư điện tử được không?\nCâu3:Khi tạo tài khoản em không cần khai báo gì? A.Họ và tên;B.Ngày sinh;C.Địa chỉ nhà;D.Hộp thư của phụ huynh. Đây là câu hỏi theo mẫu SGK;trường thông tin thật phụ thuộc nhà cung cấp/độ tuổi,không coi ví dụ là chính sách hiện tại."
+        },
+        {
+          "id": "p8-section-5-page-40",
+          "lesson_id": "p8",
+          "section_id": "p8-section-5",
+          "page": 1,
+          "printed_page": 40,
+          "content": "Bài 8, trang 40, Vận dụng.\n\nVận dụng1:Xác định tiêu đề nào có thể là thư rác:A.Cơ hội đầu tư kiếm được nhiều tiền hơn;B.Danh sách học sinh tham gia thi học sinh giỏi môn Tin học;C.Quà tặng miễn phí,hãy nháy chuột nhanh;D.Bạn đã trúng một chuyến đi miễn phí đến Mĩ;E.Ảnh tập thể lớp6A ngày khai trường;F.Khuyến mại,ưu đãi giá rẻ cho bạn. Chỉ tiêu đề không đủ khẳng định thư chắc chắn an toàn;đây là bài nhận diện nguy cơ.\nCâu2:Soạn một thư có kèm ảnh(hoặc văn bản,thiệp chúc mừng,...)cho bạn/người thân;không tự gửi email thực tế."
+        },
+        {
+          "id": "p8-section-6-page-40",
+          "lesson_id": "p8",
+          "section_id": "p8-section-6",
+          "page": 1,
+          "printed_page": 40,
+          "content": "Bài 8, trang 40, Trò chơi: Giải ô chữ.\n\nTrò chơi giải ô chữ:Tìm từ khoá cột xanh;từ/cụm mỗi hàng thay dấu(?).\n1)Để có hộp thư người dùng cần đăng kí(?)thư điện tử với nhà cung cấp.\n2)Để bảo mật tài khoản cần đặt(?).\n3)Khi gửi thư,cần ghi địa chỉ của(?).\n4)Muốn vào hộp thư cần(?).\n5)Mỗi hộp thư gắn với một(?).\n6)Nháy nút kẹp giấy(Đính kèm)nếu gửi kèm(?).\n7)Nháy nút(?)để ra khỏi hộp thư.\n8)Sau tạo tài khoản,người dùng có một(?).\n9)Nháy nút(?)để thư chuyển đi.\nĐối chiếu lưới ảnh:độ dài các hàng1–9 lần lượt8,7,9,8,6,3,8,6,3ô;ô xanh ở vị trí1,5,3,1,2,2,3,4,2(tính từ trái,đánh số1). Chữ gợi ý:hàng1ô4 K;hàng2ô1 M;hàng3ô3 U;hàng4ô2 A;hàng5ô1 D;hàng6ô3 P;hàng7ô8 T;hàng8ô1 H;hàng9ô1 G. Khi điền dùng chữ không dấu,không khoảng trắng;không giả là sách đã in đáp án."
+        }
+      ]
+    },
+    {
+      "id": "textbook-42",
+      "lesson_id": "p9",
+      "title": "SGK Tin học 6 – Bài 9 – Trang 42",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-42.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-42.pdf",
+      "imageUrl": "/demo/textbook/page-42.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p9-section-1-page-42",
+          "lesson_id": "p9",
+          "section_id": "p9-section-1",
+          "page": 1,
+          "printed_page": 42,
+          "content": "Bài 9, trang 42, Tác hại và nguy cơ khi sử dụng Internet.\n\nKhởi động: Minh cài trò chơi từ mạng dù có cảnh báo; máy treo và có nguy cơ mất ảnh. Hoạt động 1 yêu cầu thảo luận rắc rối và nguy cơ. Internet có ích nhưng có thể làm lộ hoặc mất thông tin cá nhân; kẻ xấu lợi dụng thông tin để lừa đảo, đe doạ. Virus, mã độc có thể làm mất hoặc sai lệch dữ liệu."
+        }
+      ]
+    },
+    {
+      "id": "textbook-43",
+      "lesson_id": "p9",
+      "title": "SGK Tin học 6 – Bài 9 – Trang 43",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-43.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25 · 6e2803f2a429984a1b5adf203c354e43",
+      "originalUrl": "/demo/textbook/page-43.pdf",
+      "imageUrl": "/demo/textbook/page-43.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p9-section-1-page-43",
+          "lesson_id": "p9",
+          "section_id": "p9-section-1",
+          "page": 1,
+          "printed_page": 43,
+          "content": "Bài 9, trang 43, Tác hại và nguy cơ khi sử dụng Internet.\n\nCác nguy cơ tiếp theo: bị lừa đảo, dụ dỗ, đe doạ, bắt nạt; tiếp nhận thông tin không chính xác; nghiện Internet hoặc trò chơi ảnh hưởng việc học và sức khoẻ.\n\nCâu hỏi kiểm tra 1. Em hãy tìm phương án sai. Khi dùng Internet có thể:\nA. Bị lôi kéo vào các hoạt động không lành mạnh.\nB. Máy tính bị nhiễm virus hoặc mã độc.\nC. Tin tưởng mọi nguồn thông tin trên mạng.\nD. Bị lừa đảo hoặc lợi dụng.\n\nCâu hỏi kiểm tra 2. Việc làm nào được khuyến khích khi sử dụng các dịch vụ trên Internet?\nA. Mở thư điện tử do người lạ gửi.\nB. Tải các phần mềm miễn phí trên Internet không có kiểm duyệt.\nC. Liên tục vào các trang xã hội để cập nhật thông tin.\nD. Vào trang web tìm kiếm để tìm tư liệu làm bài tập về nhà.\n\nHai câu trên là nội dung câu hỏi trong sách, không phải đáp án đã được học sinh chọn. Sách tại trang này không kèm đáp án; phần giải thích/đánh giá phương án cần phân biệt là suy luận của trợ lí dựa trên kiến thức về nguy cơ và sử dụng Internet an toàn."
+        },
+        {
+          "id": "p9-section-2-page-43",
+          "lesson_id": "p9",
+          "section_id": "p9-section-2",
+          "page": 1,
+          "printed_page": 43,
+          "content": "Bài 9, trang 43, Một số quy tắc an toàn khi sử dụng Internet.\n\nHoạt động 2: kể trải nghiệm sử dụng Internet, cách xử lí khi gặp nguy cơ; thảo luận những việc cần làm để phòng tránh tác hại. Năm quy tắc được trình bày tiếp ở trang 44."
+        }
+      ]
+    },
+    {
+      "id": "textbook-44",
+      "lesson_id": "p9",
+      "title": "SGK Tin học 6 – Bài 9 – Trang 44",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-44.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-44.pdf",
+      "imageUrl": "/demo/textbook/page-44.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p9-section-2-page-44",
+          "lesson_id": "p9",
+          "section_id": "p9-section-2",
+          "page": 1,
+          "printed_page": 44,
+          "content": "Bài 9, trang 44, Một số quy tắc an toàn khi sử dụng Internet.\n\nNăm quy tắc: Giữ an toàn thông tin cá nhân và gia đình; Không gặp gỡ một mình người chỉ quen qua mạng; Đừng chấp nhận thư, tin nhắn hoặc lời mời không đáng tin; Kiểm tra độ tin cậy với sự trợ giúp của người lớn; Hãy nói ra khi gặp bắt nạt, đe doạ hoặc lừa đảo. Câu hỏi: đề xuất cách giữ bí mật thông tin và giải thích quy tắc em thấy quan trọng."
+        },
+        {
+          "id": "p9-section-3-page-44",
+          "lesson_id": "p9",
+          "section_id": "p9-section-3",
+          "page": 1,
+          "printed_page": 44,
+          "content": "Bài 9, trang 44, An toàn thông tin.\n\nHoạt động 3: Minh quên đăng xuất thư điện tử và người khác dùng tài khoản gửi nội dung xấu. Thảo luận hậu quả; cách xử lí liên kết, thư gây tò mò từ người không quen; cách bảo vệ tài khoản thư điện tử."
+        }
+      ]
+    },
+    {
+      "id": "textbook-45",
+      "lesson_id": "p9",
+      "title": "SGK Tin học 6 – Bài 9 – Trang 45",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-45.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-45.pdf",
+      "imageUrl": "/demo/textbook/page-45.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p9-section-3-page-45",
+          "lesson_id": "p9",
+          "section_id": "p9-section-3",
+          "page": 1,
+          "printed_page": 45,
+          "content": "Bài 9, trang 45, An toàn thông tin.\n\nThông tin cá nhân và tập thể cần được bảo vệ, sử dụng an toàn và hợp pháp. Bảo vệ tài khoản bằng mật khẩu mạnh, giữ bí mật mật khẩu, đăng xuất sau sử dụng; nhờ người lớn hỗ trợ phần mềm bảo vệ. Tránh liên kết lạ, thư và tệp đính kèm không rõ nguồn. Hoạt động 4 hỏi về việc cho người quen trên mạng số điện thoại, địa chỉ và chia sẻ tin xấu về bạn khác. Chỉ chia sẻ thông tin cần thiết với người biết rõ, đáng tin ngoài đời; xác minh yêu cầu đáng ngờ, chặn tài khoản xấu và báo người lớn. Kiểm chứng thông tin, không lan truyền tin giả làm tổn thương người khác."
+        }
+      ]
+    },
+    {
+      "id": "textbook-46",
+      "lesson_id": "p9",
+      "title": "SGK Tin học 6 – Bài 9 – Trang 46",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-46.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-46.pdf",
+      "imageUrl": "/demo/textbook/page-46.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p9-section-3-page-46",
+          "lesson_id": "p9",
+          "section_id": "p9-section-3",
+          "page": 1,
+          "printed_page": 46,
+          "content": "Bài 9, trang 46, An toàn thông tin.\n\nTổng hợp biện pháp: cài và cập nhật phần mềm chống virus; mật khẩu mạnh, bảo mật mật khẩu; đăng xuất; tránh mạng công cộng; không mở liên kết, thư, tệp từ người lạ; không chia sẻ thông tin chưa kiểm chứng. Câu hỏi yêu cầu tìm lời khuyên sai về bảo vệ máy tính trong bốn lựa chọn."
+        },
+        {
+          "id": "p9-section-4-page-46",
+          "lesson_id": "p9",
+          "section_id": "p9-section-4",
+          "page": 1,
+          "printed_page": 46,
+          "content": "Bài 9, trang 46, Luyện tập.\n\nLuyện tập 1: nhận diện hành vi có nguy cơ: tải phần mềm/tệp miễn phí, mở liên kết không rõ nguồn, định kì đổi mật khẩu, giấu việc bị đe doạ, làm theo bài hướng dẫn trên mạng. Luyện tập 2: phân biệt rủi ro như mã độc, mất thông tin, mất tiền, bị lừa, nghiện mạng với việc hoàn thành khoá ngoại ngữ trực tuyến. Cần đánh giá tình huống cụ thể thay vì tin mọi nguồn."
+        },
+        {
+          "id": "p9-section-5-page-46",
+          "lesson_id": "p9",
+          "section_id": "p9-section-5",
+          "page": 1,
+          "printed_page": 46,
+          "content": "Bài 9, trang 46, Vận dụng.\n\nVận dụng: nêu cách nhận diện lừa đảo Internet; việc cần làm khi bạn bè/người thân có nguy cơ bị hại; cách bảo vệ thông tin và tài khoản cá nhân."
+        }
+      ]
+    },
+    {
+      "id": "textbook-48",
+      "lesson_id": "p10",
+      "title": "SGK Tin học 6 – Bài 10 – Trang 48",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-48.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-48.pdf",
+      "imageUrl": "/demo/textbook/page-48.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p10-section-1-page-48",
+          "lesson_id": "p10",
+          "section_id": "p10-section-1",
+          "page": 1,
+          "printed_page": 48,
+          "content": "Bài 10, trang 48, Sơ đồ tư duy.\n\nKhởi động và Hoạt động 1 đặt vấn đề lưu giữ hình ảnh, thông tin, kỉ niệm lớp trong sổ lưu niệm. Sơ đồ tư duy là cách ghi nhớ, sắp xếp và lưu trữ thông tin với chủ đề chính và chủ đề nhánh có liên hệ. Từ khoá, hình ảnh và đường nối giúp trình bày thông tin trực quan; lợi ích gồm nhìn tổng thể, dễ ghi nhớ, thúc đẩy tư duy, sáng tạo và tiết kiệm thời gian."
+        }
+      ]
+    },
+    {
+      "id": "textbook-49",
+      "lesson_id": "p10",
+      "title": "SGK Tin học 6 – Bài 10 – Trang 49",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-49.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-49.pdf",
+      "imageUrl": "/demo/textbook/page-49.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p10-section-1-page-49",
+          "lesson_id": "p10",
+          "section_id": "p10-section-1",
+          "page": 1,
+          "printed_page": 49,
+          "content": "Bài 10, trang 49, Sơ đồ tư duy.\n\nHình 5.2 có chủ đề chính Sơ đồ tư duy; các nhánh Người sáng tạo, Lợi ích, Làm gì và Thành phần. Nhánh Thành phần gồm từ khoá, hình ảnh, đường nối. Hoạt động 2 so sánh văn bản và sơ đồ, nêu lợi ích, nhận diện chủ đề và nhánh. Sơ đồ tư duy giúp ghi nhớ chi tiết, tổng hợp, phân tích thông tin. Các câu hỏi chọn nhiều phương án đúng về lợi ích và khái niệm; xem lựa chọn trong PDF."
+        }
+      ]
+    },
+    {
+      "id": "textbook-50",
+      "lesson_id": "p10",
+      "title": "SGK Tin học 6 – Bài 10 – Trang 50",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-50.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-50.pdf",
+      "imageUrl": "/demo/textbook/page-50.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p10-section-2-page-50",
+          "lesson_id": "p10",
+          "section_id": "p10-section-2",
+          "page": 1,
+          "printed_page": 50,
+          "content": "Bài 10, trang 50, Cách tạo sơ đồ tư duy.\n\nCách tạo: đặt chủ đề chính ở giữa, vẽ các chủ đề nhánh, phát triển chi tiết bằng từ khoá/hình ảnh, thêm nhánh con khi cần; nên dùng màu sắc. Hoạt động 3: thảo luận nội dung sổ lưu niệm và vẽ sơ đồ trên giấy; xem xét hạn chế của cách làm thủ công. Hình 5.3 gợi ý nhánh giới thiệu thành viên, giáo viên, hoạt động/sự kiện, các bài viết cảm nghĩ; các chỗ chấm là phần học sinh bổ sung."
+        }
+      ]
+    },
+    {
+      "id": "textbook-51",
+      "lesson_id": "p10",
+      "title": "SGK Tin học 6 – Bài 10 – Trang 51",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-51.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-51.pdf",
+      "imageUrl": "/demo/textbook/page-51.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p10-section-2-page-51",
+          "lesson_id": "p10",
+          "section_id": "p10-section-2",
+          "page": 1,
+          "printed_page": 51,
+          "content": "Bài 10, trang 51, Cách tạo sơ đồ tư duy.\n\nCâu hỏi so sánh ưu điểm của cách vẽ sơ đồ thủ công với phần mềm: một lựa chọn nói chỉ cần giấy, bút, làm ở nhiều nơi và thể hiện phong cách cá nhân; các lựa chọn khác nói khả năng sửa, chia sẻ và tái sử dụng."
+        },
+        {
+          "id": "p10-section-3-page-51",
+          "lesson_id": "p10",
+          "section_id": "p10-section-3",
+          "page": 1,
+          "printed_page": 51,
+          "content": "Bài 10, trang 51, Thực hành: Tạo sơ đồ tư duy bằng phần mềm máy tính.\n\nThực hành tạo sơ đồ bằng phần mềm; sách minh hoạ MindMaple Lite, có nhắc FreeMind, iMindMap, Mindmaple, MindManager. Nhiệm vụ: tạo sơ đồ nội dung sổ lưu niệm dựa vào Hoạt động 3. Bước a khởi động phần mềm; thao tác ở phần mềm khác có thể tương tự, không khẳng định giao diện luôn giống ảnh."
+        }
+      ]
+    },
+    {
+      "id": "textbook-52",
+      "lesson_id": "p10",
+      "title": "SGK Tin học 6 – Bài 10 – Trang 52",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-52.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-52.pdf",
+      "imageUrl": "/demo/textbook/page-52.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p10-section-3-page-52",
+          "lesson_id": "p10",
+          "section_id": "p10-section-3",
+          "page": 1,
+          "printed_page": 52,
+          "content": "Bài 10, trang 52, Thực hành: Tạo sơ đồ tư duy bằng phần mềm máy tính.\n\nMindMaple Lite: File → New → chọn mẫu → Create. Nháy vào Central Topic để nhập chủ đề chính SỔ LƯU NIỆM LỚP 6A. Chọn chủ đề trước, dùng Insert/Subtopic tạo nhánh, nhập tên nhánh, lặp lại cho nhánh khác. Hình minh hoạ có các nhánh Giới thiệu thành viên, Giáo viên, Hoạt động/sự kiện, Các bài viết cảm nghĩ; dấu hỏi là nội dung cần bổ sung."
+        }
+      ]
+    },
+    {
+      "id": "textbook-53",
+      "lesson_id": "p10",
+      "title": "SGK Tin học 6 – Bài 10 – Trang 53",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-53.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-53.pdf",
+      "imageUrl": "/demo/textbook/page-53.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p10-section-3-page-53",
+          "lesson_id": "p10",
+          "section_id": "p10-section-3",
+          "page": 1,
+          "printed_page": 53,
+          "content": "Bài 10, trang 53, Thực hành: Tạo sơ đồ tư duy bằng phần mềm máy tính.\n\nHoàn thiện sơ đồ rồi File/Save với tên SoLuuNiem.emm. Phần mềm giúp tạo nhanh, sửa và điều chỉnh, chia sẻ/trao đổi; có thể dùng ghi kiến thức môn học hoặc kế hoạch, in ra giấy hay gửi qua Internet."
+        },
+        {
+          "id": "p10-section-4-page-53",
+          "lesson_id": "p10",
+          "section_id": "p10-section-4",
+          "page": 1,
+          "printed_page": 53,
+          "content": "Bài 10, trang 53, Luyện tập.\n\nLuyện tập: bổ sung nhánh; chỉnh màu và kiểu đường nối; thêm hình/biểu tượng; chia sẻ với thầy cô và bạn để thống nhất nội dung sổ lưu niệm."
+        },
+        {
+          "id": "p10-section-5-page-53",
+          "lesson_id": "p10",
+          "section_id": "p10-section-5",
+          "page": 1,
+          "printed_page": 53,
+          "content": "Bài 10, trang 53, Vận dụng.\n\nVận dụng: vẽ trên giấy hoặc phần mềm sơ đồ tóm tắt Bài 9 An toàn thông tin trên Internet. Hình gợi ý các nhánh tác hại/nguy cơ, quy tắc an toàn và phần còn thiếu; học sinh tự bổ sung các dấu hỏi."
+        }
+      ]
+    },
+    {
+      "id": "textbook-54",
+      "lesson_id": "p11",
+      "title": "SGK Tin học 6 – Bài 11 – Trang 54",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-54.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-54.pdf",
+      "imageUrl": "/demo/textbook/page-54.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p11-section-1-page-54",
+          "lesson_id": "p11",
+          "section_id": "p11-section-1",
+          "page": 1,
+          "printed_page": 54,
+          "content": "Bài 11, trang 54, Phần mềm soạn thảo văn bản.\n\nPhần mềm soạn thảo có thể cài trên máy hoặc dùng trực tuyến. Chức năng cơ bản: tạo/định dạng, biên tập/chỉnh sửa, lưu và in văn bản. Chức năng nâng cao: xem và theo dõi thay đổi, lưu trên đám mây và đồng bộ thiết bị, cộng tác trên cùng tài liệu. Tình huống sổ lưu niệm yêu cầu lựa chọn công cụ và chức năng phù hợp để viết, chèn ảnh, góp ý, lưu bản mềm."
+        }
+      ]
+    },
+    {
+      "id": "textbook-55",
+      "lesson_id": "p11",
+      "title": "SGK Tin học 6 – Bài 11 – Trang 55",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-55.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-55.pdf",
+      "imageUrl": "/demo/textbook/page-55.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p11-section-2-page-55",
+          "lesson_id": "p11",
+          "section_id": "p11-section-2",
+          "page": 1,
+          "printed_page": 55,
+          "content": "Bài 11, trang 55, Định dạng văn bản và in.\n\nNgoài định dạng kí tự cần định dạng đoạn và trang. Enter tạo dấu ngắt đoạn. Home/Paragraph có căn trái, giữa, phải, đều hai lề, tăng/giảm thụt lề và khoảng cách dòng/đoạn. Page Layout/Page Setup dùng chọn Orientation (Portrait/Landscape), Margins (trái, phải, trên, dưới) và Size (khổ giấy, phổ biến A4). Hình minh hoạ phân biệt căn lề đoạn với lề của trang."
+        }
+      ]
+    },
+    {
+      "id": "textbook-56",
+      "lesson_id": "p11",
+      "title": "SGK Tin học 6 – Bài 11 – Trang 56",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-56.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-56.pdf",
+      "imageUrl": "/demo/textbook/page-56.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p11-section-2-page-56",
+          "lesson_id": "p11",
+          "section_id": "p11-section-2",
+          "page": 1,
+          "printed_page": 56,
+          "content": "Bài 11, trang 56, Định dạng văn bản và in.\n\nHình 5.6 minh hoạ trang đứng A4 và bốn lề trang. Sau khi hoàn thiện, chọn File/Print; kiểm tra bản xem trước, máy in, trang cần in rồi thực hiện in. Ảnh là giao diện minh hoạ trong sách, không cam kết mọi phiên bản Word có bố trí giống nhau."
+        }
+      ]
+    },
+    {
+      "id": "textbook-57",
+      "lesson_id": "p11",
+      "title": "SGK Tin học 6 – Bài 11 – Trang 57",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-57.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-57.pdf",
+      "imageUrl": "/demo/textbook/page-57.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p11-section-3-page-57",
+          "lesson_id": "p11",
+          "section_id": "p11-section-3",
+          "page": 1,
+          "printed_page": 57,
+          "content": "Bài 11, trang 57, Thực hành: Định dạng văn bản.\n\nThực hành soạn bài cảm nghĩ cho sổ lưu niệm. Nhập nội dung, Insert/Picture chèn ảnh; căn đoạn; chọn hướng/lề trang, xem trước và lưu. Với ví dụ của An, tiêu đề, ảnh và dòng giới thiệu được căn giữa, phần nội dung căn đều hai lề. Hướng dẫn dùng Microsoft Word để minh hoạ."
+        }
+      ]
+    },
+    {
+      "id": "textbook-58",
+      "lesson_id": "p11",
+      "title": "SGK Tin học 6 – Bài 11 – Trang 58",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-58.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-58.pdf",
+      "imageUrl": "/demo/textbook/page-58.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p11-section-3-page-58",
+          "lesson_id": "p11",
+          "section_id": "p11-section-3",
+          "page": 1,
+          "printed_page": 58,
+          "content": "Bài 11, trang 58, Thực hành: Định dạng văn bản.\n\nPage Layout → Page Setup → Orientation → Portrait để chọn trang đứng; Margins → Normal để chọn mẫu lề. File/Save tên CamNghiVeBan.docx."
+        },
+        {
+          "id": "p11-section-4-page-58",
+          "lesson_id": "p11",
+          "section_id": "p11-section-4",
+          "page": 1,
+          "printed_page": 58,
+          "content": "Bài 11, trang 58, Luyện tập.\n\nLuyện tập: chọn hướng trang phù hợp cho đơn xin nghỉ học, báo cáo tổng kết, sổ lưu niệm và sách ảnh phong cảnh; chọn cách căn lề bài thơ lục bát và giải thích; soạn đơn xin nghỉ học, định dạng hợp lí."
+        },
+        {
+          "id": "p11-section-5-page-58",
+          "lesson_id": "p11",
+          "section_id": "p11-section-5",
+          "page": 1,
+          "printed_page": 58,
+          "content": "Bài 11, trang 58, Vận dụng.\n\nVận dụng: soạn thêm bài cảm nghĩ hoặc giới thiệu hoạt động/sự kiện cho sổ lưu niệm; chèn ảnh, căn lề đoạn và định dạng trang hợp lí, lưu lại tệp để dùng ở bài tiếp theo."
+        }
+      ]
+    },
+    {
+      "id": "textbook-59",
+      "lesson_id": "p12",
+      "title": "SGK Tin học 6 – Bài 12 – Trang 59",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-59.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-59.pdf",
+      "imageUrl": "/demo/textbook/page-59.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p12-section-1-page-59",
+          "lesson_id": "p12",
+          "section_id": "p12-section-1",
+          "page": 1,
+          "printed_page": 59,
+          "content": "Bài 12, trang 59, Trình bày thông tin ở dạng bảng.\n\nKhởi động và Hoạt động 1: so sánh danh sách thành viên trình bày bằng bảng với liệt kê lần lượt trong Hình 5.11; lựa chọn cách trình bày và giải thích. Bảng có thể chứa cả hình và chữ, giúp nội dung gọn và khoa học."
+        }
+      ]
+    },
+    {
+      "id": "textbook-60",
+      "lesson_id": "p12",
+      "title": "SGK Tin học 6 – Bài 12 – Trang 60",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-60.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-60.pdf",
+      "imageUrl": "/demo/textbook/page-60.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p12-section-1-page-60",
+          "lesson_id": "p12",
+          "section_id": "p12-section-1",
+          "page": 1,
+          "printed_page": 60,
+          "content": "Bài 12, trang 60, Trình bày thông tin ở dạng bảng.\n\nBảng khảo sát có 4 cột, một hàng tiêu đề và 4 hàng dữ liệu. Số nam/nữ thích từng trò: Kéo co 19/16; Ném bóng trúng đích 12/15; Trao tín gậy 16/18; Trốn tìm 8/10. Hoạt động 2 yêu cầu đếm hàng/cột, tìm trò được yêu thích và so sánh khi không dùng bảng. Bảng giúp ghi dữ liệu thống kê, điều tra/khảo sát và tìm kiếm, so sánh, tổng hợp."
+        },
+        {
+          "id": "p12-section-2-page-60",
+          "lesson_id": "p12",
+          "section_id": "p12-section-2",
+          "page": 1,
+          "printed_page": 60,
+          "content": "Bài 12, trang 60, Tạo bảng.\n\nInsert → Table, di chuột trên lưới chọn số cột và hàng rồi nháy để chèn tại con trỏ. Nhập dữ liệu vào từng ô; ô có thể chứa văn bản, hình ảnh. Di chuyển giữa ô bằng chuột hoặc phím mũi tên; căn lề dữ liệu tương tự văn bản."
+        }
+      ]
+    },
+    {
+      "id": "textbook-61",
+      "lesson_id": "p12",
+      "title": "SGK Tin học 6 – Bài 12 – Trang 61",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-61.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-61.pdf",
+      "imageUrl": "/demo/textbook/page-61.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p12-section-2-page-61",
+          "lesson_id": "p12",
+          "section_id": "p12-section-2",
+          "page": 1,
+          "printed_page": 61,
+          "content": "Bài 12, trang 61, Tạo bảng.\n\nLưới tạo nhanh trong ảnh tối đa 10 cột/8 hàng. Muốn nhiều hơn, chọn Insert/Table/Insert Table, nhập Number of columns và Number of rows. Ví dụ hộp thoại 4 cột, 35 hàng; câu hỏi yêu cầu đọc đúng hai thông số."
+        },
+        {
+          "id": "p12-section-3-page-61",
+          "lesson_id": "p12",
+          "section_id": "p12-section-3",
+          "page": 1,
+          "printed_page": 61,
+          "content": "Bài 12, trang 61, Chỉnh sửa bảng.\n\nĐặt con trỏ trong bảng để hiện Table Tools; chọn Layout. Nhóm lệnh gồm xoá bảng/hàng/cột; chèn hàng/cột; Merge Cells, Split Cells, Split Table; chỉnh kích thước ô, căn lề và hướng chữ. Câu hỏi hỏi lệnh xoá các hàng đã chọn."
+        },
+        {
+          "id": "p12-section-4-page-61",
+          "lesson_id": "p12",
+          "section_id": "p12-section-4",
+          "page": 1,
+          "printed_page": 61,
+          "content": "Bài 12, trang 61, Thực hành: Tạo bảng.\n\nNhiệm vụ: tạo bảng danh sách lớp có ảnh, họ tên và ngày sinh của giáo viên chủ nhiệm và từng thành viên; chỉnh sửa và định dạng bảng."
+        }
+      ]
+    },
+    {
+      "id": "textbook-62",
+      "lesson_id": "p12",
+      "title": "SGK Tin học 6 – Bài 12 – Trang 62",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-62.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-62.pdf",
+      "imageUrl": "/demo/textbook/page-62.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p12-section-4-page-62",
+          "lesson_id": "p12",
+          "section_id": "p12-section-4",
+          "page": 1,
+          "printed_page": 62,
+          "content": "Bài 12, trang 62, Thực hành: Tạo bảng.\n\nHướng dẫn dùng bảng 4 hàng, 4 cột theo Hình 5.11; có thể ước tính theo số thành viên hoặc tách bảng giáo viên/học sinh. Chọn 4 ô để gộp vùng thông tin giáo viên: Table Tools → Layout → Merge → Merge Cells. Đổi rộng cột/cao hàng bằng kéo đường biên khi con trỏ thành mũi tên hai chiều. Các hình 5.17–5.21 cho thấy trước/sau khi gộp và cách kéo kích thước."
+        }
+      ]
+    },
+    {
+      "id": "textbook-63",
+      "lesson_id": "p12",
+      "title": "SGK Tin học 6 – Bài 12 – Trang 63",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-63.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-63.pdf",
+      "imageUrl": "/demo/textbook/page-63.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p12-section-4-page-63",
+          "lesson_id": "p12",
+          "section_id": "p12-section-4",
+          "page": 1,
+          "printed_page": 63,
+          "content": "Bài 12, trang 63, Thực hành: Tạo bảng.\n\nNhập ảnh, họ tên, ngày sinh vào các ô; có thể bổ sung thông tin khác và thêm hàng/cột để đủ thành viên."
+        },
+        {
+          "id": "p12-section-5-page-63",
+          "lesson_id": "p12",
+          "section_id": "p12-section-5",
+          "page": 1,
+          "printed_page": 63,
+          "content": "Bài 12, trang 63, Luyện tập.\n\nLuyện tập 1: lập bảng khảo sát trò chơi và thêm cột Tổng số bằng nam cộng nữ. Luyện tập 2: chuyển bản tin đọc sách thành bảng: năm 2017 có 230 học sinh/52%; 2018 có 256/64%; 2019 có 345/78%. Sau đó bổ sung năm 2016 có 175/45%. Đây là số liệu ví dụ trong SGK, không phải thống kê của trường."
+        },
+        {
+          "id": "p12-section-6-page-63",
+          "lesson_id": "p12",
+          "section_id": "p12-section-6",
+          "page": 1,
+          "printed_page": 63,
+          "content": "Bài 12, trang 63, Vận dụng.\n\nVận dụng: trình bày thời khoá biểu lớp và thời gian biểu tuần bằng bảng; xem lại sổ lưu niệm để chọn phần nên trình bày bằng bảng rồi thực hiện."
+        }
+      ]
+    },
+    {
+      "id": "textbook-64",
+      "lesson_id": "p13",
+      "title": "SGK Tin học 6 – Bài 13 – Trang 64",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-64.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-64.pdf",
+      "imageUrl": "/demo/textbook/page-64.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p13-section-1-page-64",
+          "lesson_id": "p13",
+          "section_id": "p13-section-1",
+          "page": 1,
+          "printed_page": 64,
+          "content": "Bài 13, trang 64, Tại sao phải tìm kiếm và thay thế văn bản?.\n\nTình huống đổi công thức kem sữa chua dưa hấu thành kem sữa chua xoài. Hoạt động 1 hỏi cách chỉnh sửa và làm nhanh hơn. Công cụ Find/Replace tìm hoặc thay từ/cụm từ nhanh, chính xác, tiết kiệm thời gian và tránh bỏ sót trong tài liệu dài. Ví dụ thay cụm dưa hấu bằng xoài trong công thức; đây là thao tác văn bản, không phải khẳng định mọi công thức thực tế giống nhau."
+        }
+      ]
+    },
+    {
+      "id": "textbook-65",
+      "lesson_id": "p13",
+      "title": "SGK Tin học 6 – Bài 13 – Trang 65",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-65.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-65.pdf",
+      "imageUrl": "/demo/textbook/page-65.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p13-section-1-page-65",
+          "lesson_id": "p13",
+          "section_id": "p13-section-1",
+          "page": 1,
+          "printed_page": 65,
+          "content": "Bài 13, trang 65, Tại sao phải tìm kiếm và thay thế văn bản?.\n\nCông cụ Tìm kiếm và Thay thế giúp tìm, thay từ/cụm từ theo yêu cầu nhanh và chính xác."
+        },
+        {
+          "id": "p13-section-2-page-65",
+          "lesson_id": "p13",
+          "section_id": "p13-section-2",
+          "page": 1,
+          "printed_page": 65,
+          "content": "Bài 13, trang 65, Sử dụng công cụ tìm kiếm và thay thế.\n\nNhiệm vụ nhập, định dạng công thức và lưu kemsuachua-duahau.docx; tìm dưa hấu và thay bằng xoài, lưu kemsuachua-xoai.docx. Tìm kiếm: Home → Editing → Find, gõ từ/cụm từ và Enter. Các kết quả được đánh dấu trong nội dung và liệt kê liên kết ở Navigation; nháy kết quả để tới vị trí."
+        }
+      ]
+    },
+    {
+      "id": "textbook-66",
+      "lesson_id": "p13",
+      "title": "SGK Tin học 6 – Bài 13 – Trang 66",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-66.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-66.pdf",
+      "imageUrl": "/demo/textbook/page-66.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p13-section-2-page-66",
+          "lesson_id": "p13",
+          "section_id": "p13-section-2",
+          "page": 1,
+          "printed_page": 66,
+          "content": "Bài 13, trang 66, Sử dụng công cụ tìm kiếm và thay thế.\n\nThay thế: Home/Editing/Replace; gõ chuỗi cần tìm vào Find what, chuỗi mới vào Replace with. Replace thay từng kết quả, Replace All thay toàn bộ kết quả phù hợp. Hình 5.24 minh hoạ thay dưa hấu bằng xoài."
+        },
+        {
+          "id": "p13-section-3-page-66",
+          "lesson_id": "p13",
+          "section_id": "p13-section-3",
+          "page": 1,
+          "printed_page": 66,
+          "content": "Bài 13, trang 66, Luyện tập.\n\nLuyện tập 1 hỏi cách xem lần lượt các kết quả tìm cụm nhóm bạn thân trong tệp dài. Luyện tập 2 yêu cầu xếp đúng thứ tự mở Home, chọn Replace, nhập từ cần tìm, nhập từ thay thế và nhấn Replace."
+        },
+        {
+          "id": "p13-section-4-page-66",
+          "lesson_id": "p13",
+          "section_id": "p13-section-4",
+          "page": 1,
+          "printed_page": 66,
+          "content": "Bài 13, trang 66, Vận dụng.\n\nVận dụng: mở các tệp sổ lưu niệm đã tạo, rà lỗi chính tả; dùng Find/Replace sửa lỗi và thay các từ viết tắt để hoàn chỉnh văn bản."
+        }
+      ]
+    },
+    {
+      "id": "textbook-67",
+      "lesson_id": "p14",
+      "title": "SGK Tin học 6 – Bài 14 – Trang 67",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-67.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-67.pdf",
+      "imageUrl": "/demo/textbook/page-67.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p14-section-1-page-67",
+          "lesson_id": "p14",
+          "section_id": "p14-section-1",
+          "page": 1,
+          "printed_page": 67,
+          "content": "Bài 14, trang 67, Tập hợp các nội dung đã có.\n\nNhiệm vụ nhóm 3–5 học sinh hoàn thiện sổ lưu niệm từ kết quả thực hành. Bước 1: tập hợp bài cảm nghĩ và danh sách thành viên vào một tệp SoLuuNiem.docx. Trong Word có thể chọn Insert → Text → Object → Text from File để đưa nội dung từ tệp khác vào."
+        },
+        {
+          "id": "p14-section-2-page-67",
+          "lesson_id": "p14",
+          "section_id": "p14-section-2",
+          "page": 1,
+          "printed_page": 67,
+          "content": "Bài 14, trang 67, Bổ sung thêm nội dung.\n\nBước 2: đối chiếu sơ đồ tư duy Bài 10, phân công thu thập thông tin/ảnh còn thiếu về thầy cô và hoạt động lớp. Soạn nội dung bổ sung, định dạng chữ, căn đoạn, hướng và lề trang, chèn ảnh/bảng, dùng tìm kiếm/thay thế khi cần."
+        }
+      ]
+    },
+    {
+      "id": "textbook-68",
+      "lesson_id": "p14",
+      "title": "SGK Tin học 6 – Bài 14 – Trang 68",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-68.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-68.pdf",
+      "imageUrl": "/demo/textbook/page-68.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p14-section-3-page-68",
+          "lesson_id": "p14",
+          "section_id": "p14-section-3",
+          "page": 1,
+          "printed_page": 68,
+          "content": "Bài 14, trang 68, Tạo trang bìa cho cuốn sổ.\n\nBước 3: Insert → Pages → Cover Page, chọn mẫu rồi sửa nội dung và thay ảnh trang bìa cho phù hợp. Hình 5.26 minh hoạ thao tác chọn mẫu và biên tập."
+        },
+        {
+          "id": "p14-section-4-page-68",
+          "lesson_id": "p14",
+          "section_id": "p14-section-4",
+          "page": 1,
+          "printed_page": 68,
+          "content": "Bài 14, trang 68, Xem lại nội dung.\n\nBước 4: xem lại sổ lưu niệm trong tình huống tưởng tượng họp lớp sau 50 năm; trao đổi lí do chọn nội dung, chia sẻ sản phẩm nhóm để cả lớp thảo luận và hoàn thiện cuốn sổ chung. Hình 5.27 là minh hoạ sản phẩm, không phải dữ liệu lớp hiện tại."
+        }
+      ]
+    },
+    {
+      "id": "textbook-70",
+      "lesson_id": "p15",
+      "title": "SGK Tin học 6 – Bài 15 – Trang 70",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-70.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-70.pdf",
+      "imageUrl": "/demo/textbook/page-70.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p15-section-1-page-70",
+          "lesson_id": "p15",
+          "section_id": "p15-section-1",
+          "page": 1,
+          "printed_page": 70,
+          "content": "Bài 15, trang 70, Thuật toán.\n\nKhởi động gấp trò chơi Đông–Tây–Nam–Bắc: gấp chéo tạo nếp và mở ra; gấp bốn góc vào tâm; lật; tiếp tục gấp bốn góc vào tâm; đặt ngang, luồn ngón cái và trỏ hai tay vào bốn góc mặt dưới; chỉnh nếp. Hoạt động 1 hỏi hậu quả khi đảo bước 3/4 và xác định thứ cần có/kết quả. Thứ tự các bước ảnh hưởng kết quả."
+        }
+      ]
+    },
+    {
+      "id": "textbook-71",
+      "lesson_id": "p15",
+      "title": "SGK Tin học 6 – Bài 15 – Trang 71",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-71.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-71.pdf",
+      "imageUrl": "/demo/textbook/page-71.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p15-section-1-page-71",
+          "lesson_id": "p15",
+          "section_id": "p15-section-1",
+          "page": 1,
+          "printed_page": 71,
+          "content": "Bài 15, trang 71, Thuật toán.\n\nThuật toán là dãy chỉ dẫn rõ ràng, có trình tự, để giải quyết vấn đề hoặc nhiệm vụ. Với gấp hình: đầu vào là tờ giấy vuông, đầu ra là hình trò chơi. Không bỏ hoặc đổi tuỳ ý trình tự. Ví dụ thuật toán có thể là chế biến món ăn, giải toán, gấp áo. Câu hỏi kiểm tra phân biệt khái niệm và đầu vào/đầu ra."
+        },
+        {
+          "id": "p15-section-2-page-71",
+          "lesson_id": "p15",
+          "section_id": "p15-section-2",
+          "page": 1,
+          "printed_page": 71,
+          "content": "Bài 15, trang 71, Mô tả thuật toán.\n\nCó thể mô tả thuật toán bằng liệt kê các bước với ngôn ngữ tự nhiên hoặc bằng sơ đồ khối. Sơ đồ gồm hình biểu diễn bước và mũi tên thể hiện thứ tự. Hoạt động 2 yêu cầu so sánh cách mô tả."
+        }
+      ]
+    },
+    {
+      "id": "textbook-72",
+      "lesson_id": "p15",
+      "title": "SGK Tin học 6 – Bài 15 – Trang 72",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-72.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-72.pdf",
+      "imageUrl": "/demo/textbook/page-72.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p15-section-2-page-72",
+          "lesson_id": "p15",
+          "section_id": "p15-section-2",
+          "page": 1,
+          "printed_page": 72,
+          "content": "Bài 15, trang 72, Mô tả thuật toán.\n\nQuy ước sơ đồ khối: hình bầu dục cho bắt đầu/kết thúc; bình hành cho đầu vào/đầu ra; chữ nhật cho xử lí; hình thoi cho kiểm tra điều kiện; mũi tên cho trình tự. Hình 6.2 mô tả đủ 6 bước gấp hình theo thứ tự trang 70. Câu hỏi kiểm tra vai trò mũi tên và ghép hình với ý nghĩa, không coi mũi tên chỉ là đường trang trí."
+        }
+      ]
+    },
+    {
+      "id": "textbook-73",
+      "lesson_id": "p15",
+      "title": "SGK Tin học 6 – Bài 15 – Trang 73",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-73.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-73.pdf",
+      "imageUrl": "/demo/textbook/page-73.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p15-section-3-page-73",
+          "lesson_id": "p15",
+          "section_id": "p15-section-3",
+          "page": 1,
+          "printed_page": 73,
+          "content": "Bài 15, trang 73, Luyện tập.\n\nLuyện tập: xác định đầu vào/đầu ra của tính trung bình hai số và tìm ước chung lớn nhất; đọc Hình 6.3 (nhập a,b → tổng=a+b → xuất tổng); sắp xếp các khối rời trong Hình 6.4 để tính trung bình hai số, có bước Tổng=a+b rồi Trung bình cộng=Tổng:2."
+        },
+        {
+          "id": "p15-section-4-page-73",
+          "lesson_id": "p15",
+          "section_id": "p15-section-4",
+          "page": 1,
+          "printed_page": 73,
+          "content": "Bài 15, trang 73, Vận dụng.\n\nVận dụng: xác định đầu vào/đầu ra và vẽ sơ đồ cho bảy bước làm kem sữa chua xoài trong Hình 6.5; mô tả tính trung bình hai số theo cả liệt kê và sơ đồ; nêu thuật toán đời sống có đầu vào/đầu ra và các bước."
+        }
+      ]
+    },
+    {
+      "id": "textbook-74",
+      "lesson_id": "p16",
+      "title": "SGK Tin học 6 – Bài 16 – Trang 74",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-74.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-74.pdf",
+      "imageUrl": "/demo/textbook/page-74.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p16-section-1-page-74",
+          "lesson_id": "p16",
+          "section_id": "p16-section-1",
+          "page": 1,
+          "printed_page": 74,
+          "content": "Bài 16, trang 74, Cấu trúc tuần tự, cấu trúc rẽ nhánh.\n\nTrò chơi Đúng hay Sai: hai bạn đọc phiếu và gật/lắc đầu trả lời trong một phút; trả lời đúng được cộng một điểm. Hoạt động 1 hỏi điều kiện cộng điểm và các bước đánh giá. Cấu trúc tuần tự thực hiện lệnh lần lượt từ bắt đầu tới kết thúc. Cấu trúc rẽ nhánh chọn việc tiếp theo dựa trên điều kiện đúng/sai."
+        }
+      ]
+    },
+    {
+      "id": "textbook-75",
+      "lesson_id": "p16",
+      "title": "SGK Tin học 6 – Bài 16 – Trang 75",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-75.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-75.pdf",
+      "imageUrl": "/demo/textbook/page-75.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p16-section-1-page-75",
+          "lesson_id": "p16",
+          "section_id": "p16-section-1",
+          "page": 1,
+          "printed_page": 75,
+          "content": "Bài 16, trang 75, Cấu trúc tuần tự, cấu trúc rẽ nhánh.\n\nRẽ nhánh dạng thiếu: nếu trả lời đúng thì cộng một điểm, nếu sai bỏ qua việc cộng rồi đi tiếp. Dạng đủ: câu khẳng định đúng thì gật đầu, sai thì lắc đầu; hai nhánh nhập lại luồng chung. Điều kiện biểu diễn bằng hình thoi. Câu hỏi: nêu công việc tuần tự và vẽ sơ đồ; mô tả câu nếu trời mưa thì không đi đá bóng."
+        }
+      ]
+    },
+    {
+      "id": "textbook-76",
+      "lesson_id": "p16",
+      "title": "SGK Tin học 6 – Bài 16 – Trang 76",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-76.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-76.pdf",
+      "imageUrl": "/demo/textbook/page-76.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p16-section-2-page-76",
+          "lesson_id": "p16",
+          "section_id": "p16-section-2",
+          "page": 1,
+          "printed_page": 76,
+          "content": "Bài 16, trang 76, Cấu trúc lặp.\n\nCấu trúc lặp mô tả các bước được thực hiện nhiều lần và luôn có kiểm tra điều kiện kết thúc. Trò chơi lặp đọc phiếu/trả lời khi còn thời gian, hết thời gian thì dừng. Sơ đồ 6.9 kiểm tra Còn thời gian? trước mỗi lượt. Ba cấu trúc tuần tự, rẽ nhánh, lặp đủ mô tả mọi thuật toán theo nội dung bài. Câu hỏi Scratch: cá di chuyển 10 bước liên tục tới khi chạm biên; điền điều kiện, nhãn Đúng/Sai, hành động di chuyển và dừng vào sơ đồ trống."
+        }
+      ]
+    },
+    {
+      "id": "textbook-77",
+      "lesson_id": "p16",
+      "title": "SGK Tin học 6 – Bài 16 – Trang 77",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-77.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-77.pdf",
+      "imageUrl": "/demo/textbook/page-77.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p16-section-3-page-77",
+          "lesson_id": "p16",
+          "section_id": "p16-section-3",
+          "page": 1,
+          "printed_page": 77,
+          "content": "Bài 16, trang 77, Luyện tập.\n\nLuyện tập 1: vẽ rẽ nhánh cho các tình huống bị đe doạ thì báo cha mẹ, thư đính kèm từ địa chỉ lạ thì không mở, tin nhắn người lạ xin thông tin thì không gửi. Luyện tập 2: nhận diện câu có lặp giữa mang áo mưa, làm bài tới khi hết và kế hoạch nghỉ Tết. Hình 6.11a lặp ném bóng khi chưa trúng đích; 6.11b chỉ rẽ nhánh ném một lần nếu chưa trúng."
+        },
+        {
+          "id": "p16-section-4-page-77",
+          "lesson_id": "p16",
+          "section_id": "p16-section-4",
+          "page": 1,
+          "printed_page": 77,
+          "content": "Bài 16, trang 77, Vận dụng.\n\nHình 6.12a: nếu chưa hiểu thì đọc lại sách một lần, sau đó làm bài. Hình 6.12b: lặp đọc lại khi chưa hiểu, ra khỏi lặp mới làm bài; không phải lặp cả đọc và làm bài. Vận dụng còn yêu cầu xác định việc lặp khi tính điểm trò chơi và mô tả điểm danh có gọi tên, kiểm tra có mặt/vắng rồi chuyển bạn tiếp theo."
+        }
+      ]
+    },
+    {
+      "id": "textbook-78",
+      "lesson_id": "p17",
+      "title": "SGK Tin học 6 – Bài 17 – Trang 78",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-78.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-78.pdf",
+      "imageUrl": "/demo/textbook/page-78.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p17-section-1-page-78",
+          "lesson_id": "p17",
+          "section_id": "p17-section-1",
+          "page": 1,
+          "printed_page": 78,
+          "content": "Bài 17, trang 78, Chương trình máy tính.\n\nKhởi động Làm theo chỉ dẫn: An mô tả để Khoa vẽ lại một bức tranh không được nhìn trước; so sánh kết quả để đánh giá chỉ dẫn có rõ không. Máy tính cần ngôn ngữ lập trình để nhận chỉ dẫn. Chương trình là tập hợp lệnh viết bằng ngôn ngữ lập trình, mô tả các bước thuật toán để máy tính thực hiện."
+        }
+      ]
+    },
+    {
+      "id": "textbook-79",
+      "lesson_id": "p17",
+      "title": "SGK Tin học 6 – Bài 17 – Trang 79",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-79.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-79.pdf",
+      "imageUrl": "/demo/textbook/page-79.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p17-section-1-page-79",
+          "lesson_id": "p17",
+          "section_id": "p17-section-1",
+          "page": 1,
+          "printed_page": 79,
+          "content": "Bài 17, trang 79, Chương trình máy tính.\n\nChương trình nhận dữ liệu đầu vào, xử lí rồi trả đầu ra. Scratch là ngôn ngữ lập trình trực quan. Hình 6.13: cờ xanh; nói lời mở đầu; hỏi số a và đặt a=trả lời; hỏi b và đặt b=trả lời; đặt tổng=a+b; thông báo tổng. Bảng yêu cầu ánh xạ nhập/xử lí/xuất giữa mô tả tự nhiên và số thứ tự lệnh Scratch."
+        },
+        {
+          "id": "p17-section-2-page-79",
+          "lesson_id": "p17",
+          "section_id": "p17-section-2",
+          "page": 1,
+          "printed_page": 79,
+          "content": "Bài 17, trang 79, Thực hành: Chương trình máy tính.\n\nNhiệm vụ thực hành: bán thiệp lấy tiền mua sách, gọi tiền thu là a và tiền vật liệu là b; mô tả thuật toán và chương trình Scratch tính tiền lãi hoặc lỗ. Hướng dẫn chi tiết ở trang 80."
+        }
+      ]
+    },
+    {
+      "id": "textbook-80",
+      "lesson_id": "p17",
+      "title": "SGK Tin học 6 – Bài 17 – Trang 80",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-80.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-80.pdf",
+      "imageUrl": "/demo/textbook/page-80.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p17-section-2-page-80",
+          "lesson_id": "p17",
+          "section_id": "p17-section-2",
+          "page": 1,
+          "printed_page": 80,
+          "content": "Bài 17, trang 80, Thực hành: Chương trình máy tính.\n\nĐầu vào: tiền bán a, tiền mua vật liệu b. Nếu a≥b thì báo tiền lãi a−b; nếu không báo tiền lỗ b−a. Bằng nhau coi tiền lãi bằng 0. Hình 6.14 thể hiện nhánh đủ, Hình Scratch tương ứng dùng điều kiện a>b hoặc a=b; hỏi/đặt hai biến rồi nói kết quả theo nhánh. Không dùng a−b cho số tiền lỗ dương khi a<b."
+        }
+      ]
+    },
+    {
+      "id": "textbook-81",
+      "lesson_id": "p17",
+      "title": "SGK Tin học 6 – Bài 17 – Trang 81",
+      "subject": "TIN6",
+      "grade": 6,
+      "status": "PUBLISHED",
+      "revision": 1,
+      "source_revision": 1,
+      "pdf_pages": 1,
+      "filename": "Tin-hoc-6-trang-81.pdf",
+      "publisher": "Nhà xuất bản Giáo dục Việt Nam",
+      "book_series": "Kết nối tri thức với cuộc sống",
+      "version_label": "Đối chiếu PDF 2026-10-25",
+      "originalUrl": "/demo/textbook/page-81.pdf",
+      "imageUrl": "/demo/textbook/page-81.webp",
+      "history": [],
+      "chunks": [
+        {
+          "id": "p17-section-3-page-81",
+          "lesson_id": "p17",
+          "section_id": "p17-section-3",
+          "page": 1,
+          "printed_page": 81,
+          "content": "Bài 17, trang 81, Luyện tập.\n\nLuyện tập 1 tìm phát biểu sai về chương trình và thứ tự lệnh. Hình 6.15 nhập điểm Toán a, Văn b, Tiếng Anh c; ĐTB=(a+b+c)/3; chỉ khi ĐTB>8.0 mới nói được thưởng ngôi sao, ngược lại động viên. Yêu cầu nêu đầu vào/đầu ra, ví dụ và sơ đồ. Hình 6.16 chào rồi lặp 10 lần: di chuyển 10 bước, phát trống 1 trong 0.25 nhịp, đặt kiểu quay left-right và bật lại khi chạm biên; yêu cầu nhận diện cấu trúc và thực hành."
+        },
+        {
+          "id": "p17-section-4-page-81",
+          "lesson_id": "p17",
+          "section_id": "p17-section-4",
+          "page": 1,
+          "printed_page": 81,
+          "content": "Bài 17, trang 81, Vận dụng.\n\nVận dụng: vẽ sơ đồ tìm số lớn hơn trong a,b rồi viết Scratch; viết Scratch tính trung bình cộng ba số. Không tự biến bài vận dụng thành kết quả học tập đã thực hiện."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "p1-section-1",
+      "lesson_id": "p1",
+      "title": "Thông tin và dữ liệu",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p1-section-2",
+      "lesson_id": "p1",
+      "title": "Tầm quan trọng của thông tin",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p1-section-3",
+      "lesson_id": "p1",
+      "title": "Luyện tập",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p1-section-4",
+      "lesson_id": "p1",
+      "title": "Vận dụng",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p2-section-1",
+      "lesson_id": "p2",
+      "title": "Xử lí thông tin",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p2-section-2",
+      "lesson_id": "p2",
+      "title": "Xử lí thông tin trong máy tính",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p2-section-3",
+      "lesson_id": "p2",
+      "title": "Luyện tập",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p2-section-4",
+      "lesson_id": "p2",
+      "title": "Vận dụng",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p3-section-1",
+      "lesson_id": "p3",
+      "title": "Biểu diễn thông tin trong máy tính",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p3-section-2",
+      "lesson_id": "p3",
+      "title": "Đơn vị đo thông tin",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p3-section-3",
+      "lesson_id": "p3",
+      "title": "Luyện tập",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p3-section-4",
+      "lesson_id": "p3",
+      "title": "Vận dụng",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p4-section-1",
+      "lesson_id": "p4",
+      "title": "Mạng máy tính là gì?",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p4-section-2",
+      "lesson_id": "p4",
+      "title": "Các thành phần của mạng máy tính",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p4-section-3",
+      "lesson_id": "p4",
+      "title": "Luyện tập",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p4-section-4",
+      "lesson_id": "p4",
+      "title": "Vận dụng",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p5-section-2",
+      "lesson_id": "p5",
+      "title": "Internet",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p5-section-3",
+      "lesson_id": "p5",
+      "title": "Đặc điểm của Internet",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p5-section-4",
+      "lesson_id": "p5",
+      "title": "Một số lợi ích của Internet",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p5-section-5",
+      "lesson_id": "p5",
+      "title": "Luyện tập",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p5-section-1",
+      "lesson_id": "p5",
+      "title": "Vận dụng",
+      "position": 5,
+      "source_revision": 1
+    },
+    {
+      "id": "p6-section-1",
+      "lesson_id": "p6",
+      "title": "Tổ chức thông tin trên Internet",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p6-section-2",
+      "lesson_id": "p6",
+      "title": "Trình duyệt",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p6-section-3",
+      "lesson_id": "p6",
+      "title": "Thực hành: Khai thác thông tin trên trang web",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p6-section-4",
+      "lesson_id": "p6",
+      "title": "Luyện tập",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p6-section-5",
+      "lesson_id": "p6",
+      "title": "Vận dụng",
+      "position": 5,
+      "source_revision": 1
+    },
+    {
+      "id": "p7-section-1",
+      "lesson_id": "p7",
+      "title": "Tìm kiếm thông tin trên Internet",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p7-section-2",
+      "lesson_id": "p7",
+      "title": "Thực hành: Tìm kiếm và khai thác thông tin trên Internet",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p7-section-3",
+      "lesson_id": "p7",
+      "title": "Luyện tập",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p7-section-4",
+      "lesson_id": "p7",
+      "title": "Vận dụng",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p8-section-2",
+      "lesson_id": "p8",
+      "title": "Thư điện tử, tài khoản thư điện tử",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p8-section-3",
+      "lesson_id": "p8",
+      "title": "Ưu điểm và nhược điểm của dịch vụ thư điện tử",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p8-section-1",
+      "lesson_id": "p8",
+      "title": "Thực hành: Đăng kí tài khoản, đăng nhập, đăng xuất và gửi thư điện tử",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p8-section-4",
+      "lesson_id": "p8",
+      "title": "Luyện tập",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p8-section-5",
+      "lesson_id": "p8",
+      "title": "Vận dụng",
+      "position": 5,
+      "source_revision": 1
+    },
+    {
+      "id": "p8-section-6",
+      "lesson_id": "p8",
+      "title": "Trò chơi: Giải ô chữ",
+      "position": 6,
+      "source_revision": 1
+    },
+    {
+      "id": "p9-section-1",
+      "lesson_id": "p9",
+      "title": "Tác hại và nguy cơ khi sử dụng Internet",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p9-section-2",
+      "lesson_id": "p9",
+      "title": "Một số quy tắc an toàn khi sử dụng Internet",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p9-section-3",
+      "lesson_id": "p9",
+      "title": "An toàn thông tin",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p9-section-4",
+      "lesson_id": "p9",
+      "title": "Luyện tập",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p9-section-5",
+      "lesson_id": "p9",
+      "title": "Vận dụng",
+      "position": 5,
+      "source_revision": 1
+    },
+    {
+      "id": "p10-section-1",
+      "lesson_id": "p10",
+      "title": "Sơ đồ tư duy",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p10-section-2",
+      "lesson_id": "p10",
+      "title": "Cách tạo sơ đồ tư duy",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p10-section-3",
+      "lesson_id": "p10",
+      "title": "Thực hành: Tạo sơ đồ tư duy bằng phần mềm máy tính",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p10-section-4",
+      "lesson_id": "p10",
+      "title": "Luyện tập",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p10-section-5",
+      "lesson_id": "p10",
+      "title": "Vận dụng",
+      "position": 5,
+      "source_revision": 1
+    },
+    {
+      "id": "p11-section-1",
+      "lesson_id": "p11",
+      "title": "Phần mềm soạn thảo văn bản",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p11-section-2",
+      "lesson_id": "p11",
+      "title": "Định dạng văn bản và in",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p11-section-3",
+      "lesson_id": "p11",
+      "title": "Thực hành: Định dạng văn bản",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p11-section-4",
+      "lesson_id": "p11",
+      "title": "Luyện tập",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p11-section-5",
+      "lesson_id": "p11",
+      "title": "Vận dụng",
+      "position": 5,
+      "source_revision": 1
+    },
+    {
+      "id": "p12-section-1",
+      "lesson_id": "p12",
+      "title": "Trình bày thông tin ở dạng bảng",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p12-section-2",
+      "lesson_id": "p12",
+      "title": "Tạo bảng",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p12-section-3",
+      "lesson_id": "p12",
+      "title": "Chỉnh sửa bảng",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p12-section-4",
+      "lesson_id": "p12",
+      "title": "Thực hành: Tạo bảng",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p12-section-5",
+      "lesson_id": "p12",
+      "title": "Luyện tập",
+      "position": 5,
+      "source_revision": 1
+    },
+    {
+      "id": "p12-section-6",
+      "lesson_id": "p12",
+      "title": "Vận dụng",
+      "position": 6,
+      "source_revision": 1
+    },
+    {
+      "id": "p13-section-1",
+      "lesson_id": "p13",
+      "title": "Tại sao phải tìm kiếm và thay thế văn bản?",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p13-section-2",
+      "lesson_id": "p13",
+      "title": "Sử dụng công cụ tìm kiếm và thay thế",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p13-section-3",
+      "lesson_id": "p13",
+      "title": "Luyện tập",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p13-section-4",
+      "lesson_id": "p13",
+      "title": "Vận dụng",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p14-section-1",
+      "lesson_id": "p14",
+      "title": "Tập hợp các nội dung đã có",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p14-section-2",
+      "lesson_id": "p14",
+      "title": "Bổ sung thêm nội dung",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p14-section-3",
+      "lesson_id": "p14",
+      "title": "Tạo trang bìa cho cuốn sổ",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p14-section-4",
+      "lesson_id": "p14",
+      "title": "Xem lại nội dung",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p15-section-1",
+      "lesson_id": "p15",
+      "title": "Thuật toán",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p15-section-2",
+      "lesson_id": "p15",
+      "title": "Mô tả thuật toán",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p15-section-3",
+      "lesson_id": "p15",
+      "title": "Luyện tập",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p15-section-4",
+      "lesson_id": "p15",
+      "title": "Vận dụng",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p16-section-1",
+      "lesson_id": "p16",
+      "title": "Cấu trúc tuần tự, cấu trúc rẽ nhánh",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p16-section-2",
+      "lesson_id": "p16",
+      "title": "Cấu trúc lặp",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p16-section-3",
+      "lesson_id": "p16",
+      "title": "Luyện tập",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p16-section-4",
+      "lesson_id": "p16",
+      "title": "Vận dụng",
+      "position": 4,
+      "source_revision": 1
+    },
+    {
+      "id": "p17-section-1",
+      "lesson_id": "p17",
+      "title": "Chương trình máy tính",
+      "position": 1,
+      "source_revision": 1
+    },
+    {
+      "id": "p17-section-2",
+      "lesson_id": "p17",
+      "title": "Thực hành: Chương trình máy tính",
+      "position": 2,
+      "source_revision": 1
+    },
+    {
+      "id": "p17-section-3",
+      "lesson_id": "p17",
+      "title": "Luyện tập",
+      "position": 3,
+      "source_revision": 1
+    },
+    {
+      "id": "p17-section-4",
+      "lesson_id": "p17",
+      "title": "Vận dụng",
+      "position": 4,
+      "source_revision": 1
+    }
+  ],
+  "links": [
+    {
+      "section_id": "p1-section-1",
+      "version_id": "textbook-6",
+      "page": 1,
+      "printed_page": 6,
+      "title": "SGK Tin học 6 – Bài 1 – Trang 6",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-6.webp",
+      "originalUrl": "/demo/textbook/page-6.pdf"
+    },
+    {
+      "section_id": "p1-section-1",
+      "version_id": "textbook-7",
+      "page": 1,
+      "printed_page": 7,
+      "title": "SGK Tin học 6 – Bài 1 – Trang 7",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-7.webp",
+      "originalUrl": "/demo/textbook/page-7.pdf"
+    },
+    {
+      "section_id": "p1-section-2",
+      "version_id": "textbook-7",
+      "page": 1,
+      "printed_page": 7,
+      "title": "SGK Tin học 6 – Bài 1 – Trang 7",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-7.webp",
+      "originalUrl": "/demo/textbook/page-7.pdf"
+    },
+    {
+      "section_id": "p1-section-2",
+      "version_id": "textbook-8",
+      "page": 1,
+      "printed_page": 8,
+      "title": "SGK Tin học 6 – Bài 1 – Trang 8",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-8.webp",
+      "originalUrl": "/demo/textbook/page-8.pdf"
+    },
+    {
+      "section_id": "p1-section-3",
+      "version_id": "textbook-8",
+      "page": 1,
+      "printed_page": 8,
+      "title": "SGK Tin học 6 – Bài 1 – Trang 8",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-8.webp",
+      "originalUrl": "/demo/textbook/page-8.pdf"
+    },
+    {
+      "section_id": "p1-section-4",
+      "version_id": "textbook-8",
+      "page": 1,
+      "printed_page": 8,
+      "title": "SGK Tin học 6 – Bài 1 – Trang 8",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-8.webp",
+      "originalUrl": "/demo/textbook/page-8.pdf"
+    },
+    {
+      "section_id": "p2-section-1",
+      "version_id": "textbook-9",
+      "page": 1,
+      "printed_page": 9,
+      "title": "SGK Tin học 6 – Bài 2 – Trang 9",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-9.webp",
+      "originalUrl": "/demo/textbook/page-9.pdf"
+    },
+    {
+      "section_id": "p2-section-1",
+      "version_id": "textbook-10",
+      "page": 1,
+      "printed_page": 10,
+      "title": "SGK Tin học 6 – Bài 2 – Trang 10",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-10.webp",
+      "originalUrl": "/demo/textbook/page-10.pdf"
+    },
+    {
+      "section_id": "p2-section-2",
+      "version_id": "textbook-11",
+      "page": 1,
+      "printed_page": 11,
+      "title": "SGK Tin học 6 – Bài 2 – Trang 11",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-11.webp",
+      "originalUrl": "/demo/textbook/page-11.pdf"
+    },
+    {
+      "section_id": "p2-section-2",
+      "version_id": "textbook-12",
+      "page": 1,
+      "printed_page": 12,
+      "title": "SGK Tin học 6 – Bài 2 – Trang 12",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-12.webp",
+      "originalUrl": "/demo/textbook/page-12.pdf"
+    },
+    {
+      "section_id": "p2-section-3",
+      "version_id": "textbook-12",
+      "page": 1,
+      "printed_page": 12,
+      "title": "SGK Tin học 6 – Bài 2 – Trang 12",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-12.webp",
+      "originalUrl": "/demo/textbook/page-12.pdf"
+    },
+    {
+      "section_id": "p2-section-4",
+      "version_id": "textbook-12",
+      "page": 1,
+      "printed_page": 12,
+      "title": "SGK Tin học 6 – Bài 2 – Trang 12",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-12.webp",
+      "originalUrl": "/demo/textbook/page-12.pdf"
+    },
+    {
+      "section_id": "p3-section-1",
+      "version_id": "textbook-13",
+      "page": 1,
+      "printed_page": 13,
+      "title": "SGK Tin học 6 – Bài 3 – Trang 13",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-13.webp",
+      "originalUrl": "/demo/textbook/page-13.pdf"
+    },
+    {
+      "section_id": "p3-section-1",
+      "version_id": "textbook-14",
+      "page": 1,
+      "printed_page": 14,
+      "title": "SGK Tin học 6 – Bài 3 – Trang 14",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-14.webp",
+      "originalUrl": "/demo/textbook/page-14.pdf"
+    },
+    {
+      "section_id": "p3-section-1",
+      "version_id": "textbook-15",
+      "page": 1,
+      "printed_page": 15,
+      "title": "SGK Tin học 6 – Bài 3 – Trang 15",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-15.webp",
+      "originalUrl": "/demo/textbook/page-15.pdf"
+    },
+    {
+      "section_id": "p3-section-2",
+      "version_id": "textbook-15",
+      "page": 1,
+      "printed_page": 15,
+      "title": "SGK Tin học 6 – Bài 3 – Trang 15",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-15.webp",
+      "originalUrl": "/demo/textbook/page-15.pdf"
+    },
+    {
+      "section_id": "p3-section-2",
+      "version_id": "textbook-16",
+      "page": 1,
+      "printed_page": 16,
+      "title": "SGK Tin học 6 – Bài 3 – Trang 16",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-16.webp",
+      "originalUrl": "/demo/textbook/page-16.pdf"
+    },
+    {
+      "section_id": "p3-section-3",
+      "version_id": "textbook-16",
+      "page": 1,
+      "printed_page": 16,
+      "title": "SGK Tin học 6 – Bài 3 – Trang 16",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-16.webp",
+      "originalUrl": "/demo/textbook/page-16.pdf"
+    },
+    {
+      "section_id": "p3-section-4",
+      "version_id": "textbook-16",
+      "page": 1,
+      "printed_page": 16,
+      "title": "SGK Tin học 6 – Bài 3 – Trang 16",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-16.webp",
+      "originalUrl": "/demo/textbook/page-16.pdf"
+    },
+    {
+      "section_id": "p4-section-1",
+      "version_id": "textbook-18",
+      "page": 1,
+      "printed_page": 18,
+      "title": "SGK Tin học 6 – Bài 4 – Trang 18",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-18.webp",
+      "originalUrl": "/demo/textbook/page-18.pdf"
+    },
+    {
+      "section_id": "p4-section-1",
+      "version_id": "textbook-19",
+      "page": 1,
+      "printed_page": 19,
+      "title": "SGK Tin học 6 – Bài 4 – Trang 19",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-19.webp",
+      "originalUrl": "/demo/textbook/page-19.pdf"
+    },
+    {
+      "section_id": "p4-section-2",
+      "version_id": "textbook-20",
+      "page": 1,
+      "printed_page": 20,
+      "title": "SGK Tin học 6 – Bài 4 – Trang 20",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-20.webp",
+      "originalUrl": "/demo/textbook/page-20.pdf"
+    },
+    {
+      "section_id": "p4-section-2",
+      "version_id": "textbook-21",
+      "page": 1,
+      "printed_page": 21,
+      "title": "SGK Tin học 6 – Bài 4 – Trang 21",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-21.webp",
+      "originalUrl": "/demo/textbook/page-21.pdf"
+    },
+    {
+      "section_id": "p4-section-3",
+      "version_id": "textbook-21",
+      "page": 1,
+      "printed_page": 21,
+      "title": "SGK Tin học 6 – Bài 4 – Trang 21",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-21.webp",
+      "originalUrl": "/demo/textbook/page-21.pdf"
+    },
+    {
+      "section_id": "p4-section-4",
+      "version_id": "textbook-21",
+      "page": 1,
+      "printed_page": 21,
+      "title": "SGK Tin học 6 – Bài 4 – Trang 21",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-21.webp",
+      "originalUrl": "/demo/textbook/page-21.pdf"
+    },
+    {
+      "section_id": "p5-section-1",
+      "version_id": "textbook-25",
+      "page": 1,
+      "printed_page": 25,
+      "title": "SGK Tin học 6 – Bài 5 – Trang 25",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-25.webp",
+      "originalUrl": "/demo/textbook/page-25.pdf"
+    },
+    {
+      "section_id": "p5-section-2",
+      "version_id": "textbook-22",
+      "page": 1,
+      "printed_page": 22,
+      "title": "SGK Tin học 6 – Bài 5 – Trang 22",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-22.webp",
+      "originalUrl": "/demo/textbook/page-22.pdf"
+    },
+    {
+      "section_id": "p5-section-2",
+      "version_id": "textbook-23",
+      "page": 1,
+      "printed_page": 23,
+      "title": "SGK Tin học 6 – Bài 5 – Trang 23",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-23.webp",
+      "originalUrl": "/demo/textbook/page-23.pdf"
+    },
+    {
+      "section_id": "p5-section-3",
+      "version_id": "textbook-23",
+      "page": 1,
+      "printed_page": 23,
+      "title": "SGK Tin học 6 – Bài 5 – Trang 23",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-23.webp",
+      "originalUrl": "/demo/textbook/page-23.pdf"
+    },
+    {
+      "section_id": "p5-section-3",
+      "version_id": "textbook-24",
+      "page": 1,
+      "printed_page": 24,
+      "title": "SGK Tin học 6 – Bài 5 – Trang 24",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-24.webp",
+      "originalUrl": "/demo/textbook/page-24.pdf"
+    },
+    {
+      "section_id": "p5-section-4",
+      "version_id": "textbook-24",
+      "page": 1,
+      "printed_page": 24,
+      "title": "SGK Tin học 6 – Bài 5 – Trang 24",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-24.webp",
+      "originalUrl": "/demo/textbook/page-24.pdf"
+    },
+    {
+      "section_id": "p5-section-4",
+      "version_id": "textbook-25",
+      "page": 1,
+      "printed_page": 25,
+      "title": "SGK Tin học 6 – Bài 5 – Trang 25",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-25.webp",
+      "originalUrl": "/demo/textbook/page-25.pdf"
+    },
+    {
+      "section_id": "p5-section-5",
+      "version_id": "textbook-25",
+      "page": 1,
+      "printed_page": 25,
+      "title": "SGK Tin học 6 – Bài 5 – Trang 25",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-25.webp",
+      "originalUrl": "/demo/textbook/page-25.pdf"
+    },
+    {
+      "section_id": "p6-section-1",
+      "version_id": "textbook-27",
+      "page": 1,
+      "printed_page": 27,
+      "title": "SGK Tin học 6 – Bài 6 – Trang 27",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-27.webp",
+      "originalUrl": "/demo/textbook/page-27.pdf"
+    },
+    {
+      "section_id": "p6-section-1",
+      "version_id": "textbook-28",
+      "page": 1,
+      "printed_page": 28,
+      "title": "SGK Tin học 6 – Bài 6 – Trang 28",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-28.webp",
+      "originalUrl": "/demo/textbook/page-28.pdf"
+    },
+    {
+      "section_id": "p6-section-2",
+      "version_id": "textbook-28",
+      "page": 1,
+      "printed_page": 28,
+      "title": "SGK Tin học 6 – Bài 6 – Trang 28",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-28.webp",
+      "originalUrl": "/demo/textbook/page-28.pdf"
+    },
+    {
+      "section_id": "p6-section-2",
+      "version_id": "textbook-29",
+      "page": 1,
+      "printed_page": 29,
+      "title": "SGK Tin học 6 – Bài 6 – Trang 29",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-29.webp",
+      "originalUrl": "/demo/textbook/page-29.pdf"
+    },
+    {
+      "section_id": "p6-section-3",
+      "version_id": "textbook-29",
+      "page": 1,
+      "printed_page": 29,
+      "title": "SGK Tin học 6 – Bài 6 – Trang 29",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-29.webp",
+      "originalUrl": "/demo/textbook/page-29.pdf"
+    },
+    {
+      "section_id": "p6-section-3",
+      "version_id": "textbook-30",
+      "page": 1,
+      "printed_page": 30,
+      "title": "SGK Tin học 6 – Bài 6 – Trang 30",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-30.webp",
+      "originalUrl": "/demo/textbook/page-30.pdf"
+    },
+    {
+      "section_id": "p6-section-3",
+      "version_id": "textbook-31",
+      "page": 1,
+      "printed_page": 31,
+      "title": "SGK Tin học 6 – Bài 6 – Trang 31",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-31.webp",
+      "originalUrl": "/demo/textbook/page-31.pdf"
+    },
+    {
+      "section_id": "p6-section-4",
+      "version_id": "textbook-31",
+      "page": 1,
+      "printed_page": 31,
+      "title": "SGK Tin học 6 – Bài 6 – Trang 31",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-31.webp",
+      "originalUrl": "/demo/textbook/page-31.pdf"
+    },
+    {
+      "section_id": "p6-section-5",
+      "version_id": "textbook-31",
+      "page": 1,
+      "printed_page": 31,
+      "title": "SGK Tin học 6 – Bài 6 – Trang 31",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-31.webp",
+      "originalUrl": "/demo/textbook/page-31.pdf"
+    },
+    {
+      "section_id": "p7-section-1",
+      "version_id": "textbook-32",
+      "page": 1,
+      "printed_page": 32,
+      "title": "SGK Tin học 6 – Bài 7 – Trang 32",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-32.webp",
+      "originalUrl": "/demo/textbook/page-32.pdf"
+    },
+    {
+      "section_id": "p7-section-1",
+      "version_id": "textbook-33",
+      "page": 1,
+      "printed_page": 33,
+      "title": "SGK Tin học 6 – Bài 7 – Trang 33",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-33.webp",
+      "originalUrl": "/demo/textbook/page-33.pdf"
+    },
+    {
+      "section_id": "p7-section-2",
+      "version_id": "textbook-34",
+      "page": 1,
+      "printed_page": 34,
+      "title": "SGK Tin học 6 – Bài 7 – Trang 34",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-34.webp",
+      "originalUrl": "/demo/textbook/page-34.pdf"
+    },
+    {
+      "section_id": "p7-section-2",
+      "version_id": "textbook-35",
+      "page": 1,
+      "printed_page": 35,
+      "title": "SGK Tin học 6 – Bài 7 – Trang 35",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-35.webp",
+      "originalUrl": "/demo/textbook/page-35.pdf"
+    },
+    {
+      "section_id": "p7-section-3",
+      "version_id": "textbook-35",
+      "page": 1,
+      "printed_page": 35,
+      "title": "SGK Tin học 6 – Bài 7 – Trang 35",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-35.webp",
+      "originalUrl": "/demo/textbook/page-35.pdf"
+    },
+    {
+      "section_id": "p7-section-4",
+      "version_id": "textbook-35",
+      "page": 1,
+      "printed_page": 35,
+      "title": "SGK Tin học 6 – Bài 7 – Trang 35",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-35.webp",
+      "originalUrl": "/demo/textbook/page-35.pdf"
+    },
+    {
+      "section_id": "p8-section-1",
+      "version_id": "textbook-39",
+      "page": 1,
+      "printed_page": 39,
+      "title": "SGK Tin học 6 – Bài 8 – Trang 39",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-39.webp",
+      "originalUrl": "/demo/textbook/page-39.pdf"
+    },
+    {
+      "section_id": "p8-section-1",
+      "version_id": "textbook-38",
+      "page": 1,
+      "printed_page": 38,
+      "title": "SGK Tin học 6 – Bài 8 – Trang 38",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-38.webp",
+      "originalUrl": "/demo/textbook/page-38.pdf"
+    },
+    {
+      "section_id": "p8-section-2",
+      "version_id": "textbook-36",
+      "page": 1,
+      "printed_page": 36,
+      "title": "SGK Tin học 6 – Bài 8 – Trang 36",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-36.webp",
+      "originalUrl": "/demo/textbook/page-36.pdf"
+    },
+    {
+      "section_id": "p8-section-2",
+      "version_id": "textbook-37",
+      "page": 1,
+      "printed_page": 37,
+      "title": "SGK Tin học 6 – Bài 8 – Trang 37",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-37.webp",
+      "originalUrl": "/demo/textbook/page-37.pdf"
+    },
+    {
+      "section_id": "p8-section-3",
+      "version_id": "textbook-37",
+      "page": 1,
+      "printed_page": 37,
+      "title": "SGK Tin học 6 – Bài 8 – Trang 37",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-37.webp",
+      "originalUrl": "/demo/textbook/page-37.pdf"
+    },
+    {
+      "section_id": "p8-section-3",
+      "version_id": "textbook-38",
+      "page": 1,
+      "printed_page": 38,
+      "title": "SGK Tin học 6 – Bài 8 – Trang 38",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-38.webp",
+      "originalUrl": "/demo/textbook/page-38.pdf"
+    },
+    {
+      "section_id": "p8-section-4",
+      "version_id": "textbook-40",
+      "page": 1,
+      "printed_page": 40,
+      "title": "SGK Tin học 6 – Bài 8 – Trang 40",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-40.webp",
+      "originalUrl": "/demo/textbook/page-40.pdf"
+    },
+    {
+      "section_id": "p8-section-5",
+      "version_id": "textbook-40",
+      "page": 1,
+      "printed_page": 40,
+      "title": "SGK Tin học 6 – Bài 8 – Trang 40",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-40.webp",
+      "originalUrl": "/demo/textbook/page-40.pdf"
+    },
+    {
+      "section_id": "p8-section-6",
+      "version_id": "textbook-40",
+      "page": 1,
+      "printed_page": 40,
+      "title": "SGK Tin học 6 – Bài 8 – Trang 40",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-40.webp",
+      "originalUrl": "/demo/textbook/page-40.pdf"
+    },
+    {
+      "section_id": "p9-section-1",
+      "version_id": "textbook-42",
+      "page": 1,
+      "printed_page": 42,
+      "title": "SGK Tin học 6 – Bài 9 – Trang 42",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-42.webp",
+      "originalUrl": "/demo/textbook/page-42.pdf"
+    },
+    {
+      "section_id": "p9-section-1",
+      "version_id": "textbook-43",
+      "page": 1,
+      "printed_page": 43,
+      "title": "SGK Tin học 6 – Bài 9 – Trang 43",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-43.webp",
+      "originalUrl": "/demo/textbook/page-43.pdf"
+    },
+    {
+      "section_id": "p9-section-2",
+      "version_id": "textbook-44",
+      "page": 1,
+      "printed_page": 44,
+      "title": "SGK Tin học 6 – Bài 9 – Trang 44",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-44.webp",
+      "originalUrl": "/demo/textbook/page-44.pdf"
+    },
+    {
+      "section_id": "p9-section-2",
+      "version_id": "textbook-43",
+      "page": 1,
+      "printed_page": 43,
+      "title": "SGK Tin học 6 – Bài 9 – Trang 43",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-43.webp",
+      "originalUrl": "/demo/textbook/page-43.pdf"
+    },
+    {
+      "section_id": "p9-section-3",
+      "version_id": "textbook-44",
+      "page": 1,
+      "printed_page": 44,
+      "title": "SGK Tin học 6 – Bài 9 – Trang 44",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-44.webp",
+      "originalUrl": "/demo/textbook/page-44.pdf"
+    },
+    {
+      "section_id": "p9-section-3",
+      "version_id": "textbook-45",
+      "page": 1,
+      "printed_page": 45,
+      "title": "SGK Tin học 6 – Bài 9 – Trang 45",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-45.webp",
+      "originalUrl": "/demo/textbook/page-45.pdf"
+    },
+    {
+      "section_id": "p9-section-3",
+      "version_id": "textbook-46",
+      "page": 1,
+      "printed_page": 46,
+      "title": "SGK Tin học 6 – Bài 9 – Trang 46",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-46.webp",
+      "originalUrl": "/demo/textbook/page-46.pdf"
+    },
+    {
+      "section_id": "p9-section-4",
+      "version_id": "textbook-46",
+      "page": 1,
+      "printed_page": 46,
+      "title": "SGK Tin học 6 – Bài 9 – Trang 46",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-46.webp",
+      "originalUrl": "/demo/textbook/page-46.pdf"
+    },
+    {
+      "section_id": "p9-section-5",
+      "version_id": "textbook-46",
+      "page": 1,
+      "printed_page": 46,
+      "title": "SGK Tin học 6 – Bài 9 – Trang 46",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-46.webp",
+      "originalUrl": "/demo/textbook/page-46.pdf"
+    },
+    {
+      "section_id": "p10-section-1",
+      "version_id": "textbook-48",
+      "page": 1,
+      "printed_page": 48,
+      "title": "SGK Tin học 6 – Bài 10 – Trang 48",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-48.webp",
+      "originalUrl": "/demo/textbook/page-48.pdf"
+    },
+    {
+      "section_id": "p10-section-1",
+      "version_id": "textbook-49",
+      "page": 1,
+      "printed_page": 49,
+      "title": "SGK Tin học 6 – Bài 10 – Trang 49",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-49.webp",
+      "originalUrl": "/demo/textbook/page-49.pdf"
+    },
+    {
+      "section_id": "p10-section-2",
+      "version_id": "textbook-50",
+      "page": 1,
+      "printed_page": 50,
+      "title": "SGK Tin học 6 – Bài 10 – Trang 50",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-50.webp",
+      "originalUrl": "/demo/textbook/page-50.pdf"
+    },
+    {
+      "section_id": "p10-section-2",
+      "version_id": "textbook-51",
+      "page": 1,
+      "printed_page": 51,
+      "title": "SGK Tin học 6 – Bài 10 – Trang 51",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-51.webp",
+      "originalUrl": "/demo/textbook/page-51.pdf"
+    },
+    {
+      "section_id": "p10-section-3",
+      "version_id": "textbook-51",
+      "page": 1,
+      "printed_page": 51,
+      "title": "SGK Tin học 6 – Bài 10 – Trang 51",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-51.webp",
+      "originalUrl": "/demo/textbook/page-51.pdf"
+    },
+    {
+      "section_id": "p10-section-3",
+      "version_id": "textbook-52",
+      "page": 1,
+      "printed_page": 52,
+      "title": "SGK Tin học 6 – Bài 10 – Trang 52",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-52.webp",
+      "originalUrl": "/demo/textbook/page-52.pdf"
+    },
+    {
+      "section_id": "p10-section-3",
+      "version_id": "textbook-53",
+      "page": 1,
+      "printed_page": 53,
+      "title": "SGK Tin học 6 – Bài 10 – Trang 53",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-53.webp",
+      "originalUrl": "/demo/textbook/page-53.pdf"
+    },
+    {
+      "section_id": "p10-section-4",
+      "version_id": "textbook-53",
+      "page": 1,
+      "printed_page": 53,
+      "title": "SGK Tin học 6 – Bài 10 – Trang 53",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-53.webp",
+      "originalUrl": "/demo/textbook/page-53.pdf"
+    },
+    {
+      "section_id": "p10-section-5",
+      "version_id": "textbook-53",
+      "page": 1,
+      "printed_page": 53,
+      "title": "SGK Tin học 6 – Bài 10 – Trang 53",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-53.webp",
+      "originalUrl": "/demo/textbook/page-53.pdf"
+    },
+    {
+      "section_id": "p11-section-1",
+      "version_id": "textbook-54",
+      "page": 1,
+      "printed_page": 54,
+      "title": "SGK Tin học 6 – Bài 11 – Trang 54",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-54.webp",
+      "originalUrl": "/demo/textbook/page-54.pdf"
+    },
+    {
+      "section_id": "p11-section-2",
+      "version_id": "textbook-55",
+      "page": 1,
+      "printed_page": 55,
+      "title": "SGK Tin học 6 – Bài 11 – Trang 55",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-55.webp",
+      "originalUrl": "/demo/textbook/page-55.pdf"
+    },
+    {
+      "section_id": "p11-section-2",
+      "version_id": "textbook-56",
+      "page": 1,
+      "printed_page": 56,
+      "title": "SGK Tin học 6 – Bài 11 – Trang 56",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-56.webp",
+      "originalUrl": "/demo/textbook/page-56.pdf"
+    },
+    {
+      "section_id": "p11-section-3",
+      "version_id": "textbook-57",
+      "page": 1,
+      "printed_page": 57,
+      "title": "SGK Tin học 6 – Bài 11 – Trang 57",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-57.webp",
+      "originalUrl": "/demo/textbook/page-57.pdf"
+    },
+    {
+      "section_id": "p11-section-3",
+      "version_id": "textbook-58",
+      "page": 1,
+      "printed_page": 58,
+      "title": "SGK Tin học 6 – Bài 11 – Trang 58",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-58.webp",
+      "originalUrl": "/demo/textbook/page-58.pdf"
+    },
+    {
+      "section_id": "p11-section-4",
+      "version_id": "textbook-58",
+      "page": 1,
+      "printed_page": 58,
+      "title": "SGK Tin học 6 – Bài 11 – Trang 58",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-58.webp",
+      "originalUrl": "/demo/textbook/page-58.pdf"
+    },
+    {
+      "section_id": "p11-section-5",
+      "version_id": "textbook-58",
+      "page": 1,
+      "printed_page": 58,
+      "title": "SGK Tin học 6 – Bài 11 – Trang 58",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-58.webp",
+      "originalUrl": "/demo/textbook/page-58.pdf"
+    },
+    {
+      "section_id": "p12-section-1",
+      "version_id": "textbook-59",
+      "page": 1,
+      "printed_page": 59,
+      "title": "SGK Tin học 6 – Bài 12 – Trang 59",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-59.webp",
+      "originalUrl": "/demo/textbook/page-59.pdf"
+    },
+    {
+      "section_id": "p12-section-1",
+      "version_id": "textbook-60",
+      "page": 1,
+      "printed_page": 60,
+      "title": "SGK Tin học 6 – Bài 12 – Trang 60",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-60.webp",
+      "originalUrl": "/demo/textbook/page-60.pdf"
+    },
+    {
+      "section_id": "p12-section-2",
+      "version_id": "textbook-60",
+      "page": 1,
+      "printed_page": 60,
+      "title": "SGK Tin học 6 – Bài 12 – Trang 60",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-60.webp",
+      "originalUrl": "/demo/textbook/page-60.pdf"
+    },
+    {
+      "section_id": "p12-section-2",
+      "version_id": "textbook-61",
+      "page": 1,
+      "printed_page": 61,
+      "title": "SGK Tin học 6 – Bài 12 – Trang 61",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-61.webp",
+      "originalUrl": "/demo/textbook/page-61.pdf"
+    },
+    {
+      "section_id": "p12-section-3",
+      "version_id": "textbook-61",
+      "page": 1,
+      "printed_page": 61,
+      "title": "SGK Tin học 6 – Bài 12 – Trang 61",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-61.webp",
+      "originalUrl": "/demo/textbook/page-61.pdf"
+    },
+    {
+      "section_id": "p12-section-4",
+      "version_id": "textbook-61",
+      "page": 1,
+      "printed_page": 61,
+      "title": "SGK Tin học 6 – Bài 12 – Trang 61",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-61.webp",
+      "originalUrl": "/demo/textbook/page-61.pdf"
+    },
+    {
+      "section_id": "p12-section-4",
+      "version_id": "textbook-62",
+      "page": 1,
+      "printed_page": 62,
+      "title": "SGK Tin học 6 – Bài 12 – Trang 62",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-62.webp",
+      "originalUrl": "/demo/textbook/page-62.pdf"
+    },
+    {
+      "section_id": "p12-section-4",
+      "version_id": "textbook-63",
+      "page": 1,
+      "printed_page": 63,
+      "title": "SGK Tin học 6 – Bài 12 – Trang 63",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-63.webp",
+      "originalUrl": "/demo/textbook/page-63.pdf"
+    },
+    {
+      "section_id": "p12-section-5",
+      "version_id": "textbook-63",
+      "page": 1,
+      "printed_page": 63,
+      "title": "SGK Tin học 6 – Bài 12 – Trang 63",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-63.webp",
+      "originalUrl": "/demo/textbook/page-63.pdf"
+    },
+    {
+      "section_id": "p12-section-6",
+      "version_id": "textbook-63",
+      "page": 1,
+      "printed_page": 63,
+      "title": "SGK Tin học 6 – Bài 12 – Trang 63",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-63.webp",
+      "originalUrl": "/demo/textbook/page-63.pdf"
+    },
+    {
+      "section_id": "p13-section-1",
+      "version_id": "textbook-64",
+      "page": 1,
+      "printed_page": 64,
+      "title": "SGK Tin học 6 – Bài 13 – Trang 64",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-64.webp",
+      "originalUrl": "/demo/textbook/page-64.pdf"
+    },
+    {
+      "section_id": "p13-section-1",
+      "version_id": "textbook-65",
+      "page": 1,
+      "printed_page": 65,
+      "title": "SGK Tin học 6 – Bài 13 – Trang 65",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-65.webp",
+      "originalUrl": "/demo/textbook/page-65.pdf"
+    },
+    {
+      "section_id": "p13-section-2",
+      "version_id": "textbook-65",
+      "page": 1,
+      "printed_page": 65,
+      "title": "SGK Tin học 6 – Bài 13 – Trang 65",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-65.webp",
+      "originalUrl": "/demo/textbook/page-65.pdf"
+    },
+    {
+      "section_id": "p13-section-2",
+      "version_id": "textbook-66",
+      "page": 1,
+      "printed_page": 66,
+      "title": "SGK Tin học 6 – Bài 13 – Trang 66",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-66.webp",
+      "originalUrl": "/demo/textbook/page-66.pdf"
+    },
+    {
+      "section_id": "p13-section-3",
+      "version_id": "textbook-66",
+      "page": 1,
+      "printed_page": 66,
+      "title": "SGK Tin học 6 – Bài 13 – Trang 66",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-66.webp",
+      "originalUrl": "/demo/textbook/page-66.pdf"
+    },
+    {
+      "section_id": "p13-section-4",
+      "version_id": "textbook-66",
+      "page": 1,
+      "printed_page": 66,
+      "title": "SGK Tin học 6 – Bài 13 – Trang 66",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-66.webp",
+      "originalUrl": "/demo/textbook/page-66.pdf"
+    },
+    {
+      "section_id": "p14-section-1",
+      "version_id": "textbook-67",
+      "page": 1,
+      "printed_page": 67,
+      "title": "SGK Tin học 6 – Bài 14 – Trang 67",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-67.webp",
+      "originalUrl": "/demo/textbook/page-67.pdf"
+    },
+    {
+      "section_id": "p14-section-2",
+      "version_id": "textbook-67",
+      "page": 1,
+      "printed_page": 67,
+      "title": "SGK Tin học 6 – Bài 14 – Trang 67",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-67.webp",
+      "originalUrl": "/demo/textbook/page-67.pdf"
+    },
+    {
+      "section_id": "p14-section-3",
+      "version_id": "textbook-68",
+      "page": 1,
+      "printed_page": 68,
+      "title": "SGK Tin học 6 – Bài 14 – Trang 68",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-68.webp",
+      "originalUrl": "/demo/textbook/page-68.pdf"
+    },
+    {
+      "section_id": "p14-section-4",
+      "version_id": "textbook-68",
+      "page": 1,
+      "printed_page": 68,
+      "title": "SGK Tin học 6 – Bài 14 – Trang 68",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-68.webp",
+      "originalUrl": "/demo/textbook/page-68.pdf"
+    },
+    {
+      "section_id": "p15-section-1",
+      "version_id": "textbook-70",
+      "page": 1,
+      "printed_page": 70,
+      "title": "SGK Tin học 6 – Bài 15 – Trang 70",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-70.webp",
+      "originalUrl": "/demo/textbook/page-70.pdf"
+    },
+    {
+      "section_id": "p15-section-1",
+      "version_id": "textbook-71",
+      "page": 1,
+      "printed_page": 71,
+      "title": "SGK Tin học 6 – Bài 15 – Trang 71",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-71.webp",
+      "originalUrl": "/demo/textbook/page-71.pdf"
+    },
+    {
+      "section_id": "p15-section-2",
+      "version_id": "textbook-71",
+      "page": 1,
+      "printed_page": 71,
+      "title": "SGK Tin học 6 – Bài 15 – Trang 71",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-71.webp",
+      "originalUrl": "/demo/textbook/page-71.pdf"
+    },
+    {
+      "section_id": "p15-section-2",
+      "version_id": "textbook-72",
+      "page": 1,
+      "printed_page": 72,
+      "title": "SGK Tin học 6 – Bài 15 – Trang 72",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-72.webp",
+      "originalUrl": "/demo/textbook/page-72.pdf"
+    },
+    {
+      "section_id": "p15-section-3",
+      "version_id": "textbook-73",
+      "page": 1,
+      "printed_page": 73,
+      "title": "SGK Tin học 6 – Bài 15 – Trang 73",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-73.webp",
+      "originalUrl": "/demo/textbook/page-73.pdf"
+    },
+    {
+      "section_id": "p15-section-4",
+      "version_id": "textbook-73",
+      "page": 1,
+      "printed_page": 73,
+      "title": "SGK Tin học 6 – Bài 15 – Trang 73",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-73.webp",
+      "originalUrl": "/demo/textbook/page-73.pdf"
+    },
+    {
+      "section_id": "p16-section-1",
+      "version_id": "textbook-74",
+      "page": 1,
+      "printed_page": 74,
+      "title": "SGK Tin học 6 – Bài 16 – Trang 74",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-74.webp",
+      "originalUrl": "/demo/textbook/page-74.pdf"
+    },
+    {
+      "section_id": "p16-section-1",
+      "version_id": "textbook-75",
+      "page": 1,
+      "printed_page": 75,
+      "title": "SGK Tin học 6 – Bài 16 – Trang 75",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-75.webp",
+      "originalUrl": "/demo/textbook/page-75.pdf"
+    },
+    {
+      "section_id": "p16-section-2",
+      "version_id": "textbook-76",
+      "page": 1,
+      "printed_page": 76,
+      "title": "SGK Tin học 6 – Bài 16 – Trang 76",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-76.webp",
+      "originalUrl": "/demo/textbook/page-76.pdf"
+    },
+    {
+      "section_id": "p16-section-3",
+      "version_id": "textbook-77",
+      "page": 1,
+      "printed_page": 77,
+      "title": "SGK Tin học 6 – Bài 16 – Trang 77",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-77.webp",
+      "originalUrl": "/demo/textbook/page-77.pdf"
+    },
+    {
+      "section_id": "p16-section-4",
+      "version_id": "textbook-77",
+      "page": 1,
+      "printed_page": 77,
+      "title": "SGK Tin học 6 – Bài 16 – Trang 77",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-77.webp",
+      "originalUrl": "/demo/textbook/page-77.pdf"
+    },
+    {
+      "section_id": "p17-section-1",
+      "version_id": "textbook-78",
+      "page": 1,
+      "printed_page": 78,
+      "title": "SGK Tin học 6 – Bài 17 – Trang 78",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-78.webp",
+      "originalUrl": "/demo/textbook/page-78.pdf"
+    },
+    {
+      "section_id": "p17-section-1",
+      "version_id": "textbook-79",
+      "page": 1,
+      "printed_page": 79,
+      "title": "SGK Tin học 6 – Bài 17 – Trang 79",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-79.webp",
+      "originalUrl": "/demo/textbook/page-79.pdf"
+    },
+    {
+      "section_id": "p17-section-2",
+      "version_id": "textbook-79",
+      "page": 1,
+      "printed_page": 79,
+      "title": "SGK Tin học 6 – Bài 17 – Trang 79",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-79.webp",
+      "originalUrl": "/demo/textbook/page-79.pdf"
+    },
+    {
+      "section_id": "p17-section-2",
+      "version_id": "textbook-80",
+      "page": 1,
+      "printed_page": 80,
+      "title": "SGK Tin học 6 – Bài 17 – Trang 80",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-80.webp",
+      "originalUrl": "/demo/textbook/page-80.pdf"
+    },
+    {
+      "section_id": "p17-section-3",
+      "version_id": "textbook-81",
+      "page": 1,
+      "printed_page": 81,
+      "title": "SGK Tin học 6 – Bài 17 – Trang 81",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-81.webp",
+      "originalUrl": "/demo/textbook/page-81.pdf"
+    },
+    {
+      "section_id": "p17-section-4",
+      "version_id": "textbook-81",
+      "page": 1,
+      "printed_page": 81,
+      "title": "SGK Tin học 6 – Bài 17 – Trang 81",
+      "status": "PUBLISHED",
+      "imageUrl": "/demo/textbook/page-81.webp",
+      "originalUrl": "/demo/textbook/page-81.pdf"
+    }
+  ],
+  "units": [
+    {
+      "id": "p1",
+      "lesson_id": "p1",
+      "title": "Thông tin và dữ liệu"
+    },
+    {
+      "id": "p2",
+      "lesson_id": "p2",
+      "title": "Xử lí thông tin"
+    },
+    {
+      "id": "p3",
+      "lesson_id": "p3",
+      "title": "Bit và dãy bit"
+    },
+    {
+      "id": "p3-unit-2",
+      "lesson_id": "p3",
+      "title": "Mã hoá số thành dãy bit"
+    },
+    {
+      "id": "p3-unit-3",
+      "lesson_id": "p3",
+      "title": "Biểu diễn văn bản bằng dãy bit"
+    },
+    {
+      "id": "p3-unit-4",
+      "lesson_id": "p3",
+      "title": "Biểu diễn hình ảnh bằng dãy bit"
+    },
+    {
+      "id": "p3-unit-5",
+      "lesson_id": "p3",
+      "title": "Biểu diễn âm thanh bằng dãy bit"
+    },
+    {
+      "id": "p3-unit-6",
+      "lesson_id": "p3",
+      "title": "Byte và các đơn vị đo dung lượng thông tin"
+    },
+    {
+      "id": "p3-unit-7",
+      "lesson_id": "p3",
+      "title": "Quy đổi các đơn vị đo dung lượng thông tin"
+    },
+    {
+      "id": "p3-unit-8",
+      "lesson_id": "p3",
+      "title": "Đọc dung lượng tệp và thiết bị lưu trữ"
+    },
+    {
+      "id": "p3-unit-9",
+      "lesson_id": "p3",
+      "title": "Ước tính số lượng tệp có thể lưu trữ"
+    },
+    {
+      "id": "p3-unit-10",
+      "lesson_id": "p3",
+      "title": "Luyện tập biểu diễn thông tin bằng dãy bit"
+    },
+    {
+      "id": "p3-unit-11",
+      "lesson_id": "p3",
+      "title": "Luyện tập đọc và quy đổi dung lượng thông tin"
+    },
+    {
+      "id": "p3-unit-12",
+      "lesson_id": "p3",
+      "title": "Vận dụng mã hoá số bằng dãy bit"
+    },
+    {
+      "id": "p3-unit-13",
+      "lesson_id": "p3",
+      "title": "Vận dụng ước tính dung lượng lưu trữ"
+    },
+    {
+      "id": "p4",
+      "lesson_id": "p4",
+      "title": "Khái niệm mạng máy tính"
+    },
+    {
+      "id": "p4-unit-2",
+      "lesson_id": "p4",
+      "title": "Lợi ích của mạng máy tính"
+    },
+    {
+      "id": "p4-unit-3",
+      "lesson_id": "p4",
+      "title": "Trao đổi dữ liệu và dùng chung thiết bị trong mạng"
+    },
+    {
+      "id": "p4-unit-4",
+      "lesson_id": "p4",
+      "title": "Thiết bị đầu cuối"
+    },
+    {
+      "id": "p4-unit-5",
+      "lesson_id": "p4",
+      "title": "Thiết bị kết nối và đường truyền dữ liệu"
+    },
+    {
+      "id": "p4-unit-6",
+      "lesson_id": "p4",
+      "title": "Vai trò của phần mềm mạng"
+    },
+    {
+      "id": "p4-unit-7",
+      "lesson_id": "p4",
+      "title": "Kết nối có dây và kết nối không dây"
+    },
+    {
+      "id": "p4-unit-8",
+      "lesson_id": "p4",
+      "title": "Nhận biết thiết bị có thể dùng chung qua mạng"
+    },
+    {
+      "id": "p4-unit-9",
+      "lesson_id": "p4",
+      "title": "Nhận biết kết nối không dây trong tình huống thực tế"
+    },
+    {
+      "id": "p4-unit-10",
+      "lesson_id": "p4",
+      "title": "Đề xuất cách kết nối các máy tính trong mạng"
+    },
+    {
+      "id": "p4-unit-11",
+      "lesson_id": "p4",
+      "title": "Nhận diện thành phần mạng trong gia đình"
+    },
+    {
+      "id": "p4-unit-12",
+      "lesson_id": "p4",
+      "title": "Lựa chọn kết nối mạng phù hợp với tình huống"
+    },
+    {
+      "id": "p5",
+      "lesson_id": "p5",
+      "title": "Internet"
+    },
+    {
+      "id": "p6",
+      "lesson_id": "p6",
+      "title": "Mạng thông tin toàn cầu"
+    },
+    {
+      "id": "p7",
+      "lesson_id": "p7",
+      "title": "Tìm kiếm thông tin trên Internet"
+    },
+    {
+      "id": "p8",
+      "lesson_id": "p8",
+      "title": "Thư điện tử"
+    },
+    {
+      "id": "p9",
+      "lesson_id": "p9",
+      "title": "Nguy cơ lộ thông tin và mã độc"
+    },
+    {
+      "id": "p9-unit-2",
+      "lesson_id": "p9",
+      "title": "Lừa đảo, bắt nạt và thông tin không chính xác"
+    },
+    {
+      "id": "p9-unit-3",
+      "lesson_id": "p9",
+      "title": "Năm quy tắc an toàn trên Internet"
+    },
+    {
+      "id": "p9-unit-4",
+      "lesson_id": "p9",
+      "title": "Bảo vệ thông tin và tài khoản cá nhân"
+    },
+    {
+      "id": "p9-unit-5",
+      "lesson_id": "p9",
+      "title": "Chia sẻ thông tin an toàn và hợp pháp"
+    },
+    {
+      "id": "p9-unit-6",
+      "lesson_id": "p9",
+      "title": "Nhận diện rủi ro khi sử dụng Internet"
+    },
+    {
+      "id": "p9-unit-7",
+      "lesson_id": "p9",
+      "title": "Ứng xử và hỗ trợ khi gặp nguy cơ trên mạng"
+    },
+    {
+      "id": "p10",
+      "lesson_id": "p10",
+      "title": "Thành phần và lợi ích của sơ đồ tư duy"
+    },
+    {
+      "id": "p10-unit-2",
+      "lesson_id": "p10",
+      "title": "Tổ chức chủ đề chính và chủ đề nhánh"
+    },
+    {
+      "id": "p10-unit-3",
+      "lesson_id": "p10",
+      "title": "Tạo và lưu sơ đồ tư duy bằng phần mềm"
+    },
+    {
+      "id": "p10-unit-4",
+      "lesson_id": "p10",
+      "title": "Chỉnh sửa và chia sẻ sơ đồ tư duy"
+    },
+    {
+      "id": "p10-unit-5",
+      "lesson_id": "p10",
+      "title": "Tóm tắt kiến thức bằng sơ đồ tư duy"
+    },
+    {
+      "id": "p11",
+      "lesson_id": "p11",
+      "title": "Chức năng của phần mềm soạn thảo"
+    },
+    {
+      "id": "p11-unit-2",
+      "lesson_id": "p11",
+      "title": "Định dạng đoạn và trang văn bản"
+    },
+    {
+      "id": "p11-unit-3",
+      "lesson_id": "p11",
+      "title": "Xem trước và in văn bản"
+    },
+    {
+      "id": "p11-unit-4",
+      "lesson_id": "p11",
+      "title": "Căn lề, chèn ảnh và lưu văn bản"
+    },
+    {
+      "id": "p11-unit-5",
+      "lesson_id": "p11",
+      "title": "Lựa chọn hướng trang và căn lề phù hợp"
+    },
+    {
+      "id": "p11-unit-6",
+      "lesson_id": "p11",
+      "title": "Biên soạn nội dung sổ lưu niệm"
+    },
+    {
+      "id": "p12",
+      "lesson_id": "p12",
+      "title": "Đọc và so sánh thông tin trong bảng"
+    },
+    {
+      "id": "p12-unit-2",
+      "lesson_id": "p12",
+      "title": "Tạo bảng và nhập dữ liệu"
+    },
+    {
+      "id": "p12-unit-3",
+      "lesson_id": "p12",
+      "title": "Chèn, xoá, gộp, tách và định dạng bảng"
+    },
+    {
+      "id": "p12-unit-4",
+      "lesson_id": "p12",
+      "title": "Tạo bảng danh sách thành viên"
+    },
+    {
+      "id": "p12-unit-5",
+      "lesson_id": "p12",
+      "title": "Tổng hợp số liệu và bổ sung bảng"
+    },
+    {
+      "id": "p12-unit-6",
+      "lesson_id": "p12",
+      "title": "Trình bày thời khoá biểu và thông tin bằng bảng"
+    },
+    {
+      "id": "p13",
+      "lesson_id": "p13",
+      "title": "Lợi ích của tìm kiếm và thay thế"
+    },
+    {
+      "id": "p13-unit-2",
+      "lesson_id": "p13",
+      "title": "Sử dụng Find và Replace"
+    },
+    {
+      "id": "p13-unit-3",
+      "lesson_id": "p13",
+      "title": "Tìm lần lượt và thay thế văn bản"
+    },
+    {
+      "id": "p13-unit-4",
+      "lesson_id": "p13",
+      "title": "Rà soát chính tả bằng tìm kiếm và thay thế"
+    },
+    {
+      "id": "p14",
+      "lesson_id": "p14",
+      "title": "Tập hợp nội dung từ nhiều tệp"
+    },
+    {
+      "id": "p14-unit-2",
+      "lesson_id": "p14",
+      "title": "Hoàn thiện và định dạng sổ lưu niệm"
+    },
+    {
+      "id": "p14-unit-3",
+      "lesson_id": "p14",
+      "title": "Tạo và chỉnh sửa trang bìa"
+    },
+    {
+      "id": "p14-unit-4",
+      "lesson_id": "p14",
+      "title": "Chia sẻ và rà soát sản phẩm nhóm"
+    },
+    {
+      "id": "p15",
+      "lesson_id": "p15",
+      "title": "Khái niệm thuật toán và thứ tự thực hiện"
+    },
+    {
+      "id": "p15-unit-2",
+      "lesson_id": "p15",
+      "title": "Đầu vào và đầu ra của thuật toán"
+    },
+    {
+      "id": "p15-unit-3",
+      "lesson_id": "p15",
+      "title": "Liệt kê và sơ đồ khối"
+    },
+    {
+      "id": "p15-unit-4",
+      "lesson_id": "p15",
+      "title": "Kí hiệu và mũi tên trong sơ đồ khối"
+    },
+    {
+      "id": "p15-unit-5",
+      "lesson_id": "p15",
+      "title": "Đọc sơ đồ và mô tả thuật toán tính toán"
+    },
+    {
+      "id": "p15-unit-6",
+      "lesson_id": "p15",
+      "title": "Mô tả thuật toán trong đời sống"
+    },
+    {
+      "id": "p16",
+      "lesson_id": "p16",
+      "title": "Cấu trúc tuần tự"
+    },
+    {
+      "id": "p16-unit-2",
+      "lesson_id": "p16",
+      "title": "Rẽ nhánh dạng thiếu và dạng đủ"
+    },
+    {
+      "id": "p16-unit-3",
+      "lesson_id": "p16",
+      "title": "Điều kiện và công việc lặp"
+    },
+    {
+      "id": "p16-unit-4",
+      "lesson_id": "p16",
+      "title": "Nhận diện tuần tự, rẽ nhánh và lặp"
+    },
+    {
+      "id": "p16-unit-5",
+      "lesson_id": "p16",
+      "title": "Mô tả thuật toán kết hợp các cấu trúc"
+    },
+    {
+      "id": "p17",
+      "lesson_id": "p17",
+      "title": "Chương trình và ngôn ngữ lập trình"
+    },
+    {
+      "id": "p17-unit-2",
+      "lesson_id": "p17",
+      "title": "Đầu vào, xử lí và đầu ra trong Scratch"
+    },
+    {
+      "id": "p17-unit-3",
+      "lesson_id": "p17",
+      "title": "Chương trình Scratch tính tiền lãi hoặc lỗ"
+    },
+    {
+      "id": "p17-unit-4",
+      "lesson_id": "p17",
+      "title": "Đọc và mô tả chương trình Scratch"
+    },
+    {
+      "id": "p17-unit-5",
+      "lesson_id": "p17",
+      "title": "Viết chương trình so sánh và tính trung bình"
+    }
+  ],
+  "teacherName": "Phan Thanh Thùy"
+}

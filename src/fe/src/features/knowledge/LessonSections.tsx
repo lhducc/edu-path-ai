@@ -7,7 +7,12 @@ import {
   Library,
   Users,
 } from "lucide-react";
-import { api, apiUrl, type Row } from "../../shared/api/api";
+import { api, type Row } from "../../shared/api/api";
+import {
+  knowledgeImage,
+  knowledgeOriginal,
+} from "../../shared/api/knowledgeAssets";
+import { KnowledgePage } from "./KnowledgePage";
 import { Badge, Modal } from "../../shared/ui/components";
 
 export function LessonSections({
@@ -218,20 +223,11 @@ export function LessonSections({
                     </span>
                   </label>
                   <a
-                    href={
-                      apiUrl(`/knowledge/${p.version_id}/original`) +
-                      `#page=${p.page}`
-                    }
+                    href={knowledgeOriginal(p) + `#page=${p.page}`}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    <img
-                      loading="lazy"
-                      src={apiUrl(
-                        `/knowledge/${p.version_id}/pages/${p.page}/image`,
-                      )}
-                      alt={`${p.title}, trang PDF ${p.page}`}
-                    />
+                    <KnowledgePage page={p} />
                   </a>
                   {choice && (
                     <label>
@@ -305,13 +301,11 @@ export function LessonSections({
                   openSource(p.version_id);
                 }}
               >
-                <img
-                  loading="lazy"
-                  src={apiUrl(
-                    `/knowledge/${p.version_id}/pages/${p.page}/image`,
-                  )}
-                  alt=""
-                />
+                {knowledgeImage(p) ? (
+                  <img loading="lazy" src={knowledgeImage(p)} alt="" />
+                ) : (
+                  <FileText size={24} />
+                )}
                 <span>
                   <strong>{p.title}</strong>
                   <small>Trang PDF {p.page}</small>

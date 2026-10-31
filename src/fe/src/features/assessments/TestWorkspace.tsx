@@ -268,7 +268,7 @@ export function TestWorkspace({
           title: sessionTitle(plan, room),
           variants: room.variants || plan.variants,
         }}
-        preview={!!ctx.prototype}
+        preview={!!ctx.prototype && !ctx.data.demo}
         room={room}
         busy={busy}
         error={displayError}
@@ -670,7 +670,7 @@ export function TestBuilder({
             <h2>Cách chuẩn bị đề</h2>
             <div className="test-mode-grid">
               {(
-                (ctx.prototype
+                (ctx.prototype && !ctx.data.demo
                   ? ["COMMON", "RANDOM", "MANUAL"]
                   : ["COMMON"]) as TestMode[]
               ).map((mode) => (
@@ -1043,7 +1043,7 @@ export function TestBuilder({
           {!classes.length && (
             <p>Không có lớp được phân công phù hợp với môn/khối hiện tại.</p>
           )}
-          {ctx.prototype && (
+          {ctx.prototype && !ctx.data.demo && (
             <label>
               Phân mã đề
               <select
@@ -1064,7 +1064,7 @@ export function TestBuilder({
               </select>
             </label>
           )}
-          {ctx.prototype && (
+          {ctx.prototype && !ctx.data.demo && (
             <div className="test-demo-note">
               <Users size={19} />
               <label className="confirmation-label">
@@ -1135,7 +1135,7 @@ export function TestBuilder({
             Vào trễ cần giáo viên duyệt · Đồng hồ chung của lớp · Giáo viên công
             bố kết quả.
           </p>
-          {ctx.prototype && (
+          {ctx.prototype && !ctx.data.demo && (
             <Badge tone="blue">
               {synthetic
                 ? "40 học sinh tổng hợp mỗi lớp"

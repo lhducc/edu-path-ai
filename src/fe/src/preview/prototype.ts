@@ -19,6 +19,8 @@ import { yearReadOnly } from "../features/school/setup/setupAdmission";
 import { pointsTotal } from "../shared/quiz/questionPoints";
 import { setLocalTransport, type Row, type User } from "../shared/api/api";
 import { previewOverview, previewUser } from "./preview";
+import { seedDemo } from "./demoData";
+import { syncDemoSessions, saveDemoSession } from "./demoSessions";
 import { setupRequest, setupState } from "../features/school/setup/setupModel";
 import {
   createTestPlan,
@@ -30,7 +32,7 @@ import {
 } from "../features/assessments/testModel";
 
 // Synthetic, tab-local state. This adapter never falls through to the real API.
-export function createPrototype() {
+export function createPrototype(options: { demo?: boolean } = {}) {
   let data: Row;
   let actor: User;
   let sequence = 0;
@@ -278,8 +280,10 @@ export function createPrototype() {
       },
     ];
     data.profile.paths = []; // Begin the prototype with a completed result, not an unearned assigned path.
+    if (options.demo) seedDemo(data, question);
     scope = { subject: "TIN6", grade: 6 };
     role("STUDENT");
+    syncDemoSessions(data, actor);
   }
   function resetEmpty() {
     reset();
@@ -523,6 +527,19 @@ export function createPrototype() {
     };
     if (!actor.assignments.length)
       actor.assignments = [{ role: value, subject: "", classId: "" }];
+    if (data.demo && value === "TEACHER")
+      actor.assignments.push(
+        ...setupState(data)
+          .heads.filter((h: Row) => h.userId === person.id)
+          .flatMap((h: Row) =>
+            h.grades.map((grade: string) => ({
+              role: "SUBJECT_HEAD",
+              subject: h.subject,
+              grade: Number(grade),
+              classId: "",
+            })),
+          ),
+      );
     return copy(actor);
   }
   function requireRole(...roles: string[]) {
@@ -560,8 +577,49 @@ export function createPrototype() {
       studentId === "preview-student"
         ? data.profile
         : { mastery: [], results: [], comments: [] };
+    const mastery = new Map<
+      string,
+      { total: number; earned: number; count: number }
+    >();
+    if (data.demo)
+      for (const plan of data.testPlans as TestPlan[])
+        for (const room of plan.rooms.filter((r) => r.released)) {
+          const person = room.participants.find(
+            (p) => p.id === studentId && p.submitted,
+          );
+          if (!person) continue;
+          for (const q of person.questions) {
+            const evidence = mastery.get(q.unitId) || {
+              total: 0,
+              earned: 0,
+              count: 0,
+            };
+            evidence.total += q.weight || 1;
+            evidence.earned += responsePoints(
+              q as StructuredQuestion,
+              person.answers[q.id],
+              person.selections?.[q.id],
+              person.responses?.[q.id],
+            );
+            evidence.count++;
+            mastery.set(q.unitId, evidence);
+          }
+        }
     return {
       ...base,
+      ...(data.demo
+        ? {
+            results: data.profile.results.filter(
+              (r: Row) => r.student_id === studentId,
+            ),
+            mastery: [...mastery].map(([unit_id, evidence]) => ({
+              unit_id,
+              title: data.units.find((u: Row) => u.id === unit_id)?.title,
+              mastery: Math.round((evidence.earned / evidence.total) * 100),
+              evidence_count: evidence.count,
+            })),
+          }
+        : {}),
       name: data.users.find((u: Row) => u.id === studentId)?.name || "",
       comments: data.profile.comments.filter((comment: Row) => {
         if ((comment.student_id || "preview-student") !== studentId)
@@ -603,6 +661,14 @@ export function createPrototype() {
     );
   }
   function overview(): Row {
+    syncDemoSessions(data, actor);
+    if (data.demo)
+      for (const lesson of data.lessons) {
+        lesson.content_count = data.knowledge
+          .filter((source: Row) => source.status === "PUBLISHED")
+          .flatMap((source: Row) => source.chunks || [])
+          .filter((chunk: Row) => chunk.lesson_id === lesson.id).length;
+      }
     if (data.setupScenario === "EMPTY")
       data.students.forEach((student: Row) => {
         const enrollments = data.enrollments.filter(
@@ -621,13 +687,16 @@ export function createPrototype() {
     });
     Object.assign(data.management.stats, {
       assessments: data.assessments.length,
-      live_sessions: data.sessions.filter((s: Row) => s.state === "IN_PROGRESS")
-        .length,
+      live_sessions: data.demo
+        ? data.testPlans
+            .flatMap((p: TestPlan) => p.rooms)
+            .filter((r: Row) => r.state === "IN_PROGRESS").length
+        : data.sessions.filter((s: Row) => s.state === "IN_PROGRESS").length,
       review_paths: data.profile.paths.filter(
         (p: Row) => p.status === "TEACHER_REVIEW",
       ).length,
       review_sources: data.knowledge.filter(
-        (s: Row) => s.status === "READY_FOR_REVIEW",
+        (s: Row) => s.status === "SUBMITTED",
       ).length,
     });
     data.management.sources = data.knowledge.map((s: Row) => ({
@@ -861,7 +930,10 @@ export function createPrototype() {
           r.round = parent
             ? Math.max(...parent.rooms.map((r) => r.round || 1)) + 1
             : 1;
-          r.config = { ...copy(v.config), title: `${v.config.title} - ${r.name}` };
+          r.config = {
+            ...copy(v.config),
+            title: `${v.config.title} - ${r.name}`,
+          };
           r.variants = copy(saved.variants);
         });
         if (parent) {
@@ -879,6 +951,29 @@ export function createPrototype() {
       )
         throw new Error("Bài kiểm tra nằm ngoài phạm vi được phân công.");
       if (method === "POST" && parts[2] === "rooms" && parts[3]) {
+        if (["APPROVE_LATE", "REJECT_LATE"].includes(v.action)) {
+          const room = plan.rooms.find((r) => r.id === parts[3]);
+          const person = room?.participants.find((p) => p.id === v.studentId);
+          if (
+            !room ||
+            room.state !== "IN_PROGRESS" ||
+            !room.lateRequests?.some((r) => r.student_id === v.studentId) ||
+            !person
+          )
+            throw Error("Yêu cầu vào trễ không còn hợp lệ.");
+          room.lateRequests = room.lateRequests.filter(
+            (r) => r.student_id !== v.studentId,
+          );
+          data.admissions ||= {};
+          data.admissions[`${room.id}:${person.id}`] =
+            v.action === "APPROVE_LATE" ? "APPROVED" : "REJECTED";
+          if (v.action === "APPROVE_LATE") {
+            person.joined = true;
+            person.variant = plan.variants[0].code;
+            person.questions = copy(plan.variants[0].questions);
+          }
+          return copy(plan);
+        }
         const saved = updateTestRoom(
           plan,
           parts[3],
@@ -1357,6 +1452,17 @@ export function createPrototype() {
       requireStudentAccess(parts[1]);
       return copy(profileFor(parts[1]));
     }
+    if (parts[0] === "students" && parts[2] === "parent-summary") {
+      requireRole("PARENT");
+      requireStudentAccess(parts[1]);
+      const profile = profileFor(parts[1]);
+      const last = profile.results.at(-1);
+      return {
+        summary: last
+          ? `${profile.name} đã hoàn thành ${profile.results.length} bài đánh giá được công bố. Kết quả gần nhất là ${last.score}/${last.max_score}. Gia đình có thể đồng hành cùng em theo lộ trình giáo viên đã giao và xem các nhận xét được chia sẻ.`
+          : "Chưa có kết quả được công bố. Gia đình có thể khuyến khích em học theo chương trình.",
+      };
+    }
     if (path === "/comments" && method === "POST") {
       requireRole("TEACHER");
       requireStudentAccess(v.studentId);
@@ -1392,15 +1498,22 @@ export function createPrototype() {
         courses: data.enrollments
           .filter((e: Row) => e.student_id === studentId)
           .flatMap((e: Row) =>
-            data.subjects.map((s: Row) => ({
-              academic_year_id: e.year_id,
-              year_name: e.year_name,
-              class_id: e.class_id,
-              class_name: e.class_name,
-              grade: e.grade,
-              subject: s.code,
-              subject_name: s.name,
-            })),
+            data.subjects
+              .filter((s: Row) =>
+                data.management.class_subjects.some(
+                  (link: Row) =>
+                    link.class_id === e.class_id && link.subject === s.code,
+                ),
+              )
+              .map((s: Row) => ({
+                academic_year_id: e.year_id,
+                year_name: e.year_name,
+                class_id: e.class_id,
+                class_name: e.class_name,
+                grade: e.grade,
+                subject: s.code,
+                subject_name: s.name,
+              })),
           ),
         entries: data.grades.filter(
           (g: Row) => g.student_id === studentId && g.published_at,
@@ -1427,6 +1540,132 @@ export function createPrototype() {
               ?.student_code,
           })),
       );
+    }
+    if (path === "/ai-feedback") {
+      if (practiceBlocked()) throw Error("Trợ lí tạm dừng trong bài kiểm tra.");
+      if (v.attemptId) {
+        const attempt = find(data.quizAttempts, v.attemptId);
+        requireStudentAccess(attempt.studentId);
+        const counts = practiceCounts(attempt);
+        return {
+          artifactId: id(),
+          draft: true,
+          text: `Em đã trả lời đúng ${counts.correctCount} câu, sai ${counts.wrongCount} câu và còn ${counts.unansweredCount} câu chưa trả lời. Hãy xem giải thích của các câu cần ôn rồi luyện tập lại.`,
+        };
+      }
+      const studentId = v.studentId || actor.id;
+      requireStudentAccess(studentId);
+      const profile = profileFor(studentId);
+      const last = profile.results.at(-1);
+      return {
+        artifactId: id(),
+        text: last
+          ? `${profile.name} có kết quả ${last.score}/${last.max_score} ở ${last.title}. Hãy xem lại các câu chưa đúng và luyện thêm theo lộ trình được giáo viên giao.`
+          : `${profile.name} hãy hoàn thành bài luyện tập để có thêm bằng chứng học tập.`,
+        draft: true,
+      };
+    }
+    if (path === "/grade-imports") {
+      requireRole("TEACHER");
+      const cls = find(data.classes, v.classId);
+      if (
+        !actor.assignments.some(
+          (a) => a.classId === cls.id && a.subject === scope.subject,
+        )
+      )
+        throw Error("Lớp ngoài phạm vi phân công.");
+      const codes = new Set();
+      const rows = (v.rows || []).map((row: Row) => {
+        const student = data.students.find(
+          (s: Row) =>
+            s.student_code === row.code && s.class_ids.includes(cls.id),
+        );
+        const error = !student
+          ? "Không tìm thấy học sinh trong lớp"
+          : codes.has(row.code)
+            ? "Mã học sinh trùng"
+            : !Number.isFinite(row.score) ||
+                !Number.isFinite(row.maxScore) ||
+                row.score < 0 ||
+                row.maxScore <= 0 ||
+                row.score > row.maxScore
+              ? "Điểm không hợp lệ"
+              : "";
+        codes.add(row.code);
+        return { ...row, studentId: student?.id, name: student?.name, error };
+      });
+      const valid =
+        rows.length > 0 &&
+        rows.length <= 100 &&
+        rows.every((r: Row) => !r.error) &&
+        ["REGULAR", "MIDTERM", "FINAL"].includes(v.category) &&
+        [1, 2].includes(v.semester) &&
+        v.title?.trim().length >= 3;
+      data.gradeImports ||= [];
+      if (!v.confirm) {
+        const batchId = id();
+        data.gradeImports.push({
+          batchId,
+          input: copy({ ...v, confirm: false }),
+          owner: actor.id,
+        });
+        return { batchId, rows, valid };
+      }
+      const batch = data.gradeImports.find(
+        (b: Row) => b.batchId === v.batchId && b.owner === actor.id,
+      );
+      if (
+        !batch ||
+        !valid ||
+        JSON.stringify(batch.input) !==
+          JSON.stringify({ ...v, confirm: false, batchId: undefined })
+      )
+        throw Error("Danh sách thay đổi; kiểm tra lại trước khi nhập.");
+      if (batch.completed) return { imported: rows.length };
+      for (const row of rows)
+        await request("/gradebook", "POST", {
+          ...v,
+          studentId: row.studentId,
+          score: row.score,
+          maxScore: row.maxScore,
+        });
+      batch.completed = true;
+      return { imported: rows.length };
+    }
+    if (parts[0] === "sessions" && parts[2] === "record-grades") {
+      requireRole("TEACHER");
+      const plan = teacherTestPlans().find((p) =>
+        p.rooms.some((r) => r.id === parts[1]),
+      );
+      const room = plan?.rooms.find((r) => r.id === parts[1]);
+      if (
+        !room ||
+        room.state !== "COMPLETED" ||
+        !["REGULAR", "MIDTERM", "FINAL"].includes(v.category) ||
+        ![1, 2].includes(v.semester)
+      )
+        throw Error("Chọn bài đã chấm, học kỳ và loại điểm.");
+      let created = 0;
+      for (const student of room.participants.filter((p) => p.submitted)) {
+        if (
+          data.grades.some(
+            (g: Row) => g.session_id === room.id && g.student_id === student.id,
+          )
+        )
+          continue;
+        const saved = await request("/gradebook", "POST", {
+          studentId: student.id,
+          classId: room.classId,
+          title: plan!.title,
+          score: student.score,
+          maxScore: student.maxScore,
+          semester: v.semester,
+          category: v.category,
+        });
+        find(data.grades, saved.id).session_id = room.id;
+        created++;
+      }
+      return { created };
     }
     if (
       (path === "/gradebook" || parts[0] === "gradebook") &&
@@ -1656,6 +1895,38 @@ export function createPrototype() {
         )
       )
         throw Error("Bài học chưa có nội dung được xuất bản.");
+      if (data.demo && v.lessonId) {
+        const book = data.knowledge.find(
+          (b: Row) =>
+            b.status === "PUBLISHED" &&
+            b.chunks?.some(
+              (c: Row) =>
+                c.lesson_id === v.lessonId &&
+                (!v.sectionId || c.section_id === v.sectionId),
+            ),
+        );
+        const chunk = book?.chunks.find(
+          (c: Row) =>
+            c.lesson_id === v.lessonId &&
+            (!v.sectionId || c.section_id === v.sectionId),
+        );
+        if (chunk)
+          return {
+            answer: `${chunk.content
+              .split(/(?<=[.!?])\s+/)
+              .slice(0, 3)
+              .join(
+                " ",
+              )}\n\nBạn hãy đọc ví dụ trong trang sách rồi thử giải thích lại bằng lời của mình nhé.`,
+            citations: [
+              {
+                id: book.id,
+                title: book.title,
+                page: chunk.printed_page || chunk.page,
+              },
+            ],
+          };
+      }
       return {
         answer:
           "Bạn thử chọn một ý trong bài mà bạn chưa hiểu và kể một ví dụ bạn gặp nhé. Mình sẽ cùng bạn làm rõ từng bước.",
@@ -1842,6 +2113,32 @@ export function createPrototype() {
     }
     if (path === "/sessions/join") {
       requireRole("STUDENT");
+      if (data.demo) {
+        const plan = (data.testPlans as TestPlan[]).find((p) =>
+          p.rooms.some((r) => r.joinCode === v.code),
+        );
+        const room = plan?.rooms.find((r) => r.joinCode === v.code);
+        const person = room?.participants.find((p) => p.id === actor.id);
+        if (
+          room?.state === "IN_PROGRESS" &&
+          person &&
+          room.endAt! > Date.now()
+        ) {
+          if (!person.joined) {
+            room.lateRequests ||= [];
+            if (!room.lateRequests.some((r) => r.student_id === actor.id))
+              room.lateRequests.push({
+                student_id: actor.id,
+                name: actor.name,
+                username: actor.username,
+                requested_at: new Date().toISOString(),
+              });
+            data.admissions ||= {};
+            data.admissions[`${room.id}:${actor.id}`] = "PENDING";
+          }
+          return { id: room.id };
+        }
+      }
       const s = Object.values(data.sessionDetails).find(
         (s: any) => s.join_code === v.code,
       ) as Row | undefined;
@@ -1849,7 +2146,9 @@ export function createPrototype() {
         !s ||
         s.state !== "WAITING_ROOM" ||
         !s.accepting ||
-        s.class_id !== "preview-6a"
+        !actor.assignments.some(
+          (a) => a.classId === s.class_id && a.role === "STUDENT",
+        )
       )
         throw new Error(
           "Mã không đúng, không thuộc lớp hoặc phòng không còn nhận học sinh.",
@@ -1899,6 +2198,19 @@ export function createPrototype() {
         : participant.auto_score;
     }
     if (parts[0] === "sessions") {
+      if (data.demo && parts[2] === "events") {
+        requireRole("STUDENT");
+        const plan = (data.testPlans as TestPlan[]).find((p) =>
+          p.rooms.some((r) => r.id === parts[1]),
+        );
+        if (!plan) throw Error("Không tìm thấy phiên kiểm tra.");
+        data.demoEvents ||= [];
+        if (v.id && data.demoEvents.includes(v.id)) return {};
+        const saved = updateTestRoom(plan, parts[1], v.type, actor.id);
+        data.testPlans[data.testPlans.indexOf(plan)] = saved;
+        if (v.id) data.demoEvents.push(v.id);
+        return {};
+      }
       const s = data.sessionDetails[parts[1]];
       if (!s) throw new Error("Phòng không tồn tại trong dữ liệu mẫu.");
       const isStudent = actor.assignments[0].role === "STUDENT";
@@ -1910,6 +2222,20 @@ export function createPrototype() {
           requireRole("TEACHER");
           return copy(s);
         }
+        if (
+          !participant &&
+          data.demo &&
+          data.admissions?.[`${s.id}:${actor.id}`]
+        )
+          return {
+            id: s.id,
+            title: s.title,
+            state: s.state,
+            end_at: s.end_at,
+            admission_status: data.admissions[`${s.id}:${actor.id}`],
+            questions: [],
+            answers: [],
+          };
         if (!participant) throw new Error("Em chưa tham gia phòng.");
         if (
           !actor.assignments.some(
@@ -1942,6 +2268,7 @@ export function createPrototype() {
           title: s.title,
           state: s.state,
           end_at: s.end_at,
+          auto_collect_after: s.auto_collect_after,
           submitted_at: participant.submitted_at,
           score: submitted ? participant.score : undefined,
           max_score: submitted ? participant.max_score : undefined,
@@ -2136,9 +2463,11 @@ export function createPrototype() {
           events: [],
         };
       } else throw new Error("Thao tác phòng chưa mô phỏng.");
-      const summary = find(data.sessions, s.id);
-      summary.state = s.state;
-      summary.released_at = s.released_at;
+      const summary = data.sessions.find((row: Row) => row.id === s.id);
+      if (summary) {
+        summary.state = s.state;
+        summary.released_at = s.released_at;
+      }
       return {};
     }
     if (parts[0] === "students" && parts[2] === "path-proposal") {
@@ -2217,6 +2546,35 @@ export function createPrototype() {
         if (p.status !== "ASSIGNED")
           throw new Error("Lộ trình chưa được giao.");
         p.status = "IN_PROGRESS";
+      } else if (parts[2] === "reassessment") {
+        if (method === "PUT") {
+          requireRole("TEACHER");
+          const plan = teacherTestPlans().find((plan) =>
+            plan.rooms.some(
+              (r) => r.id === v.sessionId && r.state === "WAITING_ROOM",
+            ),
+          );
+          if (
+            p.status !== "REASSESSMENT" ||
+            !plan ||
+            p.items.some(
+              (item: Row) =>
+                !plan.variants[0].questions.some(
+                  (q) => q.unitId === item.unit_id,
+                ),
+            )
+          )
+            throw Error("Chọn phòng chờ bao phủ kiến thức trong lộ trình.");
+          p.reassessment_session_id = v.sessionId;
+        } else {
+          requireRole("STUDENT");
+          if (
+            p.status !== "IN_PROGRESS" ||
+            p.items.some((item: Row) => !item.completed_at)
+          )
+            throw Error("Hoàn thành các bước ôn tập trước khi đánh giá lại.");
+          p.status = "REASSESSMENT";
+        }
       } else
         throw new Error(
           "Đánh giá lại cần bài kiểm tra thật, chưa mô phỏng hoàn tất tiến bộ.",
@@ -2233,8 +2591,6 @@ export function createPrototype() {
           if (p.status !== "IN_PROGRESS")
             throw new Error("Lộ trình chưa bắt đầu.");
           item.completed_at = new Date().toISOString();
-          if (p.items.every((i: Row) => i.completed_at))
-            p.status = "REASSESSMENT";
           return {};
         }
       }
@@ -2307,7 +2663,12 @@ export function createPrototype() {
         return copy(
           actor.assignments[0].role === "STUDENT"
             ? data.deliveries
-                .filter((d: Row) => d.classIds.includes("preview-6a"))
+                .filter((d: Row) =>
+                  actor.assignments.some(
+                    (a) =>
+                      a.role === "STUDENT" && d.classIds.includes(a.classId),
+                  ),
+                )
                 .map((d: Row) => ({
                   ...d,
                   questions: d.questions.map((q: Row) => ({
@@ -2401,6 +2762,44 @@ export function createPrototype() {
       requireRole("TEACHER");
       find(data.deliveries, parts[1]).open = false;
       return {};
+    }
+    if (path === "/generate-questions") {
+      requireRole("TEACHER");
+      const lesson = find(data.lessons, v.lessonId);
+      const units = data.units.filter((u: Row) => u.lesson_id === lesson.id);
+      const sources = data.knowledge.filter(
+        (s: Row) =>
+          s.status === "PUBLISHED" &&
+          s.chunks?.some((c: Row) => c.lesson_id === lesson.id),
+      );
+      if (
+        !Number.isInteger(v.count) ||
+        v.count < 1 ||
+        v.count > 10 ||
+        !units.length ||
+        !sources.length
+      )
+        throw Error("Chọn bài đã xuất bản và số câu từ 1 đến 10.");
+      const alternatives = data.lessons
+        .filter((l: Row) => l.id !== lesson.id)
+        .slice(0, 3)
+        .map((l: Row) => l.title);
+      return Array.from({ length: v.count }, (_, i) => {
+        const unit = units[i % units.length];
+        return {
+          id: id(),
+          lessonId: lesson.id,
+          unitId: unit.id,
+          stem: `Câu gợi ý ${i + 1}: Nội dung “${unit.title}” thuộc bài học nào trong chương trình?`,
+          choices: [lesson.title, ...alternatives],
+          correct: 0,
+          difficulty: "EASY",
+          weight: 1,
+          origin: "AI",
+          sourceIds: sources.map((s: Row) => s.id),
+          explanation: `Nội dung “${unit.title}” được liên kết với ${lesson.title} trong chương trình đã xuất bản.`,
+        };
+      });
     }
     if (path === "/question-explanations/draft") {
       requireRole("TEACHER");
@@ -2681,6 +3080,13 @@ export function createPrototype() {
       return copy({ ...attempt, questions: delivery.questions });
     }
     if (path === "/budget/calls") return [];
+    if (path === "/budget/resume") {
+      requireRole("ADMIN");
+      if (!v.pricesVerified)
+        throw Error("Xác nhận cấu hình giá trước khi mở lại.");
+      data.budget.paused = false;
+      return {};
+    }
     if (path === "/prototype-budget") {
       requireRole("ADMIN");
       if (!Number.isFinite(v.limit) || v.limit < 0 || v.limit > 10000000)
@@ -2696,7 +3102,19 @@ export function createPrototype() {
   }
   reset();
   async function loggedRequest(path: string, method = "GET", input?: unknown) {
+    syncDemoSessions(data, actor);
     const result = await request(path, method, input);
+    if (method !== "GET") {
+      if (path === "/sessions/join")
+        saveDemoSession(data, `/sessions/${result.id}`);
+      else if (
+        /^\/sessions\/[^/]+\/(answers|submit|start|close|stop-joining|allow-review|release)(\/|$)/.test(
+          path,
+        )
+      )
+        saveDemoSession(data, path);
+      syncDemoSessions(data, actor);
+    }
     if (method !== "GET" && !["/assistant", "/logout"].includes(path))
       data.management.audit.unshift({
         id: id(),
@@ -2717,7 +3135,7 @@ export function createPrototype() {
     question,
   };
 }
-export const prototype = createPrototype();
+export const prototype = createPrototype({ demo: true });
 export function enablePrototype() {
   setLocalTransport(prototype.request);
 }
