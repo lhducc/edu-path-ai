@@ -57,6 +57,24 @@
   overflow: auto;
   font-size: 16px;
 }
+/* Demo visitors can continue the same room by switching between teacher and student. */
+.app-shell.preview-shell.focus-shell .topbar {
+  display: flex;
+  position: relative;
+  justify-content: flex-end;
+  height: auto;
+  min-height: 44px;
+  padding: 4px 12px;
+  flex: 0 0 auto;
+}
+.preview-shell.focus-shell .topbar > :not(.topbar-right),
+.preview-shell.focus-shell .topbar-right > :not(.preview-tools) {
+  display: none;
+}
+@media(min-width:901px) {
+  .preview-shell.focus-shell .study-reading-grid .reading {max-height:calc(100dvh - 199px)}
+  .preview-shell.focus-shell .study-reading-grid .lesson-assistant-panel {height:calc(100dvh - 199px)}
+}
 .focus-shell .quiz-layout {
   grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 440px);
   gap: 20px;

@@ -10,12 +10,19 @@ it("keeps preview role tools in a closed disclosure without a demo banner", () =
   const html = renderToStaticMarkup(<App />);
   expect(html).toContain('<details class="preview-tools">');
   expect(html).toContain('aria-label="Xem vai trò"');
+  expect(html).not.toContain('<option value="SUBJECT_HEAD"');
   expect(html).not.toContain('class="preview-bar"');
   expect(html).toContain("Không gian của bạn");
   expect(html).toContain("Học &amp; luyện tập");
   expect(html).toContain("Hành trình của em");
   expect(html).not.toContain('class="hero"');
   expect(html).toContain("LỘ TRÌNH ĐƯỢC GIAO");
+  for (const label of [
+    "Đặt lại dữ liệu mẫu",
+    "Bắt đầu trường trống",
+    "Demo chuyển năm",
+  ])
+    expect(html).not.toContain(label);
 });
 
 it("does not offer preview role switching in the real login flow", () => {

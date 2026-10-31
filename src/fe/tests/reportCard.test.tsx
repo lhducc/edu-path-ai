@@ -24,7 +24,7 @@ it("shares the report-card contract across preview roles without draft leakage",
   const grade = await p.request("/gradebook", "POST", inGrade);
   p.role("STUDENT");
   let card = await p.request(`/report-card?studentId=${student.id}`);
-  expect(card.courses.length).toBeGreaterThan(1);
+  expect(card.courses.map((course: any) => course.subject)).toEqual(["TIN6"]);
   expect(card.entries.some((g: any) => g.id === grade.id)).toBe(false);
   p.role("TEACHER");
   await p.request(`/gradebook/${grade.id}/publish`, "POST", { revision: 1 });
@@ -38,7 +38,16 @@ it("shares the report-card contract across preview roles without draft leakage",
   await expect(
     p.request(`/report-card?studentId=${forbidden.id}`),
   ).rejects.toThrow();
+  p.role("ADMIN");
+  await p.request("/admin/classes/preview-6a/subjects", "PUT", {
+    subjects: ["TIN6", "TOAN6"],
+  });
   p.role("PARENT");
+  expect(
+    (await p.request(`/report-card?studentId=${student.id}`)).courses.map(
+      (course: any) => course.subject,
+    ),
+  ).toEqual(["TIN6", "TOAN6"]);
   expect(
     (await p.request(`/report-card?studentId=${student.id}`)).entries,
   ).toEqual(card.entries);

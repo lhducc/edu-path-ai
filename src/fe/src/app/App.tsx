@@ -390,7 +390,7 @@ export default function App() {
     <ClearFeedbackContext.Provider value={() => setNotice("")}>
       <FeedbackContext.Provider value={notice}>
         <div
-          className={`app-shell role-${role.toLowerCase()} ${compactNav ? "compact-nav" : ""} ${activeTest ? "exam-shell" : ""} ${activeTest || studying || (["practice", "teacher", "exam-author"].includes(page) && practiceFocused) || (["test-plans", "test-room", "exam-author"].includes(page) && testFocused) ? "focus-shell" : ""}`}
+          className={`app-shell ${preview ? "preview-shell" : ""} role-${role.toLowerCase()} ${compactNav ? "compact-nav" : ""} ${activeTest ? "exam-shell" : ""} ${activeTest || studying || (["practice", "teacher", "exam-author"].includes(page) && practiceFocused) || (["test-plans", "test-room", "exam-author"].includes(page) && testFocused) ? "focus-shell" : ""}`}
         >
           <aside className={`sidebar ${menu ? "open" : ""}`}>
             <button
@@ -539,9 +539,9 @@ export default function App() {
                         e.currentTarget.removeAttribute("open");
                     }}
                   >
-                    <summary aria-label="Tùy chọn bản xem thiết kế">
+                    <summary aria-label="Chuyển vai trò minh họa">
                       <Monitor size={16} />
-                      <span>Bản xem thiết kế</span>
+                      <span>Chuyển vai trò</span>
                     </summary>
                     <div className="preview-popover">
                       <strong>Không gian minh họa</strong>
@@ -602,103 +602,30 @@ export default function App() {
                             navigate("home");
                           }}
                         >
-                          {Object.entries(roleNames).map(([key, value]) => (
-                            <option
-                              key={key}
-                              value={key}
-                              disabled={
-                                data.setupScenario === "EMPTY" &&
-                                !data.users?.some(
-                                  (u: Row) =>
-                                    u.active && u.roles?.includes(key),
-                                )
-                              }
-                            >
-                              {value}
-                            </option>
-                          ))}
+                          {Object.entries(roleNames)
+                            .filter(([key]) => key !== "SUBJECT_HEAD")
+                            .map(([key, value]) => (
+                              <option
+                                key={key}
+                                value={key}
+                                disabled={
+                                  data.setupScenario === "EMPTY" &&
+                                  !data.users?.some(
+                                    (u: Row) =>
+                                      u.active && u.roles?.includes(key),
+                                  )
+                                }
+                              >
+                                {value}
+                              </option>
+                            ))}
                         </select>
                       </label>
                       {isPrototype() && (
-                        <>
-                          {data.setupScenario === "EMPTY" && (
-                            <label>
-                              Tài khoản đang xem
-                              <select
-                                aria-label="Tài khoản mô phỏng đang xem"
-                                value={user?.id}
-                                onChange={(e) => {
-                                  setUser(prototype.role(role, e.target.value));
-                                  setData(prototype.overview());
-                                  setSelectedRole("");
-                                  setParentStudent("");
-                                  navigate("home");
-                                }}
-                              >
-                                {data.users
-                                  ?.filter(
-                                    (u: Row) =>
-                                      u.active && u.roles?.includes(role),
-                                  )
-                                  .map((u: Row) => (
-                                    <option key={u.id} value={u.id}>
-                                      {u.name} · {u.username}
-                                    </option>
-                                  ))}
-                              </select>
-                            </label>
-                          )}
-                          <p>
-                            Thao tác chỉ lưu trong tab. AI và tài liệu là kịch
-                            bản mẫu; không kết nối backend.
-                          </p>
-                          <button
-                            className="button secondary"
-                            onClick={() => {
-                              prototype.reset();
-                              supportSession.current.drafts.clear();
-                              setUser(prototype.role(role));
-                              setData(prototype.overview());
-                              navigate("home");
-                            }}
-                          >
-                            Đặt lại dữ liệu mẫu
-                          </button>
-                          <button
-                            className="button secondary"
-                            onClick={(e) => {
-                              prototype.resetEmpty();
-                              supportSession.current.drafts.clear();
-                              setUser(prototype.role("ADMIN"));
-                              setSelectedRole("");
-                              setParentStudent("");
-                              setData(prototype.overview());
-                              e.currentTarget
-                                .closest("details")
-                                ?.removeAttribute("open");
-                              navigate("years");
-                            }}
-                          >
-                            Bắt đầu trường trống
-                          </button>
-                          <button
-                            className="button secondary"
-                            onClick={(e) => {
-                              const yearId = prototype.resetSetupDemo();
-                              supportSession.current.drafts.clear();
-                              setUser(prototype.role("ADMIN"));
-                              setSelectedRole("");
-                              setParentStudent("");
-                              setData(prototype.overview());
-                              e.currentTarget
-                                .closest("details")
-                                ?.removeAttribute("open");
-                              navigate("classes", yearId);
-                            }}
-                          >
-                            Demo chuyển năm: 38 lên lớp, 2 lưu ban
-                          </button>
-                        </>
+                        <p>
+                          Thay đổi chỉ có hiệu lực trong lần khám phá này. Tải
+                          lại trang để trở về dữ liệu mẫu.
+                        </p>
                       )}
                     </div>
                   </details>
@@ -937,7 +864,7 @@ export default function App() {
                     initialSection={entity}
                     initialYear={page === "classes" ? entity : ""}
                   />
-                ) : isPrototype() && page === "budget" ? (
+                ) : isPrototype() && !data.demo && page === "budget" ? (
                   <PrototypeBudget ctx={ctx} />
                 ) : (
                   <SchoolAdmin ctx={ctx} view={page} />
@@ -966,7 +893,12 @@ export default function App() {
                 />
               )}
               {page === "exam-author" && role === "TEACHER" && (
-                <TestWorkspace key={`author-${entity}`} ctx={ctx} initialCreating={entity === "new"} onFocusChange={setTestFocused} />
+                <TestWorkspace
+                  key={`author-${entity}`}
+                  ctx={ctx}
+                  initialCreating={entity === "new"}
+                  onFocusChange={setTestFocused}
+                />
               )}
               {page === "sessions" && (
                 <Teacher ctx={ctx} sessionsOnly initialSessionId={entity} />

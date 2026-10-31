@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { ArrowLeft, ChevronRight, BookOpen } from "lucide-react";
-import { apiUrl } from "../../shared/api/api";
+import {
+  knowledgeImage,
+  knowledgeOriginal,
+} from "../../shared/api/knowledgeAssets";
+import { KnowledgePage } from "./KnowledgePage";
 import type { Row } from "../../shared/api/api";
 
 export function PublishedLesson({
@@ -81,19 +85,11 @@ export function PublishedLesson({
                       : `Trang PDF ${p.page}`}
                   </strong>
                   <a
-                    href={apiUrl(
-                      `/knowledge/${p.version_id}/pages/${p.page}/image`,
-                    )}
+                    href={knowledgeImage(p) || knowledgeOriginal(p)}
                     target="_blank"
                     rel="noreferrer"
                   >
-                    <img
-                      loading="lazy"
-                      src={apiUrl(
-                        `/knowledge/${p.version_id}/pages/${p.page}/image`,
-                      )}
-                      alt={`${p.title}, trang ${p.printed_page || p.page}`}
-                    />
+                    <KnowledgePage page={p} />
                   </a>
                 </article>
               ))}

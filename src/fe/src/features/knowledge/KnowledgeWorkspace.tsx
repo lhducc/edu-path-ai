@@ -13,7 +13,8 @@ import {
   Upload,
 } from "lucide-react";
 import type { Context } from "../../app/App";
-import { api, apiUrl, isPrototype, type Row } from "../../shared/api/api";
+import { api, type Row } from "../../shared/api/api";
+import { knowledgeOriginal } from "../../shared/api/knowledgeAssets";
 import { Badge, Empty, Modal, Section } from "../../shared/ui/components";
 import { FileInput } from "../../shared/ui/Feedback";
 import "./KnowledgeWorkspace.css";
@@ -910,12 +911,10 @@ function SourceDetail({
               )}
             </div>
           </div>
-          {isPrototype() ? (
-            <span className="muted">Nguồn minh họa · chưa có PDF gốc</span>
-          ) : (
+          {knowledgeOriginal(source) && (
             <a
               className="button secondary"
-              href={apiUrl(`/knowledge/${source.id}/original`)}
+              href={knowledgeOriginal(source)}
               target="_blank"
               rel="noreferrer"
             >

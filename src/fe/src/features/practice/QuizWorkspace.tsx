@@ -338,7 +338,7 @@ export function QuizWorkspace({
                   ? "Em đã hoàn thành lượt tự kiểm tra!"
                   : "Em đã hoàn thành bài ôn!"}
               </h2>
-              {!ctx.prototype && (
+              {(!ctx.prototype || ctx.data.demo) && (
                 <AIFeedback key={result.id} attemptId={result.id} />
               )}
               <div
@@ -1146,7 +1146,7 @@ export function QuizWorkspace({
               });
             }}
           />
-        ) : source === "ai" && !ctx.prototype ? (
+        ) : source === "ai" && (!ctx.prototype || ctx.data.demo) ? (
           <AIQuestionSource
             lessons={ctx.data.lessons || []}
             close={() => setSource("")}
