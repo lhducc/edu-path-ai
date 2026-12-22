@@ -2,14 +2,10 @@
   <a href="https://edupath-ai.id.vn/?preview=1">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/readme/cover.png" />
-      <img src="docs/assets/readme/cover.gif" width="100%" alt="EduPath AI — Dạy học hiệu quả. Theo sát từng bước tiến. Robot đồng hành cùng hai học sinh đọc sách và học trên máy tính bảng." />
+      <img src="docs/assets/readme/cover.gif" width="100%" alt="EduPath AI — Trợ lí AI đồng hành trong từng bài học. Dành cho học sinh trung học cơ sở." />
     </picture>
   </a>
 </p>
-
-<h1 align="center">EduPath AI</h1>
-
-<p align="center"><strong>Nền tảng quản lý dạy học và kiểm tra trực tuyến dành cho trường THCS</strong></p>
 
 <p align="center">
   <a href="https://edupath-ai.id.vn/?preview=1"><strong>Trải nghiệm bản demo</strong></a> &nbsp; · &nbsp;
@@ -17,37 +13,37 @@
   <a href="#dành-cho-lập-trình-viên">Dành cho lập trình viên</a>
 </p>
 
-EduPath AI giúp nhà trường quản lý chương trình, tổ chức kiểm tra và theo dõi tiến bộ của từng học sinh. Giáo viên có thể xem kết quả theo từng phần kiến thức, giao lộ trình ôn tập riêng và đánh giá lại sau khi học sinh hoàn thành.
+**EduPath AI** giúp học sinh THCS tự học với trợ lí AI ngay bên cạnh bài học. Các em có thể hỏi về phần đang đọc, yêu cầu một ví dụ dễ hiểu hoặc nhờ AI đặt câu hỏi để tự kiểm tra. Trợ lí dựa trên học liệu nhà trường đã duyệt và chỉ dẫn đến trang sách liên quan để học sinh đọc lại.
+
+## Học cùng AI
+
+Trong bài **Xử lí thông tin** của môn Tin học 6, học sinh có thể chọn *“Giải thích phần này bằng một ví dụ gần gũi nhé.”* Trợ lí dùng tình huống đá phạt đền trong sách để giải thích cách một cầu thủ quan sát thủ môn, chọn góc sút và thực hiện cú đá.
 
 <p align="center">
-  <a href="https://edupath-ai.id.vn/?preview=1">
-    <img src="docs/assets/readme/learning.png" width="100%" alt="Trang học tập môn Tin học 6 với lộ trình giáo viên giao, danh sách bài học và tiến độ đọc bài." />
-  </a>
+  <img src="docs/assets/readme/ask.png" width="46%" alt="Trợ lí gợi ý ba cách học với AI gồm xem ví dụ, ôn ý chính và tự kiểm tra." />
+  <img src="docs/assets/readme/reply.png" width="46%" alt="Phản hồi mẫu giải thích quá trình xử lí thông tin và dẫn đến trang 9 của sách Tin học 6." />
   <br />
-  <sub>Trang học tập của học sinh · Tin học 6</sub>
+  <sub>Trợ lí AI trong Bài 2 · Tin học 6 · Phản hồi mẫu từ bản demo</sub>
 </p>
 
-## Công cụ giảng dạy và quản lý lớp học
+[**Thử trên EduPath AI**](https://edupath-ai.id.vn/?preview=1) → Tại trang chủ học sinh, chọn **Hỏi AI trong bài học**, sau đó chọn một câu gợi ý hoặc nhập câu hỏi riêng.
 
-**Học liệu và chương trình**<br />
-Nhà trường phân công giảng dạy theo lớp và môn học. Tổ chuyên môn quản lý tài liệu theo chương, bài học và phiên bản, duyệt nội dung trước khi công bố cho học sinh.
+Bản demo dùng phản hồi có sẵn và không gọi dịch vụ AI bên ngoài. Bạn có thể chuyển vai trong cùng một tab. Tải lại trang để khôi phục dữ liệu mẫu.
 
-**Ngân hàng câu hỏi và kiểm tra trực tuyến**<br />
-Giáo viên có thể tự soạn câu hỏi hoặc dùng AI tạo bản nháp từ học liệu đã duyệt. Thầy cô chọn câu hỏi, mở phòng thi và theo dõi tình trạng làm bài của lớp. Hệ thống tự lưu câu trả lời và chấm điểm theo đáp án.
+## Lộ trình ôn tập cho từng học sinh
 
-**Lộ trình ôn tập cá nhân**<br />
-Mỗi câu hỏi có thể gắn với một phần kiến thức trong chương trình. Dựa trên kết quả từng học sinh, giáo viên có thể giao bài đọc, bài luyện tập và bài đánh giá lại. Thầy cô duyệt và điều chỉnh các đề xuất của AI trước khi giao.
+Sau mỗi bài kiểm tra, EduPath tổng hợp kết quả theo từng phần kiến thức. AI có thể đề xuất nội dung cần ôn dựa trên những câu học sinh làm sai. Giáo viên xem lại, điều chỉnh và duyệt lộ trình trước khi giao.
 
-## Học tập và kết nối gia đình
+Trên trang học tập, học sinh có thể mở lại bài liên quan, luyện tập theo từng bước và làm bài đánh giá lại. Tiến độ đọc bài và kết quả kiểm tra được hiển thị riêng để các em theo dõi quá trình học của mình.
 
-- **Học sinh** xem bài được giao, theo dõi tiến độ và hỏi trợ lý AI ngay trong bài học. Trợ lý sử dụng học liệu đã công bố và được tắt trong giờ kiểm tra chính thức.
-- **Phụ huynh** theo dõi kết quả học tập và nhận xét của giáo viên qua sổ liên lạc điện tử. Mỗi tài khoản chỉ xem được thông tin đã công bố của học sinh được liên kết.
+![Lộ trình ôn tập, bài học và tiến độ của học sinh lớp 6](docs/assets/readme/learning.png)
 
-## Trải nghiệm EduPath AI
+## Công cụ dành cho giáo viên và nhà trường
 
-[Bản demo Tin học 6](https://edupath-ai.id.vn/?preview=1) cho phép chuyển giữa các vai trò trong cùng một tab mà không cần tài khoản. Bạn có thể xem lớp học từ phía giáo viên, mở lộ trình của học sinh và xem sổ liên lạc của phụ huynh.
-
-Bản demo không ghi dữ liệu vào hệ thống của trường và không gọi dịch vụ AI bên ngoài. Tải lại trang để khôi phục dữ liệu mẫu.
+- **Học liệu** · Tổ chuyên môn quản lý tài liệu theo chương và bài học, duyệt nội dung trước khi công bố cho học sinh và trợ lí AI.
+- **Soạn đề** · Giáo viên có thể tự viết câu hỏi hoặc dùng AI tạo bản nháp từ học liệu đã duyệt. Giáo viên chọn và chỉnh sửa câu hỏi trước khi đưa vào đề.
+- **Kiểm tra** · Trong giờ kiểm tra chính thức, trợ lí AI được tắt. Hệ thống tự lưu bài làm và chấm điểm theo đáp án.
+- **Sổ liên lạc** · Phụ huynh theo dõi kết quả đã công bố và nhận xét của giáo viên qua tài khoản liên kết với con mình.
 
 ## Dành cho lập trình viên
 
