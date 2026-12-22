@@ -109,14 +109,6 @@ export function Login({
         <span className="login-foot">
           EduPath AI · Hành trình học tập thông minh
         </span>
-        <div className="login-attribution">
-          <span>
-            Giáo viên Tin Học: <strong>Phan Thanh Thuỳ</strong>
-          </span>
-          <span>
-            Trường: <strong>Tiểu Học Và Trung Học Cơ Sở Cái Dầu</strong>
-          </span>
-        </div>
       </footer>
     </div>
   );

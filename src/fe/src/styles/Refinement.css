@@ -252,20 +252,7 @@
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
   color: var(--muted);
-}
-.login-attribution {
-  display: grid;
-  gap: 4px;
-  font-size: 14px;
-  line-height: 1.5;
-  text-align: right;
-}
-.login-attribution strong {
-  color: var(--ink);
-  font-weight: 700;
 }
 .login-form-wrap {
   min-height: 0;
@@ -1220,11 +1207,7 @@ dialog:has(.year-preparation) {
     margin: 0 auto;
   }
   .login-footer {
-    flex-direction: column;
-    text-align: center;
-    gap: 12px;
-  }
-  .login-attribution {
+    justify-content: center;
     text-align: center;
   }
 }

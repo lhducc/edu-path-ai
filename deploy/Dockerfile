@@ -1,5 +1,5 @@
 ARG NODE_IMAGE=node:22-bookworm-slim
-ARG GO_IMAGE=golang:1.26.10-bookworm
+ARG GO_IMAGE=golang:1.26.12-bookworm
 FROM ${NODE_IMAGE} AS frontend
 WORKDIR /web
 COPY src/fe/package*.json ./

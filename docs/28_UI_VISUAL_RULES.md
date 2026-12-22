@@ -8,7 +8,7 @@ Quy ước theo phản hồi người dùng ngày20/10/2026. Áp dụng cho mọ
 
 ## 1. Giữ thiết kế đã được duyệt
 
-- Xác nhận 23/10 cho bản dự thi: chân trang đăng nhập có dòng thương hiệu bên trái, hai dòng thông tin giáo viên/trường bên phải, căn giữa theo chiều dọc. Nội dung: “Giáo viên Tin Học: Phan Thanh Thuỳ” và “Trường: Tiểu Học Và Trung Học Cơ Sở Cái Dầu”. Mobile xếp dọc, căn giữa, cho phép xuống dòng; không đổi tên trường trong dữ liệu quản trị chỉ từ thay đổi trình bày này.
+- Chân trang đăng nhập chỉ hiển thị dòng thương hiệu EduPath AI, căn trái trên desktop và căn giữa trên mobile. Đã bỏ thông tin giáo viên và trường của bản dự thi. Giữ nguyên dữ liệu quản trị.
 
 - Giữ bản sắc xanh lam/cyan, nền sáng nhẹ của EduPath. Không sao chép gradient hồng/tím hoặc toàn bộ bố cục của sản phẩm tham khảo.
 - Tham khảo nguyên tắc bố cục, không tự thêm mô tả, menu, chức năng hay đổi nghiệp vụ để lấp chỗ trống.
