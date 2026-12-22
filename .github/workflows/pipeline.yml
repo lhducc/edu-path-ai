@@ -191,20 +191,13 @@ jobs:
         env:
           IMAGE: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
         run: bash deploy/security-image.sh "$IMAGE" "$RUNNER_TEMP/security-image"
-      - name: Require a private repository and package
+      - name: Verify private GHCR package before publication
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = private
-          status=$(curl -sS -o "$RUNNER_TEMP/package.json" -w '%{http_code}' \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/users/$GITHUB_REPOSITORY_OWNER/packages/container/${GITHUB_REPOSITORY#*/}")
-          case "$status" in
-            200) test "$(jq -r .visibility "$RUNNER_TEMP/package.json")" = private ;;
-            404) ;; # A new GHCR package is private by default; verify after first push.
-            *) echo 'Cannot verify package visibility'; exit 1 ;;
-          esac
+          # The source may be public. Fail closed if the existing package is inaccessible.
+          test "$(gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/${GITHUB_REPOSITORY#*/}" --jq .visibility)" = private
       - id: publish
         name: Publish the scanned artifact
         env:

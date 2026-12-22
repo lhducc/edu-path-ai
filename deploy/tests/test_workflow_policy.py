@@ -11,7 +11,11 @@ class WorkflowPolicy(unittest.TestCase):
         self.assertIn('push: false', release)
         self.assertIn('load: true', release)
         self.assertLess(release.index('bash deploy/security-image.sh'), release.index('docker push'))
-        self.assertLess(release.index('Require a private repository and package'), release.index('docker push'))
+        self.assertIn("github.ref == 'refs/heads/main'", release)
+        before, after = release.split('docker push', 1)
+        for section in (before, after):
+            self.assertIn('gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/${GITHUB_REPOSITORY#*/}" --jq .visibility)" = private', section)
+        self.assertNotIn('404) ;;', before)
         self.assertIn('steps.publish.outputs.digest', release)
         scanner = (ROOT / 'deploy/security-image.sh').read_text()
         self.assertIn('--scanners secret --exit-code 1', scanner)

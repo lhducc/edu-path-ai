@@ -46,6 +46,8 @@ Actions được ghim theo full commit SHA lấy từ repository chính thức l
 | VPS_SSH_KEY | Private key riêng cho deploy |
 | VPS_KNOWN_HOSTS | Dòng known_hosts đã đối chiếu fingerprint qua console VPS; cổng khác 22 dùng dạng `[host]:port` |
 
+Repo mã nguồn có thể công khai. Image phát hành phải nằm trong package GHCR riêng tư đã tồn tại. Workflow kiểm tra quyền hiển thị của package trước và sau khi push, dừng nếu không đọc được trạng thái hoặc package không còn private. Chỉ triển khai từ main bằng workflow_dispatch với deploy=true sau khi được phê duyệt.
+
 Publish GHCR dùng GITHUB_TOKEN trong job có packages:write. VPS cần quyền pull image: nếu GHCR private, operator đăng nhập GHCR bằng token read:packages riêng, qua password-stdin, dưới đúng user deploy. Không chép token này vào repository hoặc dùng token write để pull trên VPS.
 
 ## 3. Chuẩn bị VPS một lần
