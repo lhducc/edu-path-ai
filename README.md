@@ -7,45 +7,54 @@
   </a>
 </p>
 
+<h1 align="center">EduPath AI</h1>
+
+<p align="center"><strong>Nền tảng quản lý dạy học và kiểm tra trực tuyến dành cho trường THCS</strong></p>
+
 <p align="center">
-  <a href="https://edupath-ai.id.vn/?preview=1"><strong>Khám phá bản minh họa</strong></a> &nbsp; · &nbsp;
+  <a href="https://edupath-ai.id.vn/?preview=1"><strong>Trải nghiệm bản demo</strong></a> &nbsp; · &nbsp;
   <a href="https://edupath-ai.id.vn/">Đăng nhập</a> &nbsp; · &nbsp;
-  <a href="#chạy-thử-trên-máy">Chạy thử trên máy</a> &nbsp; · &nbsp;
-  <a href="docs/README.md">Tài liệu dự án</a>
+  <a href="#dành-cho-lập-trình-viên">Dành cho lập trình viên</a>
 </p>
 
-**EduPath AI** giúp giáo viên THCS tìm ra phần kiến thức học sinh còn vướng sau mỗi bài kiểm tra, giao bài ôn phù hợp và theo dõi tiến bộ qua lần làm bài tiếp theo. Bản minh họa sử dụng chương trình **Tin học lớp 6**.
+EduPath AI giúp nhà trường quản lý chương trình, tổ chức kiểm tra và theo dõi tiến bộ của từng học sinh. Giáo viên có thể xem kết quả theo từng phần kiến thức, giao lộ trình ôn tập riêng và đánh giá lại sau khi học sinh hoàn thành.
 
-## Sau điểm số, học sinh cần ôn gì?
+<p align="center">
+  <a href="https://edupath-ai.id.vn/?preview=1">
+    <img src="docs/assets/readme/learning.png" width="100%" alt="Trang học tập môn Tin học 6 với lộ trình giáo viên giao, danh sách bài học và tiến độ đọc bài." />
+  </a>
+  <br />
+  <sub>Trang học tập của học sinh · Tin học 6</sub>
+</p>
 
-Hai học sinh cùng được 7 điểm. Một em còn nhầm giữa thông tin và dữ liệu. Em kia hiểu khái niệm nhưng thường sai khi đổi đơn vị lưu trữ. Nếu chỉ nhìn vào tổng điểm, giáo viên khó biết nên giao bài nào cho từng em.
+## Công cụ giảng dạy và quản lý lớp học
 
-Trong EduPath, giáo viên có thể gắn câu hỏi với từng đơn vị kiến thức. Nhờ vậy, từ một câu trả lời sai, thầy cô có thể lần về đúng nội dung cần ôn và kiểm tra lại sau khi học sinh luyện tập.
+**Học liệu và chương trình**<br />
+Nhà trường phân công giảng dạy theo lớp và môn học. Tổ chuyên môn quản lý tài liệu theo chương, bài học và phiên bản, duyệt nội dung trước khi công bố cho học sinh.
 
-| Bước | Giáo viên | Học sinh |
-| --- | --- | --- |
-| **Học bài** | Chọn nội dung đã được tổ chuyên môn duyệt và công bố. | Đọc bài, đặt câu hỏi cho trợ lý AI ngay trong bài học. |
-| **Kiểm tra** | Soạn đề, duyệt câu hỏi và mở phòng thi cho lớp. | Vào phòng chờ, làm bài và nộp bài trong thời gian quy định. |
-| **Ôn tập** | Xem kết quả theo từng phần kiến thức, chỉnh sửa và duyệt lộ trình ôn. | Làm từng bước trong lộ trình và luyện lại phần còn yếu. |
-| **Đánh giá lại** | Đối chiếu kết quả mới với lần làm bài trước. | Xem kết quả và nhận xét sau khi giáo viên công bố. |
+**Ngân hàng câu hỏi và kiểm tra trực tuyến**<br />
+Giáo viên có thể tự soạn câu hỏi hoặc dùng AI tạo bản nháp từ học liệu đã duyệt. Thầy cô chọn câu hỏi, mở phòng thi và theo dõi tình trạng làm bài của lớp. Hệ thống tự lưu câu trả lời và chấm điểm theo đáp án.
 
-**Phụ huynh** có thể theo dõi kết quả đã công bố và nhận xét của giáo viên cho con mình qua tài khoản được liên kết.
+**Lộ trình ôn tập cá nhân**<br />
+Mỗi câu hỏi có thể gắn với một phần kiến thức trong chương trình. Dựa trên kết quả từng học sinh, giáo viên có thể giao bài đọc, bài luyện tập và bài đánh giá lại. Thầy cô duyệt và điều chỉnh các đề xuất của AI trước khi giao.
 
-## Thử chuyển vai trong cùng một lớp học
+## Học tập và kết nối gia đình
 
-Mở [bản minh họa](https://edupath-ai.id.vn/?preview=1) và giữ nguyên tab trình duyệt khi chuyển vai. Hãy thử xem một bài học ở vai học sinh, chuyển sang giáo viên để xem kết quả của lớp, rồi mở góc nhìn phụ huynh để biết gia đình nhận được thông tin gì.
+- **Học sinh** xem bài được giao, theo dõi tiến độ và hỏi trợ lý AI ngay trong bài học. Trợ lý sử dụng học liệu đã công bố và được tắt trong giờ kiểm tra chính thức.
+- **Phụ huynh** theo dõi kết quả học tập và nhận xét của giáo viên qua sổ liên lạc điện tử. Mỗi tài khoản chỉ xem được thông tin đã công bố của học sinh được liên kết.
 
-Bản minh họa lưu thay đổi trong bộ nhớ của tab. Tải lại trang sẽ khôi phục dữ liệu ban đầu. Các thao tác ở đây không ghi vào hồ sơ học tập thật và không gọi dịch vụ AI bên ngoài.
+## Trải nghiệm EduPath AI
 
-## AI hỗ trợ giáo viên và học sinh ra sao?
+[Bản demo Tin học 6](https://edupath-ai.id.vn/?preview=1) cho phép chuyển giữa các vai trò trong cùng một tab mà không cần tài khoản. Bạn có thể xem lớp học từ phía giáo viên, mở lộ trình của học sinh và xem sổ liên lạc của phụ huynh.
 
-- **Trong giờ tự học**, trợ lý sử dụng tài liệu đã công bố theo phạm vi bài học. Khi học sinh làm bài kiểm tra chính thức, trợ lý bị khóa.
-- **Khi soạn đề**, AI có thể đề xuất câu hỏi. Giáo viên kiểm tra nội dung, chỉnh sửa và quyết định câu nào được đưa vào sử dụng.
-- **Sau bài kiểm tra**, hệ thống tính điểm từ đáp án và bài làm. AI có thể giải thích kết quả và đề xuất lộ trình ôn tập để giáo viên xem xét.
+Bản demo không ghi dữ liệu vào hệ thống của trường và không gọi dịch vụ AI bên ngoài. Tải lại trang để khôi phục dữ liệu mẫu.
 
-## Chạy thử trên máy
+## Dành cho lập trình viên
 
-Dùng Node.js 22.12 trở lên. Từ thư mục gốc của repo, chạy
+Giao diện sử dụng **React, TypeScript và Vite**. Máy chủ **Go** quản lý phân quyền, phiên thi và chấm điểm. **PostgreSQL** lưu dữ liệu học tập, còn **pgvector** hỗ trợ tìm kiếm học liệu.
+
+<details>
+<summary><strong>Chạy bản demo trên máy với Node.js 22.12 trở lên</strong></summary>
 
 ```sh
 cd src/fe
@@ -53,17 +62,8 @@ npm ci
 npm run dev
 ```
 
-Mở [127.0.0.1:5173/?preview=1](http://127.0.0.1:5173/?preview=1). Nếu Vite chọn cổng khác, thêm `/?preview=1` vào địa chỉ Vite in ra. Bản minh họa chạy độc lập, không cần cơ sở dữ liệu hay khóa API.
+Mở [127.0.0.1:5173/?preview=1](http://127.0.0.1:5173/?preview=1). Nếu Vite chọn cổng khác, thêm `/?preview=1` vào địa chỉ Vite in ra. Bản demo không cần máy chủ Go, cơ sở dữ liệu hay khóa API.
 
-Để chạy đầy đủ với tài khoản thật, xem [hướng dẫn cài đặt và kiểm thử trên Windows](docs/LOCAL_DEVELOPMENT.md).
+</details>
 
-## Bên trong EduPath
-
-| Thành phần | Công nghệ và vai trò |
-| --- | --- |
-| [Giao diện](src/fe/) | React, TypeScript và Vite. Mỗi vai trò có không gian làm việc riêng. |
-| [Máy chủ](src/be/) | Go xử lý phân quyền, phiên thi, lưu bài và chấm điểm. SSE cập nhật trạng thái phòng thi. |
-| [Dữ liệu](src/be/db/migrations/) | PostgreSQL lưu hồ sơ học tập và kết quả. pgvector hỗ trợ tìm đoạn tài liệu liên quan. |
-| [Trợ lý học tập](src/be/internal/app/) | Gemini tạo vector biểu diễn tài liệu. DeepSeek tạo nội dung dựa trên ngữ cảnh được cấp phép. |
-
-[Hướng dẫn tiếp quản repo](docs/42_REPOSITORY_AND_AGENT_HANDOFF.md) · [Thiết kế bản minh họa](docs/77_FRONTEND_DEMO_PARITY.md) · [Bảo mật](docs/41_SECURITY_REMEDIATION.md) · [Triển khai](docs/39_VPS_INFRASTRUCTURE.md)
+[Giao diện](src/fe/) · [Máy chủ](src/be/) · [Cài đặt và kiểm thử](docs/LOCAL_DEVELOPMENT.md) · [Tài liệu dự án](docs/README.md) · [Bảo mật](docs/41_SECURITY_REMEDIATION.md) · [Triển khai](docs/39_VPS_INFRASTRUCTURE.md)
