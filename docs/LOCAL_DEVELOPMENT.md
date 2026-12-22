@@ -4,7 +4,7 @@ See the [repository handoff](42_REPOSITORY_AND_AGENT_HANDOFF.md) for current pro
 
 ## Local setup (Windows)
 
-Requirements: Node.js 22.12+ (or a newer supported LTS), Go 1.26.10+ (Go can download the toolchain), Docker Desktop with Compose v2. Native Windows `worker` also needs Poppler `pdftotext`; the Docker image already includes it.
+Requirements: Node.js 22.12+ (or a newer supported LTS), Go 1.26.12+ (Go can download the toolchain), Docker Desktop with Compose v2. Native Windows `worker` also needs Poppler `pdftotext`; the Docker image already includes it.
 
 Run from the project root:
 
